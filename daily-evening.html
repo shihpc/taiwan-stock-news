@@ -8,6 +8,7 @@
   → #sec-cal 未來兩週事件(table.pos：時間(台灣)｜事件｜傾向｜備註；滾動 14 天，過期事件刪除；傾向用語限 docs/evening-report.md §2 所列) → #sec-play 事件後劇本
   → #sec-risk 風險提醒＋免責 → 歷史存檔(只留最近 7 期)。
   硬預算：當期正文（歷史存檔前）≤3,500 漢字；數字一律附資料日與來源；查不到標「未取得」，不得估計。
+  表格固定四欄，第 4 欄放備註：手機寬度（≤560px）下 CSS 會把第 4 欄排到該列下方，別把主要數字放第 4 欄。
   </body> 前的 postMessage 自動高度 script 必須原樣保留（t:"evening-h"，index.html 依它調整 #eveningFrame 高度）。 ══ -->
 <head>
 <meta charset="utf-8">
@@ -138,6 +139,17 @@
   .block > p.meta { font-size: .82rem; color: var(--ink-soft); }
   .block > p.meta a { color: var(--accent); text-decoration: none; border-bottom: 1px dotted var(--accent); }
   .block > p.meta a:hover { border-bottom-style: solid; }
+  /* 手機窄螢幕（2026-12-07）：第 4 欄「備註」改排到該列下方、佔滿整列，避免被擠成一行兩三個字 */
+  @media (max-width: 560px) {
+    table.pos, table.pos thead, table.pos tbody { display: block; }
+    table.pos tr { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1.1fr); border-bottom: 1px solid var(--rule); }
+    #sec-cal table.pos tr { grid-template-columns: minmax(0, .9fr) minmax(0, 1.5fr) 5.2em; }
+    table.pos th, table.pos td { border-bottom: 0; }
+    table.pos th:nth-child(4) { display: none; }
+    table.pos td:nth-child(4) { grid-column: 1 / -1; padding-top: 0; padding-bottom: .45rem; }
+    table.pos td:nth-child(4):empty { display: none; }
+    table.pos.inst td:nth-child(2), table.pos.inst td:nth-child(3) { white-space: normal; }
+  }
   ul.play { margin: .2rem 0 0 1.2rem; padding: 0; } ul.play li { margin-bottom: .55rem; }
 </style>
 </head>
