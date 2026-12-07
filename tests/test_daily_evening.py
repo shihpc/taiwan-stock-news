@@ -5,7 +5,8 @@
 #   a. 固定標示「AI 研判，未經回測，非保證」出現在刊頭（鐵律 8）
 #   b. 必要 section id 齊全；sec-plan 恰兩個 .side（多單、空單）；sec-inst 有兩張表或明寫「未取得」
 #   c. 刊頭含日期與期數，星期驗算；盤勢／法人節資料日等於刊頭日
-#   c2. sec-bias 與 sec-cal 的傾向用語限 docs/evening-report.md §2 清單；事件日期星期驗算、不得過期
+#   c2. sec-bias 與 sec-cal 的傾向用語限 docs/evening-report.md §2 清單；事件日期星期驗算、
+#       不得早於刊頭日（當日晚間事件放行）
 #   d. 當期正文漢字 ≤3,500；歷史存檔 ≤7 期
 #   e. postMessage 自動高度 script 存在且契約為 t:"evening-h"，index.html 接收端認得
 # 用法：python -m pytest tests/ -q
@@ -140,7 +141,8 @@ def check_evening(html: str) -> list[str]:
                 continue
             if WEEKDAYS[ev.weekday()] != d.group(3):
                 problems.append(f"#sec-cal 星期不符：{mo}/{day} 應為（{WEEKDAYS[ev.weekday()]}）")
-            if ev <= issue:
+            # 刊頭當日的事件放行：晚報 18:00 產製，當晚（如 21:30 美國數據）尚未發生
+            if ev < issue:
                 problems.append(f"#sec-cal 含過期事件：{mo}/{day}")
             if (ev - issue).days > 16:
                 problems.append(f"#sec-cal 事件超出兩週範圍：{mo}/{day}")
@@ -240,6 +242,12 @@ def test_empty_or_stale_calendar_is_red():
     tbody = re.search(r"<tbody>.*?</tbody>", cal, re.S).group(0)
     assert any("沒有任何列" in p for p in check_evening(html.replace(tbody, "<tbody></tbody>")))
     assert any("過期事件" in p for p in check_evening(html.replace("12/9（三）16:00", "12/4（五）16:00")))
+
+
+def test_same_day_evening_event_is_allowed():
+    # 刊頭 12/7（一）當晚的事件不算過期
+    ok = _good().replace("12/9（三）16:00", "12/7（一）21:30")
+    assert check_evening(ok) == []
 
 
 def test_unknown_lean_word_is_red():
