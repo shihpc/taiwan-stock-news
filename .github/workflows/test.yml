@@ -15,6 +15,7 @@ on:
       - ".github/workflows/test.yml"
       - "daily-brief.html"
       - "daily-brief-card.json"
+      - "daily-evening.html"
       - "index.html"
   pull_request:
     paths:
@@ -23,6 +24,7 @@ on:
       - "tests/**"
       - "daily-brief.html"
       - "daily-brief-card.json"
+      - "daily-evening.html"
       - "index.html"
   workflow_dispatch: {}
 
