@@ -102,7 +102,7 @@ push 到 main，**常態勿手動編輯**（手改當期內容會被隔日產製
   - 手機適配（2026-09-06）：`.mtable` 全表 `nowrap`，**新增表格一律包 `<div class="tblwrap">`**
     （`overflow-x:auto`，同 `daily-brief.html` 的 `.poswrap`）；`.tabs` 已 `flex-wrap`，
     `@media (max-width:640px)` 收縮外距與字級。驗收慣例：Playwright 375／390／1280 三寬度
-    5 tab（含個股追蹤三分頁）`scrollWidth <= innerWidth`
+    6 tab（含個股追蹤三分頁）`scrollWidth <= innerWidth`
 - `.github/workflows/`：`build-news.yml` ＋ `test.yml` ＋ `canon.yml`
   （後者只守 CLAUDE.md 頂端的 CANON 區塊，不碰資料管線）＋ `build-social.yml`（下條）
 - **社群聲量量測班（階段一，2026-09-27）**：`build_social.py` → `data/social/YYYY-MM-DD.json`
