@@ -211,6 +211,8 @@ push 到 main，**常態勿手動編輯**（手改當期內容會被隔日產製
    事後驗證到期日 2027-02-01，登錄於 `docs/evening-report.md` §2 與 `docs/backlog.md`）。
 2. **結構**：section id 固定為 `sec-today`／`sec-inst`／`sec-bias`／`sec-plan`／`sec-cal`／`sec-play`／`sec-risk`；
    `sec-plan` 必須同時有「多單」「空單」兩欄（多空兩邊都研判，不得只列利空）；`sec-cal` 滾動 14 天。
+   **台指期夜盤納入規劃（2026-12-07）**：`sec-today` 列夜盤報價、`sec-plan` 每欄分「夜盤」「日盤」、
+   `sec-cal` 每列帶時段標籤（日盤／夜盤／空窗），規則見 `docs/evening-report.md` §7。
 3. **三大法人**：取 taiwan-flows `data/totals.json` 與 `data/futures/<YYYYMMDD>.json`，每表標資料日；
    資料未到位標「未取得」，不得以估計值代替（閘門見 `docs/evening-report.md` §4）。
 4. **預算與存檔**：當期正文 ≤3,500 漢字；歷史存檔只留最近 7 期；`</body>` 前的 postMessage script
