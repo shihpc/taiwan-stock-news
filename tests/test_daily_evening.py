@@ -5,6 +5,7 @@
 #   a. 固定標示「AI 研判，未經回測，非保證」出現在刊頭（鐵律 8）
 #   b. 必要 section id 齊全；sec-plan 恰兩個 .side（多單、空單）；sec-inst 有兩張表或明寫「未取得」
 #   c. 刊頭含日期與期數，星期驗算；盤勢／法人節資料日等於刊頭日
+#   c3. 台指期夜盤：sec-today 有夜盤列、sec-plan 每欄有「夜盤」「日盤」各一列、sec-cal 每列一個時段標籤
 #   c2. sec-bias 與 sec-cal 的傾向用語限 docs/evening-report.md §2 清單；事件日期星期驗算、
 #       不得早於刊頭日（當日晚間事件放行）
 #   d. 當期正文漢字 ≤3,500；歷史存檔 ≤7 期
@@ -56,6 +57,8 @@ HEAD_DATE_RE = re.compile(r"(\d{4}) 年 (\d{1,2}) 月 (\d{1,2}) 日（週([一�
 H2_DAY_RE = re.compile(r"<h2[^>]*>[^<]*資料日 (\d{1,2})/(\d{1,2})")
 ROW_RE = re.compile(r"<tr>\s*<td>(.*?)</td>\s*<td>(.*?)</td>\s*<td>(.*?)</td>", re.S)
 ROW_DAY_RE = re.compile(r"(\d{1,2})/(\d{1,2})（([一二三四五六日])）")
+SES_WORDS = ("日盤", "夜盤", "空窗")
+SES_RE = re.compile(r'<span class="ses">([^<]*)</span>')
 TG_RE = re.compile(r'<span class="tg[^"]*">([^<]*)</span>')
 
 
@@ -117,8 +120,16 @@ def check_evening(html: str) -> list[str]:
         if not any(side in t for t in titles):
             problems.append(f"sec-plan 缺「{side}」欄")
     for h, body in sides:
+        name = TAG_RE.sub("", h).strip()
         if len(re.findall(r"<li>", body)) < 2:
-            problems.append(f"sec-plan「{TAG_RE.sub('', h).strip()}」欄內容不足")
+            problems.append(f"sec-plan「{name}」欄內容不足")
+        for ses in ("夜盤", "日盤"):
+            if not re.search(r"<li>\s*<b>%s</b>" % ses, body):
+                problems.append(f"sec-plan「{name}」欄缺「{ses}」一列")
+
+    # 今日盤勢：要有台指期夜盤一列（報價或「未取得」）
+    if section(cur, "sec-today") and not re.search(r"<tr>\s*<td>(?:(?!</tr>).)*夜盤", section(cur, "sec-today"), re.S):
+        problems.append("#sec-today 缺「台指期夜盤」一列（取不到報價寫未取得）")
 
     # 事件表：至少一列；傾向用語受限；日期星期驗算；不得早於刊頭日
     cal_rows = ROW_RE.findall(section(cur, "sec-cal"))
@@ -128,6 +139,9 @@ def check_evening(html: str) -> list[str]:
         tg = TG_RE.findall(lean)
         if len(tg) != 1 or tg[0].strip() not in EVENT_WORDS:
             problems.append(f"#sec-cal 傾向用語不在規定清單：{TAG_RE.sub('', lean).strip()[:12]}")
+        ses = SES_RE.findall(when)
+        if len(ses) != 1 or ses[0].strip() not in SES_WORDS:
+            problems.append(f"#sec-cal 時間欄需恰有一個時段標籤（日盤／夜盤／空窗）：{TAG_RE.sub('', when).strip()[:16]}")
         d = ROW_DAY_RE.search(TAG_RE.sub("", when))
         if not d:
             problems.append(f"#sec-cal 時間欄缺「M/D（週）」：{TAG_RE.sub('', when).strip()[:16]}")
@@ -255,6 +269,25 @@ def test_unknown_lean_word_is_red():
     assert any("傾向用語" in p for p in check_evening(bad))
     bad2 = _good().replace('<span class="tg short">觀望偏空</span>', '<span class="tg short">看壞</span>')
     assert any("sec-bias" in p for p in check_evening(bad2))
+
+
+def test_night_session_requirements():
+    html = _good()
+    # 策略欄缺夜盤一列
+    bad = re.sub(r"<li><b>夜盤</b>.*?</li>", "", html, count=1, flags=re.S)
+    assert any("缺「夜盤」一列" in p for p in check_evening(bad))
+    # 事件列沒有時段標籤
+    bad2 = html.replace('12/10（四）21:30<span class="ses">夜盤</span>', "12/10（四）21:30")
+    assert any("時段標籤" in p for p in check_evening(bad2))
+    # 時段標籤用語不在清單
+    bad3 = html.replace('12/10（四）21:30<span class="ses">夜盤</span>', '12/10（四）21:30<span class="ses">盤後</span>')
+    assert any("時段標籤" in p for p in check_evening(bad3))
+    # 今日盤勢沒有夜盤列
+    bad4 = re.sub(r"<tr><td><b>台指期夜盤</b>.*?</tr>", "", html, count=1, flags=re.S)
+    assert any("台指期夜盤" in p for p in check_evening(bad4))
+    # 夜盤報價取不到、寫未取得則放行
+    ok = re.sub(r"<tr><td><b>台指期夜盤</b>.*?</tr>", "<tr><td><b>台指期夜盤</b></td><td>未取得</td><td></td><td></td></tr>", html, count=1, flags=re.S)
+    assert check_evening(ok) == []
 
 
 def test_archive_without_details_is_red():
