@@ -10,6 +10,7 @@
 #       不得早於刊頭日（當日晚間事件放行）
 #   d. 當期正文漢字 ≤3,500；歷史存檔 ≤7 期
 #   e. postMessage 自動高度 script 存在且契約為 t:"evening-h"，index.html 接收端認得
+#   反向測試一律對 tests/fixtures/evening_sample.html（凍結樣本）做變異，不依賴現行頁面的日期與內容
 # 用法：python -m pytest tests/ -q
 
 from __future__ import annotations
@@ -21,6 +22,10 @@ import re
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 EVENING_HTML = os.path.join(ROOT, "daily-evening.html")
 INDEX_HTML = os.path.join(ROOT, "index.html")
+# 反向測試（「壞產出要紅」）用的固定樣本＝第 1 期（2026-12-07）的凍結副本。
+# 不可拿現行 daily-evening.html 做變異：那些測試寫死了樣本裡的日期與用語，頁面一換期就會全紅
+#（2026-12-08 首次排程實跑因此被擋下、沒有出刊）。現行頁只由 test_current_evening_ok 檢查。
+SAMPLE_HTML = os.path.join(ROOT, "tests", "fixtures", "evening_sample.html")
 
 LABEL = "AI 研判，未經回測，非保證"
 SECTION_IDS = ("sec-today", "sec-inst", "sec-bias", "sec-plan", "sec-cal", "sec-play", "sec-risk")
@@ -200,7 +205,12 @@ def test_index_wires_evening_tab():
 # ---------- 超標時確實會紅（字串 fixture，不落檔） ----------
 
 def _good() -> str:
-    return read(EVENING_HTML)
+    return read(SAMPLE_HTML)
+
+
+def test_sample_fixture_ok():
+    # 樣本本身必須合格，否則下面的反向測試沒有意義
+    assert check_evening(_good()) == []
 
 
 def test_missing_label_is_red():
