@@ -69,13 +69,13 @@
 
 1. `daily-noon.html` 存在，含第 3 節所有 section id、固定標示、多單與空單兩欄、postMessage script。
 2. 三大法人數字與 `totals.json`／`futures/<日期>.json` 逐格重算相符，資料日標示正確。
-3. `index.html` 出現「每日午報」tab；`#tab=evening` 可深連結；午報 iframe 高度隨內容調整；
+3. `index.html` 出現「每日午報」tab；`#tab=noon` 可深連結；午報 iframe 高度隨內容調整；
    晨報 tab 行為不變。
 4. 手機寬度 375／390 與桌面 1280 下，站台頁面無頁面級水平捲軸，午報主要資訊一眼可見。
 5. `python -m pytest tests/ -q` 與 `python tests/test_incremental.py` 全綠；新增 `tests/test_daily_noon.py` 守門。
    守門的反向測試一律對凍結樣本 `tests/fixtures/noon_sample.html` 做變異（2026-12-09 起），
-   **換期後的頁面也必須讓整支測試檔全綠**——驗收時要拿「隔日頁面」跑完整 pytest，不能只呼叫 `check_evening()`。
-6. 既有 6 個 tab 逐一點擊 console 零 error。
+   **換期後的頁面也必須讓整支測試檔全綠**——驗收時要拿「隔日頁面」跑完整 pytest，不能只呼叫 `check_noon()`。
+6. 既有 7 個 tab 逐一點擊 console 零 error。
 7. 排程：每週一至五台北 17:05 觸發（2026-12-09 前為 18:00）；休市日 no-op；失敗不覆蓋前一期。
 
 ## 6. 排程產製流程（摘要，正本在排程 prompt）

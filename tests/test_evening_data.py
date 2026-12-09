@@ -48,6 +48,19 @@ def test_long_levels_far_above_ma20_uses_pct_stop():
     assert lv["entry_low"] == 48.5 and lv["no_chase"] is True
 
 
+def test_long_levels_exactly_12pct_uses_ma20():
+    # 乖離正好 12.00% 仍用 20 日線（規則寫 ≤12%）；12.01% 才改用收盤−8%
+    assert ed.long_levels(112.0, 1.0, 12.0)["stop_by"] == "20日線"
+    assert ed.long_levels(112.0, 1.0, 12.01)["stop_by"] == "收盤−8%"
+
+
+def test_mktbal_change_from_raw_values():
+    mb = {"daily": [{"date": "2026-12-07", "margin_money": 427640528000, "short_shares": 201177, "sbl_short_value": 3118838520420},
+                    {"date": "2026-12-08", "margin_money": 429094813000, "short_shares": 187338, "sbl_short_value": 3096376491580}]}
+    out = ed.mktbal(mb, "2026-12-08")
+    assert out["chg"] == {"margin_yi": 14.54, "short_lots": -13839, "sbl_short_yi": -224.62}
+
+
 def test_long_levels_missing_ma():
     lv = ed.long_levels(100.0, None, None)
     assert lv["entry_low"] == 97.0 and lv["stop"] == 92.0 and lv["stop_by"] == "收盤−8%"

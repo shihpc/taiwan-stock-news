@@ -43,6 +43,7 @@ NUM = r"([\d,]+(?:\.\d+)?)"
 ENTRY_RE = re.compile(r"進場 %s–%s" % (NUM, NUM))
 STOP_RE = re.compile(r"停損 %s" % NUM)
 RESIST_RE = re.compile(r"壓力 %s" % NUM)
+EMPTY_ROW_RE = re.compile(r'^\s*<td colspan="4">[^<]*今日無[^<]*</td>\s*$')
 INVALID_RE = re.compile(r"站上 %s 移出觀察" % NUM)
 
 
@@ -144,9 +145,13 @@ def check_evening(html: str) -> list[str]:
                 problems.append(f"sec-plan「{name}」欄缺「{ses}」一列")
 
     # 個股名單
+    # 整節「未取得」只在節內完全沒有 table.picks 時才放行；有表就照常逐列檢查。
+    # 某一側 0 檔：該表保留，tbody 放單一列 <td colspan="4">今日無…</td>（EMPTY_ROW_RE）。
     picks = section(cur, "sec-picks")
-    if picks and "未取得" not in text(picks):
-        tables = re.findall(r'<table class="pos picks">(.*?)</table>', picks, re.S)
+    tables = re.findall(r'<table class="pos picks">(.*?)</table>', picks, re.S)
+    if picks and not tables and "未取得" not in text(picks):
+        problems.append("#sec-picks 需有兩張 table.picks（流入側、流出側）；整節取不到請寫「未取得」")
+    if picks and tables:
         if len(tables) != 2:
             problems.append(f"#sec-picks 需恰有兩張 table.picks（流入側、流出側），現有 {len(tables)}；整節取不到請寫「未取得」")
         heads = re.findall(r"<h3[^>]*>(.*?)</h3>", picks, re.S)
@@ -154,6 +159,10 @@ def check_evening(html: str) -> list[str]:
             problems.append("#sec-picks 兩張表的小標需為「資金流入側」與「資金流出側（減碼觀察）」")
         for ti, tbl in enumerate(tables[:2]):
             rows = re.findall(r"<tr>(.*?)</tr>", tbl.split("</thead>", 1)[-1], re.S)
+            if len(rows) == 1 and EMPTY_ROW_RE.search(rows[0]):
+                continue                       # 這一側今日 0 檔
+            if not rows:
+                problems.append("#sec-picks 表格沒有任何列；0 檔時請放一列 <td colspan=\"4\">今日無…</td>")
             for row in rows:
                 if len(re.findall(r"<td[ >]", row)) != 4:
                     problems.append("#sec-picks 表格每列需四欄（個股｜收盤｜參考價位｜依據）")
@@ -276,10 +285,18 @@ def test_picks_structure_and_levels():
     html = _good()
     picks = _sec(html, "sec-picks")
     tables = re.findall(r'<div class="poswrap">\s*<table class="pos picks">.*?</table>\s*</div>', picks, re.S)
-    # 少一張表 → 紅；整節寫未取得 → 放行
+    # 少一張表 → 紅；整節寫未取得（且沒有表）→ 放行
     assert any("兩張 table.picks" in p for p in check_evening(html.replace(tables[1], "")))
     h2 = re.search(r"<h2.*?</h2>", picks, re.S).group(0)
     assert check_evening(html.replace(picks, h2 + "<p>未取得（市場總覽尚未更新到今日）</p>")) == []
+    # 節內有表時，出現「未取得」三字不得讓檢查整段跳過
+    sneaky = html.replace("停損 2,710", "停損 2,990").replace("<h3>資金流入側</h3>", "<h3>資金流入側</h3><p>部分欄位未取得</p>")
+    assert any("價位順序錯" in p for p in check_evening(sneaky))
+    # 某一側 0 檔：表保留、單列 colspan → 放行；tbody 留空 → 紅
+    tbody_out = re.search(r"<tbody>.*?</tbody>", tables[1], re.S).group(0)
+    empty = '<tbody>\n      <tr><td colspan="4">今日無命中 2 個以上來源的個股</td></tr>\n      </tbody>'
+    assert check_evening(html.replace(tbody_out, empty)) == []
+    assert any("沒有任何列" in p for p in check_evening(html.replace(tbody_out, "<tbody></tbody>")))
     # 流入側：缺停損、價位順序錯
     assert any("缺進場或停損" in p for p in check_evening(html.replace("停損 2,710", "防守 2,710")))
     assert any("價位順序錯" in p for p in check_evening(html.replace("停損 2,710", "停損 2,990")))

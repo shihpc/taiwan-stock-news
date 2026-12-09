@@ -90,7 +90,7 @@ def long_levels(close, ma5_pct, ma20_pct, chg_pct=None):
         return None
     m5, m20 = ma_price(close, ma5_pct), ma_price(close, ma20_pct)
     lo = max(m5, close * 0.97) if (m5 is not None and m5 < close) else close * 0.97
-    if m20 is not None and m20 < close and (close / m20 - 1) <= 0.12:
+    if m20 is not None and m20 < close and ma20_pct <= 12:      # 直接比來源的乖離%，避免浮點把 12.00% 判成超過
         stop, stop_by = m20, "20日線"
     else:
         stop, stop_by = close * 0.92, "收盤−8%"
@@ -174,9 +174,9 @@ def mktbal(mb, date):
                 "sbl_short_yi": r2(d["sbl_short_value"] / YI)}
     out = {"cur": conv(cur), "prev": conv(prev) if prev else None}
     if prev:
-        out["chg"] = {"margin_yi": r2(out["cur"]["margin_yi"] - out["prev"]["margin_yi"]),
+        out["chg"] = {"margin_yi": r2((cur["margin_money"] - prev["margin_money"]) / YI),   # 用原值相減再四捨五入
                       "short_lots": cur["short_shares"] - prev["short_shares"],
-                      "sbl_short_yi": r2(out["cur"]["sbl_short_yi"] - out["prev"]["sbl_short_yi"])}
+                      "sbl_short_yi": r2((cur["sbl_short_value"] - prev["sbl_short_value"]) / YI)}
     return out
 
 
@@ -198,21 +198,27 @@ def picks(overview, diag, date):
         names = {s["id"]: s["name"] for s in blk.get("sources", [])}
         rows = [r for r in blk.get("rows", []) if r.get("count", 0) >= min_hits]
         rows.sort(key=lambda r: (-r["count"], -(r.get("streak") or 0), r["key"]))
-        out = []
-        for r in rows[:lim]:
+        out, skipped = [], []
+        for r in rows:
+            if len(out) >= lim:
+                break
             d = dstocks.get(r["key"], {})
             close = (r.get("px") or {}).get("close") or d.get("c")
             chg = (r.get("px") or {}).get("chg_pct")
             lv = fn(close, d.get("ma5"), d.get("ma20"), chg) if fn is long_levels else fn(close, d.get("ma5"), d.get("ma20"))
+            if lv is None:                      # 取不到收盤價（例如 ETF 入榜）→ 不列入，另計 skipped
+                skipped.append(r["key"])
+                continue
             out.append({"code": r["key"], "name": r.get("name"), "close": close, "chg_pct": chg,
                         "px_date": (r.get("px") or {}).get("date"), "hits": r["count"], "streak": r.get("streak"),
                         "sources": [names.get(h, h) for h in r.get("hits", [])], "levels": lv,
                         "ma_missing": d.get("ma5") is None or d.get("ma20") is None})
-        return out
-    return {"date": overview.get("date"), "is_today": overview.get("date") == date,
+        return out, skipped
+    lg, lg_skip = side(overview.get("stocks", {}), MAX_LONG, LONG_MIN_HITS, long_levels)
+    ot, ot_skip = side((overview.get("out") or {}).get("stocks", {}), MAX_OUT, OUT_MIN_HITS, out_levels)
+    return {"date": overview.get("date"), "is_today": overview.get("date") == date and (diag or {}).get("date") == date,
             "diag_date": (diag or {}).get("date"), "rule": RULE_VERSION,
-            "long": side(overview.get("stocks", {}), MAX_LONG, LONG_MIN_HITS, long_levels),
-            "out": side((overview.get("out") or {}).get("stocks", {}), MAX_OUT, OUT_MIN_HITS, out_levels),
+            "long": lg, "out": ot, "skipped_no_price": lg_skip + ot_skip,
             "long_total": len(overview.get("stocks", {}).get("rows", [])),
             "out_total": len((overview.get("out") or {}).get("stocks", {}).get("rows", []))}
 
