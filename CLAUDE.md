@@ -189,6 +189,8 @@ push 到 main，**常態勿手動編輯**（手改當期內容會被隔日產製
    `<details class="lifeblock">`。完整結構順序見 `daily-brief.html` 頂端
    「速讀版組稿規範」HTML 註解（與排程 prompt v4 同源）；**`</body>` 前的
    postMessage 自動高度 script 必須原樣保留**（站內 iframe 依它調整高度）。
+   **`table.pos` 固定四欄、第 4 欄是備註（2026-12-09）**：`<style>` 內 `@media (max-width: 560px)` 那段會在手機上把
+   備註排到該列下方（與 `daily-evening.html` 同一套），產製時必須原樣保留；守門 `tests/test_daily_brief.py`。
 2. **「今日一句話」（2026-08-30 更新，取代 08-29 分段版）**：≤100 字、至多 2 段，
    名副其實地收束、不重複前文數據。
 3. **歷史存檔只保留最近 7 期（近一週，2026-08-30 使用者裁定，取代原 14 期）**。

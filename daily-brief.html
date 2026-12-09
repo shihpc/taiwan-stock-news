@@ -4,7 +4,7 @@
   硬性預算：當期正文（歷史存檔 section 之前，見 tests/test_daily_brief.py 的 ARCHIVE_MARK）≤5,000 漢字；每則新聞＝h3 標題(≤30字)＋一句 why(≤50字)＋來源 meta；
   重點判讀全刊只 3 則（依據＋影響機制＋失效情境，各 ≤150 字），其餘判讀一句帶過；行情數字只在 table.pos 完整出現一次；
   <b> 每則至多 1 處；「今日一句話」≤100 字。
-  結構順序：刊頭(速讀版)→nav.toc 錨點列→今日三件事(h3＋一句判讀)→開盤前定位 table.pos(含匯率)→本週關鍵事件(ul.cal 每條≤40字)
+  結構順序：刊頭(速讀版)→nav.toc 錨點列→今日三件事(h3＋一句判讀)→開盤前定位 table.pos(含匯率；固定四欄，第 4 欄是備註，手機寬度下 CSS 會把它排到該列下方，主要數字別放第 4 欄)→本週關鍵事件(ul.cal 每條≤40字)
   →今日關注個股 ul.stocks→重點判讀×3→要聞速覽(法規/要聞/經濟，細節收 details.more)→details.lifeblock 生活與家庭(四節收合)
   →今日一句話→免責→歷史存檔（**只保留最近 7 期＝近一週**，多的刪除）。</body> 前的自動高度 postMessage script 必須原樣保留。 ══ -->
 <head>
@@ -105,6 +105,15 @@
   table.pos th, table.pos td { border-bottom: 1px solid var(--rule); padding: .3rem .45rem; text-align: left; vertical-align: top; }
   table.pos th { color: var(--ink-soft); font-weight: 600; font-size: .78rem; }
   table.pos td:last-child { color: var(--ink-soft); font-size: .82rem; }
+  /* 手機窄螢幕（2026-12-09，與 daily-evening.html 一致）：第 4 欄「備註」改排到該列下方、佔滿整列。產製時這段 CSS 必須原樣保留。 */
+  @media (max-width: 560px) {
+    table.pos, table.pos thead, table.pos tbody { display: block; }
+    table.pos tr { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1.1fr); border-bottom: 1px solid var(--rule); }
+    table.pos th, table.pos td { border-bottom: 0; }
+    table.pos th:nth-child(4) { display: none; }
+    table.pos td:nth-child(4) { grid-column: 1 / -1; padding-top: 0; padding-bottom: .45rem; }
+    table.pos td:nth-child(4):empty { display: none; }
+  }
   ul.stocks { margin: .2rem 0 0 1.2rem; padding: 0; }
   ul.stocks li { margin-bottom: .45rem; }
   details.more { font-size: .88rem; color: var(--ink-soft); margin: 0 0 .5rem; }
