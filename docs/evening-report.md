@@ -69,6 +69,8 @@
    晨報 tab 行為不變。
 4. 手機寬度 375／390 與桌面 1280 下，站台頁面無頁面級水平捲軸，晚報主要資訊一眼可見。
 5. `python -m pytest tests/ -q` 與 `python tests/test_incremental.py` 全綠；新增 `tests/test_daily_evening.py` 守門。
+   守門的反向測試一律對凍結樣本 `tests/fixtures/evening_sample.html` 做變異（2026-12-09 起），
+   **換期後的頁面也必須讓整支測試檔全綠**——驗收時要拿「隔日頁面」跑完整 pytest，不能只呼叫 `check_evening()`。
 6. 既有 6 個 tab 逐一點擊 console 零 error。
 7. 排程：每週一至五台北 18:00 觸發；休市日 no-op；失敗不覆蓋前一期。
 
