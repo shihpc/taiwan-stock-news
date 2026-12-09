@@ -6,7 +6,7 @@
 <title>新聞晨報 · 股市雷達</title>
 <!-- CSP（2026-09-06 安全工作包）：比照 postmkt/index.html:10；本頁只有一個內嵌 <script> 與 85 處 style= 屬性
      → script-src／style-src 需 'unsafe-inline'（不為 CSP 重構）；connect-src 白名單＝實際 fetch 的 5 個 origin，
-     新增資料源要同步加；frame-src 'self' 供每日晨報／每日晚報 iframe（同源 daily-brief.html、daily-evening.html，兩文件不受本 meta 管轄）。
+     新增資料源要同步加；frame-src 'self' 供每日晨報／午報／晚報 iframe（同源 daily-brief.html、daily-noon.html、daily-evening.html，三文件不受本 meta 管轄）。
      注入面清單見 CLAUDE.md「CSP 與注入面（2026-09-06）」 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; object-src 'none'; base-uri 'none'; connect-src 'self' https://raw.githubusercontent.com https://taiwan-flow-v2.shihpc.workers.dev https://api.anthropic.com https://api.github.com">
 <style>
@@ -194,6 +194,7 @@
   <div class="tabs">
     <div class="tab active" data-tab="news">新聞</div>
     <div class="tab" data-tab="daily">每日晨報</div>
+    <div class="tab" data-tab="noon">每日午報</div>
     <div class="tab" data-tab="evening">每日晚報</div>
     <div class="tab" data-tab="morning">昨日市場</div>
     <div class="tab" data-tab="insight">摘要分析</div>
@@ -216,6 +217,10 @@
 
   <div id="dailyView" style="display:none">
     <iframe id="dailyFrame" title="每日晨報" style="width:100%;height:82vh;border:0;border-radius:12px;background:transparent"></iframe>
+  </div>
+
+  <div id="noonView" style="display:none">
+    <iframe id="noonFrame" title="每日午報" style="width:100%;height:82vh;border:0;border-radius:12px;background:transparent"></iframe>
   </div>
 
   <div id="eveningView" style="display:none">
@@ -1200,7 +1205,7 @@ document.addEventListener("change", e => {
 // 兩個刻意的限制：①src 是「啟用來源白名單」，要有 news.json 才知道全體來源，故 applyHash 只暫存
 // 在 hashSrc、由 load() 完成後套用，且**不寫回 localStorage**（不覆蓋使用者自己的來源偏好）；
 // ②晨報 iframe 的 src 只在首次切到該 tab 時設定一次，hash 變動不會重設它。
-const HASH_TABS = ["news", "daily", "evening", "morning", "insight", "track"];
+const HASH_TABS = ["news", "daily", "noon", "evening", "morning", "insight", "track"];
 const HASH_CODE_RE = /^[0-9A-Z]{4,6}$/;
 const HASH_DEF_DAYS = 3, HASH_DAYS_MAX = 30, HASH_Q_MAX = 40, HASH_SRC_MAX = 200, HASH_SRC_N = 40;
 let hashSrc = null;   // 由 hash 帶入的啟用來源白名單；null＝未指定（用 localStorage 偏好）
@@ -1285,7 +1290,8 @@ window.addEventListener("hashchange", applyHash);
 const TAB_SUBS = {
   news: "投信／外資連買股的近日新聞，經來源白名單過濾後，依產業別與對大盤影響度分層。",
   daily: "每日晨報：今日三件事、開盤前定位、本週關鍵事件與生活情報，每日台北時間 07:30 更新。AI 研判非保證、非投資顧問服務。",
-  evening: "每日晚報：今日盤勢、三大法人進出、期指多空策略與未來兩週事件，每個交易日台北時間 18:00 後更新。AI 研判，未經回測，非保證。",
+  noon: "每日午報：今日盤勢、三大法人初值、期指多空策略（夜盤＋明日日盤）與未來兩週事件，每個交易日台北時間約 17:20 更新。AI 研判，未經回測，非保證。",
+  evening: "每日晚報：三大法人終值、籌碼更新、盤勢綜合研判、期指策略修正與個股名單，每個交易日台北時間約 21:45 更新。AI 研判，未經回測，非保證。",
   morning: "昨日市場與開盤參考：期指開盤參考、隔夜美股、法人籌碼與除權息（資料源：taiwan-flow-live-v2）。",
   insight: "AI 摘要分析：彙整新聞焦點與晨報籌碼，由 Claude 生成洞見。token 自備、只存本機。非投資建議。",
   track: "個股追蹤（基本面／籌碼面／技術面三分頁）：自選股＋持股診斷股的每日新聞、每月營收、每季財報、法人籌碼與技術指標。資料經 taiwan-flow-live-v2 Worker 即時代理 FinMind。非投資建議。",
@@ -1296,12 +1302,14 @@ function showTab(tab){
   document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x.dataset.tab === tab));
   document.getElementById("newsView").style.display = tab === "news" ? "" : "none";
   document.getElementById("dailyView").style.display = tab === "daily" ? "" : "none";
+  document.getElementById("noonView").style.display = tab === "noon" ? "" : "none";
   document.getElementById("eveningView").style.display = tab === "evening" ? "" : "none";
   document.getElementById("morningView").style.display = tab === "morning" ? "" : "none";
   document.getElementById("insightView").style.display = tab === "insight" ? "" : "none";
   document.getElementById("trackView").style.display = tab === "track" ? "" : "none";
   document.getElementById("pageSub").textContent = TAB_SUBS[tab] || TAB_SUBS.news;
   if (tab === "daily") { const f = document.getElementById("dailyFrame"); if (!f.src) f.src = bust("daily-brief.html"); }
+  if (tab === "noon") { const f = document.getElementById("noonFrame"); if (!f.src) f.src = bust("daily-noon.html"); }
   if (tab === "evening") { const f = document.getElementById("eveningFrame"); if (!f.src) f.src = bust("daily-evening.html"); }
   if (tab === "morning") loadMorning();
   if (tab === "insight") renderInsight();
@@ -1316,9 +1324,9 @@ document.querySelectorAll(".tab").forEach(t => t.onclick = () => { showTab(t.dat
 window.addEventListener("message", e => {
   if (e.origin !== location.origin) return;
   const d = e.data;
-  // 每日晚報（2026-12-07）：daily-evening.html 回報 t:"evening-h"，對應 #eveningFrame；
-  // 兩個 iframe 各認自己的訊息型別，互不干擾。
-  const BRIEF_FRAMES = { "brief-h": "dailyFrame", "evening-h": "eveningFrame" };
+  // 三報（晨報／午報／晚報）各回報自己的訊息型別：brief-h／noon-h／evening-h，
+  // 各對應一個 iframe，互不干擾（午報 2026-12-09 由原「每日晚報」改名分出）。
+  const BRIEF_FRAMES = { "brief-h": "dailyFrame", "noon-h": "noonFrame", "evening-h": "eveningFrame" };
   if (!d || !Object.prototype.hasOwnProperty.call(BRIEF_FRAMES, d.t) || !Number.isFinite(d.h)) return;
   const f = document.getElementById(BRIEF_FRAMES[d.t]);
   if (f) f.style.height = Math.max(300, Math.min(d.h + 24, 300000)) + "px";
