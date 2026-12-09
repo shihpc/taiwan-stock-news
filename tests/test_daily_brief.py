@@ -150,6 +150,18 @@ def test_archive_seven_editions(brief_html):
     assert check_archive(brief_html) == []
 
 
+def test_mobile_table_css_kept(brief_html):
+    # 2026-12-09：手機寬度下 table.pos 第 4 欄（備註）排到該列下方；產製 session 沿用 CSS 時不得弄丟，
+    # 表格也必須維持四欄（否則 grid 排版會錯位）。
+    style = re.search(r"<style>(.*?)</style>", brief_html, re.S).group(1)
+    assert "@media (max-width: 560px)" in style
+    assert re.search(r"table\.pos td:nth-child\(4\)\s*\{[^}]*grid-column:\s*1\s*/\s*-1", style)
+    cur = brief_html.split(ARCHIVE_MARK, 1)[0]
+    for tbl in re.findall(r'<table class="pos">(.*?)</table>', cur, re.S):
+        for row in re.findall(r"<tr>(.*?)</tr>", tbl, re.S):
+            assert len(re.findall(r"<t[hd][ >]", row)) == 4, row[:60]
+
+
 def test_post_message_contract(brief_html):
     assert check_post_message(brief_html) == []
 
