@@ -264,8 +264,9 @@ python tests/test_incremental.py                               # 增量正確性
   `data/daysummary/latest.json`（`flowSumHtml()`，插在籌碼卡與美股段之間；讀不到/解析失敗
   整段隱藏不擋晨報，卡片標「資料日 YYYY-MM-DD」）。上游為該 repo `daysummary.yml`（平日
   14:05 台北產出，口徑同其收盤總結卡）。
-- `index.html` 現有 6 個 tab：新聞、每日晨報（iframe 載入 `daily-brief.html`）、每日晚報（2026-12-07 新增，
-  iframe 載入 `daily-evening.html`，規格見 `docs/evening-report.md`）、昨日市場
+- `index.html` 現有 7 個 tab：新聞、每日晨報（iframe 載入 `daily-brief.html`）、每日午報（iframe 載入 `daily-noon.html`，規格見 `docs/noon-report.md`；
+  2026-12-07 以「每日晚報」上線、12-09 改名）、每日晚報（籌碼版，2026-12-09 新增，iframe 載入 `daily-evening.html`，
+  規格見 `docs/evening-report.md`）、昨日市場
   （原「晨報」tab，跨 repo 讀 taiwan-flow-live-v2 `data/morning.json`）、**摘要分析**
   （2026-07-12 新增）、個股追蹤（見上方三批）。摘要分析為前端直呼 Claude，框架與 postmkt 逐字同源
   （callClaude/mdToHtml/Opus 4.8-Sonnet 5 模型切換）；localStorage key
