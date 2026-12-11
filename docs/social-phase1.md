@@ -4,6 +4,10 @@
 **目標專案**：`/home/user/taiwan-stock-news`，分支 `claude/investment-site-optimization-nac77h`。
 **寫於** 2026-09-27，動手前定稿；驗收綁定實作 commit SHA（驗收報告填入）。
 
+> **2026-12-12 更新**：情緒分類（§3.3、H6／H7 裡的 `ANTHROPIC_API_KEY`、L1 secret 檢查）已拿掉——使用者裁定
+> 不再用 Anthropic API 計費功能。`build_social.py` 不呼叫任何 LLM，產物 schema 不變（`sent` 一律 null、
+> `llm.skipped="no-llm"`）。本檔以下保留原定稿供歷史對照，現況以 README 與 CLAUDE.md 為準。
+
 ## 0. 硬約束（任一違反即不通過）
 
 | # | 約束 | 驗法 |

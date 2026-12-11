@@ -1,13 +1,12 @@
 # tests/test_social.py
-# 社群聲量量測班（階段一）守門：免 token／免網路，ptt.cc 走 fixture 目錄、Anthropic 走假 session。
+# 社群聲量量測班（階段一）守門：免 token／免網路，ptt.cc 走 fixture 目錄。
 # 涵蓋 docs/social-phase1.md §4 A1 清單：板首頁解析／文章頁解析（含「爆」「X3」）／跨日歸屬／
-# 代號與全名抽取（含負例）／聚合不變式／Batches 依 custom_id 對回（亂序）／sync 回退／no-key／
-# robots disallow／節流計數與上限／產物無 body 欄／金鑰遮罩。
+# 代號與全名抽取（含負例）／聚合不變式／robots disallow／節流計數與上限／產物無 body 欄／金鑰遮罩。
+# 情緒分類已於 2026-12-12 拿掉：另守「不呼叫任何 LLM、sent 全 null、llm.skipped=no-llm」。
 from __future__ import annotations
 
 import json
 import os
-import re as _re
 import sys
 from datetime import date
 
@@ -50,47 +49,6 @@ class FakeResp:
     def raise_for_status(self):
         if not self.ok:
             raise RuntimeError(f"HTTP {self.status_code}")
-
-
-class FakeAnthropic:
-    """假 Anthropic：post 到 batches 回 batch id、get 輪詢回 ended、results 回 JSONL；
-    post 到 /v1/messages 回 sync_reply（可為函式）。記錄所有呼叫供斷言。"""
-
-    def __init__(self, jsonl: str | None = None, submit_fail=False, never_end=False,
-                 sync_reply=None, sync_fail=False):
-        self.jsonl = jsonl
-        self.submit_fail = submit_fail
-        self.never_end = never_end
-        self.sync_reply = sync_reply
-        self.sync_fail = sync_fail
-        self.calls: list[tuple[str, str]] = []
-
-    def post(self, url, headers=None, json=None, timeout=None):
-        self.calls.append(("POST", url))
-        assert headers["x-api-key"] and headers["anthropic-version"] == "2023-06-01"
-        if url == bs.URL_BATCHES:
-            if self.submit_fail:
-                return FakeResp(500, {"type": "error", "error": {"message": "boom " + FAKE_KEY}})
-            assert all("thinking" not in r["params"] for r in json["requests"])
-            assert all(r["params"]["max_tokens"] == bs.LLM_MAX_TOKENS for r in json["requests"])
-            return FakeResp(200, {"id": "msgbatch_1", "processing_status": "in_progress"})
-        if url.endswith("/cancel"):
-            return FakeResp(200, {"id": "msgbatch_1", "processing_status": "canceling"})
-        if url == bs.URL_MESSAGES:
-            if self.sync_fail:
-                return FakeResp(500, {"type": "error", "error": {"message": "sync down"}})
-            reply = self.sync_reply(json) if callable(self.sync_reply) else self.sync_reply
-            return FakeResp(200, {"content": [{"type": "text", "text": reply}],
-                                  "usage": {"input_tokens": 100, "output_tokens": 10}})
-        raise AssertionError(url)
-
-    def get(self, url, headers=None, timeout=None, **kw):
-        self.calls.append(("GET", url))
-        if url.endswith("/results"):
-            return FakeResp(200, None, text=self.jsonl or "")
-        return FakeResp(200, {"id": "msgbatch_1",
-                              "processing_status": "in_progress" if self.never_end else "ended",
-                              "results_url": bs.URL_BATCHES + "/msgbatch_1/results"})
 
 
 # ── 解析 ────────────────────────────────────────────────────────────────
@@ -147,7 +105,7 @@ def test_collect_day_cross_day_attribution_and_failed_count():
     assert col["pages_fetched"] == 3 and col["articles_n"] == 5
     assert col["articles_fetched_n"] == 4 and col["failed_n"] == 1   # 005 沒有 fixture
     assert f.requests_n == 3 + 5 + 1                  # 3 頁 + 5 篇 + 缺檔那篇的重試 1 次
-    assert col["bodies"]["M.1758900001.A.001"]       # 正文只在記憶體
+    assert "bodies" not in col                       # 正文不保留（H3）
 
 
 # ── 標的抽取 ────────────────────────────────────────────────────────────
@@ -224,197 +182,27 @@ def test_aggregate_invariant_pos_neg_neu_unk_equals_n():
         assert v["pos"] + v["neg"] + v["neu"] + v["unk"] == v["n"]
 
 
-# ── LLM：Batches 亂序對回／sync 回退／no-key ────────────────────────────
-def _articles_with_bodies():
-    col = bs.collect_day(_fetcher(), TARGET, _info())
-    return col["articles"], col["bodies"]
-
-
-def test_batch_results_matched_by_custom_id_out_of_order_and_errored_falls_to_sync():
-    arts, bodies = _articles_with_bodies()
-    fake = FakeAnthropic(jsonl=_read("batch_results.jsonl"),
-                         sync_reply=lambda j: json.dumps({"2412": "neu", "2330": "neu"}))
-    llm = bs.classify(arts, bodies, FAKE_KEY, fake, sleep=lambda s: None, poll_sec=0)
-    by = {a["aid"]: a for a in arts}
-    assert by["M.1758900001.A.001"]["sent"] == {"2330": "pos"}          # JSONL 第 3 行、含 ```json 圍欄
-    assert by["M.1758900002.A.002"]["sent"] == {"2317": "neu", "2454": "neg"}
-    assert by["M.1758900004.A.004"]["sent"] == {"2412": "neu", "2330": "neu"}  # errored → sync
-    assert llm["via"] == "mixed" and llm["classified_n"] == 3 and llm["failed_n"] == 0
-    assert llm["usage"] == {"input_tokens": 700 + 100, "output_tokens": 35 + 10}
-    assert llm["model"] == bs.SOCIAL_MODEL and llm["prompt_ver"] == bs.SOCIAL_PROMPT_VER
-    assert sum(1 for m, u in fake.calls if u == bs.URL_MESSAGES) == 1
-
-
-def test_batch_custom_ids_match_api_pattern_and_unique():
-    todo = [{"aid": "M.1790528726.A.991"}, {"aid": "M.1790528726.A.991"}, {"aid": ""},
-            {"aid": "x" * 200}] + [{"aid": f"M.{i}.A.ABC"} for i in range(500)]
-    ids = bs.batch_custom_ids(todo)
-    assert len(ids) == len(todo) == len(set(ids))
-    assert all(bs.CUSTOM_ID_RE.fullmatch(c) for c in ids)
-    assert not bs.CUSTOM_ID_RE.fullmatch("M.1790528726.A.991")               # 舊作法（aid）必被拒
-
-
-_jsonmod = json  # post() 的參數名 json 會遮蔽模組
-
-
-class StrictBatchAnthropic(FakeAnthropic):
-    """比照真 API：custom_id 不合 ^[a-zA-Z0-9_-]{1,64}$ 或重複 → 整包 400；結果 JSONL 反序回傳，
-    每筆回覆依該筆 prompt 的代號清單產生（第一個代號 pos、其餘 neg）。"""
-
-    def post(self, url, headers=None, json=None, timeout=None):
-        if url == bs.URL_BATCHES:
-            ids = [r["custom_id"] for r in json["requests"]]
-            if len(set(ids)) != len(ids) or not all(
-                    _re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", c) for c in ids):
-                self.calls.append(("POST", url))
-                return FakeResp(400, {"type": "error", "error": {"message": "requests.0.custom_id: String should match pattern"}})
-            lines = []
-            for r in reversed(json["requests"]):
-                codes = _jsonmod.loads(
-                    r["params"]["messages"][0]["content"].split("代號清單：")[1].split("\n")[0])
-                reply = {c: ("pos" if i == 0 else "neg") for i, c in enumerate(codes)}
-                lines.append(_jsonmod.dumps({"custom_id": r["custom_id"], "result": {
-                    "type": "succeeded", "message": {"content": [{"type": "text", "text": _jsonmod.dumps(reply)}],
-                                                     "usage": {"input_tokens": 10, "output_tokens": 1}}}}))
-            self.jsonl = "\n".join(lines)
-        return super().post(url, headers=headers, json=json, timeout=timeout)
-
-
-def test_classify_batch_with_dotted_and_duplicate_aids_maps_back_without_sync():
-    arts = [
-        {"aid": "M.1790528726.A.991", "title": "t1", "codes": ["2330", "2317"], "push": 0, "boo": 0},
-        {"aid": "M.1790528726.A.991", "title": "t2", "codes": ["2454"], "push": 0, "boo": 0},   # 重複 aid
-        {"aid": "M.1790535886.A.A44", "title": "t3", "codes": [], "push": 0, "boo": 0},
-        {"aid": "M.1790560077.A.3D5", "title": "t4", "codes": ["2412", "3105"], "push": 0, "boo": 0},
-    ]
-    fake = StrictBatchAnthropic(sync_reply="{}")
-    llm = bs.classify(arts, {}, FAKE_KEY, fake, sleep=lambda s: None, poll_sec=0)
-    assert llm["via"] == "batch" and llm["classified_n"] == 3 and llm["failed_n"] == 0
-    assert sum(1 for m, u in fake.calls if u == bs.URL_MESSAGES) == 0      # 沒有任何同步回退
-    assert arts[0]["sent"] == {"2330": "pos", "2317": "neg"}
-    assert arts[1]["sent"] == {"2454": "pos"}
-    assert "sent" not in arts[2]
-    assert arts[3]["sent"] == {"2412": "pos", "3105": "neg"}
-
-
-def test_batch_submit_failure_falls_back_to_sync_for_all():
-    arts, bodies = _articles_with_bodies()
-    fake = FakeAnthropic(submit_fail=True,
-                         sync_reply=lambda j: json.dumps({c: "neu" for c in json.loads(
-                             j["messages"][0]["content"].split("代號清單：")[1].split("\n")[0])}))
-    llm = bs.classify(arts, bodies, FAKE_KEY, fake, sleep=lambda s: None, poll_sec=0)
-    assert llm["via"] == "sync" and llm["classified_n"] == 3
-    assert all(set(a["sent"].values()) == {"neu"} for a in arts)
-
-
-def test_batch_deadline_timeout_cancels_and_falls_back():
-    arts, bodies = _articles_with_bodies()
-    clock = iter(range(0, 10_000, 100))
-    fake = FakeAnthropic(never_end=True, sync_reply='{"2330":"pos","2317":"neg","2454":"neu","2412":"neu"}')
-    llm = bs.classify(arts, bodies, FAKE_KEY, fake, deadline_sec=250, sleep=lambda s: None,
-                      clock=lambda: next(clock), poll_sec=0)
-    assert ("POST", bs.URL_BATCHES + "/msgbatch_1/cancel") in fake.calls
-    assert llm["via"] == "sync"
-
-
-def test_invalid_json_reply_retries_once_then_unk():
-    arts, bodies = _articles_with_bodies()
-    fake = FakeAnthropic(submit_fail=True, sync_reply="我覺得會漲")
-    llm = bs.classify(arts, bodies, FAKE_KEY, fake, sleep=lambda s: None, poll_sec=0)
-    assert all(set(a["sent"].values()) == {"unk"} for a in arts)
-    assert sum(1 for m, u in fake.calls if u == bs.URL_MESSAGES) == 2 * len(arts)
-    s = bs.aggregate(arts, None)
-    assert all(v["unk"] == v["n"] for v in s.values())
-    assert llm["classified_n"] == 3
-
-
-def test_sync_budget_exhausted_stops_fallback_keeps_invariant(tmp_path, capsys):
-    """必修 1b：同步回退超過 SOCIAL_SYNC_BUDGET_SEC 即停止，剩餘篇計 failed_n、代號 unk，產物照寫。"""
-    t = {"now": 0.0}
-
-    def clock():
-        return t["now"]
-
-    def sleep(s):
-        t["now"] += s
-
-    calls = {"n": 0}
-
-    def slow_reply(j):
-        calls["n"] += 1
-        t["now"] += 400.0                              # 每次同步呼叫耗 400 秒
-        return json.dumps({c: "neu" for c in json.loads(
-            j["messages"][0]["content"].split("代號清單：")[1].split("\n")[0])})
-
-    class Sess(FakeAnthropic):
-        def post(self, url, headers=None, json=None, timeout=None):
-            if url == bs.URL_MESSAGES:
-                self.calls.append(("POST", url))
-                return FakeResp(200, {"content": [{"type": "text", "text": slow_reply(json)}],
-                                      "usage": {"input_tokens": 1, "output_tokens": 1}})
-            return super().post(url, headers=headers, json=json, timeout=timeout)
-
-    fake = Sess(submit_fail=True)
-    f = _fetcher()
-    out = bs.build(TARGET, f, _info(), key=FAKE_KEY, llm_session=fake, out_dir=str(tmp_path),
-                   sleep=sleep, clock=clock, poll_sec=0, sync_budget_sec=500)
-    # 第 1 篇：t=0 起算 → 呼叫（t=400）；第 2 篇：400 ≤ 500 → 呼叫（t=800）；第 3 篇：800 > 500 → 停
-    assert calls["n"] == 2
-    assert out["llm"]["classified_n"] == 2 and out["llm"]["failed_n"] == 1 and out["llm"]["via"] == "sync"
-    unk_arts = [a for a in out["articles"] if set(a["sent"].values()) == {"unk"}]
-    assert len(unk_arts) == 1
-    for v in out["stocks"].values():
-        assert v["pos"] + v["neg"] + v["neu"] + v["unk"] == v["n"]
-    assert "同步回退超過預算" in capsys.readouterr().out
-    assert (tmp_path / "2026-09-26.json").exists()   # pending 版已先落地
-    assert bs.SOCIAL_SYNC_BUDGET_SEC + bs.SOCIAL_BATCH_DEADLINE_SEC < 70 * 60
-
-
-def test_pending_product_written_before_classify_and_survives_exception(tmp_path, monkeypatch):
-    """必修 1a：classify() 之前磁碟上已有 sent 全 null／skipped=pending 的產物；classify 拋例外時
-    該版仍在、最終版記 skipped=error、聲量資料不丟。"""
-    snapshots = []
-
-    def boom(*a, **k):
-        p = tmp_path / "2026-09-26.json"
-        assert p.exists()
-        snapshots.append(json.load(open(p, encoding="utf-8")))
-        raise RuntimeError("api exploded " + FAKE_KEY)
-
-    monkeypatch.setattr(bs, "classify", boom)
-    out = bs.build(TARGET, _fetcher(), _info(), key=FAKE_KEY, llm_session=object(), out_dir=str(tmp_path))
-    pend = snapshots[0]
-    assert pend["llm"]["skipped"] == "pending" and all(a["sent"] is None for a in pend["articles"])
-    assert pend["articles_n"] == 5 and len(pend["articles"]) == 3 and pend["stocks"]["2330"]["unk"] == 2
-    assert all(v["pos"] + v["neg"] + v["neu"] + v["unk"] == v["n"] for v in pend["stocks"].values())
-    idx = json.load(open(tmp_path / "index.json", encoding="utf-8"))
-    assert idx["days"][0]["date"] == "2026-09-26"
-    assert out["llm"]["skipped"] == "error" and out["llm"]["failed_n"] == 3
-    assert all(set(a["sent"].values()) == {"unk"} for a in out["articles"])
-    final = bs.write_outputs(out, str(tmp_path))
-    assert json.load(open(final, encoding="utf-8"))["llm"]["skipped"] == "error"
+# ── 不再呼叫 LLM ───────────────────────────────────────────────────────
+def test_no_llm_volume_data_kept_and_sent_null(capsys):
+    out = bs.build(TARGET, _fetcher(), _info())
+    llm = out["llm"]
+    assert llm["skipped"] == "no-llm" and llm["via"] is None and llm["model"] is None
+    assert llm["prompt_ver"] is None and llm["classified_n"] == 0 and llm["failed_n"] == 0
+    assert out["articles_n"] == 5 and len(out["articles"]) == 3
+    assert all(a["sent"] is None for a in out["articles"])
+    assert all(v["unk"] == v["n"] for v in out["stocks"].values())
+    assert not hasattr(bs, "classify") and not hasattr(bs, "URL_MESSAGES")
 
 
 def test_build_without_out_dir_writes_nothing(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    bs.build(TARGET, _fetcher(), _info(), key="")
+    bs.build(TARGET, _fetcher(), _info())
     assert not os.path.exists("data")
 
 
-def test_sync_total_failure_counts_failed_and_unk():
-    arts, bodies = _articles_with_bodies()
-    fake = FakeAnthropic(submit_fail=True, sync_fail=True)
-    llm = bs.classify(arts, bodies, FAKE_KEY, fake, sleep=lambda s: None, poll_sec=0)
-    assert llm["failed_n"] == 3 and llm["classified_n"] == 0 and llm["via"] is None
-
-
-def test_no_key_keeps_volume_data(capsys):
-    out = bs.build(TARGET, _fetcher(), _info(), key="", llm_session=None)
-    assert out["llm"]["skipped"] == "no-key" and out["llm"]["via"] is None
-    assert out["articles_n"] == 5 and len(out["articles"]) == 3
-    assert all(a["sent"] is None for a in out["articles"])
-    assert all(v["unk"] == v["n"] for v in out["stocks"].values())
-    assert "::warning::" in capsys.readouterr().out
+def test_collect_day_keeps_no_bodies():
+    col = bs.collect_day(_fetcher(), TARGET, _info())
+    assert "bodies" not in col
 
 
 # ── robots ─────────────────────────────────────────────────────────────
@@ -449,12 +237,12 @@ def test_robots_crawl_delay_parsed_and_applied_to_fetcher(tmp_path):
         (d / n).write_bytes(open(os.path.join(FIX, n), "rb").read())
     (d / "robots.txt").write_text("User-agent: *\nCrawl-delay: 3\n", encoding="utf-8")
     f = bs.PttFetcher(session=None, fixture_dir=str(d), min_interval=1.0, sleep=lambda s: None)
-    out = bs.build(TARGET, f, _info(), key="")
+    out = bs.build(TARGET, f, _info())
     assert f.min_interval == 3.0 and out["robots_crawl_delay"] == 3.0 and out["robots"] == "allow"
     f2 = bs.PttFetcher(session=None, fixture_dir=str(d), min_interval=5.0, sleep=lambda s: None)
-    bs.build(TARGET, f2, _info(), key="")
+    bs.build(TARGET, f2, _info())
     assert f2.min_interval == 5.0                    # 取 max(Crawl-delay, 既有間隔)
-    out0 = bs.build(TARGET, _fetcher(), _info(), key="")
+    out0 = bs.build(TARGET, _fetcher(), _info())
     assert out0["robots_crawl_delay"] == 1.0         # robots_allow.txt
 
 
@@ -465,7 +253,7 @@ def test_robots_disallow_fetches_nothing(tmp_path, capsys):
         (d / n).write_bytes(open(os.path.join(FIX, n), "rb").read())
     (d / "robots.txt").write_text(_read("robots_disallow.txt"), encoding="utf-8")
     f = bs.PttFetcher(session=None, fixture_dir=str(d), min_interval=0, sleep=lambda s: None)
-    out = bs.build(TARGET, f, _info(), key=FAKE_KEY, llm_session=FakeAnthropic(submit_fail=True))
+    out = bs.build(TARGET, f, _info())
     assert out["robots"] == "disallow" and out["articles_n"] == 0 and out["articles"] == []
     assert f.requests_n == 1                          # 只打了 robots
     assert out["llm"]["skipped"] == "robots" and out["stocks"] == {}
@@ -526,11 +314,11 @@ def _status_session(code: int, url: str = "https://www.ptt.cc/robots.txt"):
 def test_robots_4xx_is_absent_and_fetch_proceeds(code, capsys):
     """RFC 9309 §2.3.1.3：4xx＝unavailable＝crawler 可存取任何資源。第二班實測 ptt.cc robots.txt 回 404。"""
     f = bs.PttFetcher(session=_status_session(code), min_interval=1.0, sleep=lambda s: None)
-    out = bs.build(TARGET, f, _info(), key="")
+    out = bs.build(TARGET, f, _info())
     assert out["robots"] == "absent" and out["robots_crawl_delay"] is None
     assert out["robots_detail"]["status"] == code and out["robots_detail"]["attempts"] == 2
     assert out["articles_n"] == 5 and len(out["articles"]) == 3 and out["pages_fetched"] == 3
-    assert out["llm"]["skipped"] == "no-key"                  # 不是 "robots"
+    assert out["llm"]["skipped"] == "no-llm"                  # 不是 "robots"
     assert f.min_interval == bs.SOCIAL_MIN_INTERVAL == 1.0
     assert "RFC 9309" in capsys.readouterr().out
 
@@ -539,7 +327,7 @@ def test_robots_4xx_is_absent_and_fetch_proceeds(code, capsys):
 def test_robots_5xx_is_unreachable_and_fetch_skipped(code):
     """RFC 9309 §2.3.1.4：5xx＝unreachable＝視為全站 disallow。"""
     f = bs.PttFetcher(session=_status_session(code), min_interval=0, sleep=lambda s: None)
-    out = bs.build(TARGET, f, _info(), key="")
+    out = bs.build(TARGET, f, _info())
     assert out["robots"] == "unreachable" and out["articles_n"] == 0 and f.requests_n == 2
     assert out["llm"]["skipped"] == "robots"
 
@@ -550,7 +338,7 @@ def test_robots_connection_error_is_unreachable():
             raise TimeoutError("connect timeout")
 
     f = bs.PttFetcher(session=Down(), min_interval=0, sleep=lambda s: None)
-    out = bs.build(TARGET, f, _info(), key="")
+    out = bs.build(TARGET, f, _info())
     assert out["robots"] == "unreachable" and out["articles_n"] == 0 and out["llm"]["skipped"] == "robots"
     assert out["robots_detail"]["err"].startswith("TimeoutError")
     assert bs.robots_verdict(None, 404) == "absent" and bs.robots_verdict(None, 500) == "unreachable"
@@ -566,7 +354,7 @@ def test_robots_detail_distinguishes_blocked_from_unreachable(capsys):
             return r
 
     f = bs.PttFetcher(session=Blocked(), min_interval=0, sleep=lambda s: None)
-    out = bs.build(TARGET, f, _info(), key="")
+    out = bs.build(TARGET, f, _info())
     assert out["robots"] == "absent"                          # 4xx → absent（照抓；本假站台其餘頁也 403 → 板首頁抓不到）
     assert out["robots_detail"] == {"status": 403, "err": None, "attempts": 2,
                                     "final_url": "https://www.ptt.cc/ask/over18?from=%2Frobots.txt"}
@@ -580,7 +368,7 @@ def test_robots_detail_distinguishes_blocked_from_unreachable(capsys):
             raise ConnectionError("proxy refused token=" + FAKE_KEY + " " + "x" * 300)
 
     f = bs.PttFetcher(session=Down(), min_interval=0, sleep=lambda s: None)
-    out = bs.build(TARGET, f, _info(), key="")
+    out = bs.build(TARGET, f, _info())
     d = out["robots_detail"]
     assert d["status"] is None and d["final_url"] is None and d["attempts"] == 2
     assert d["err"].startswith("ConnectionError: proxy refused") and len(d["err"]) <= 200
@@ -621,7 +409,7 @@ def test_fetch_retries_once_on_non_200():
 
 # ── 產物（H3／H9）與金鑰（H6）────────────────────────────────────────────
 def test_output_schema_no_body_no_judgement_and_index(tmp_path):
-    out = bs.build(TARGET, _fetcher(), _info(), key="", fixture=True)
+    out = bs.build(TARGET, _fetcher(), _info(), fixture=True)
     path = bs.write_outputs(out, str(tmp_path))
     raw = open(path, encoding="utf-8").read()
     j = json.loads(raw)
@@ -649,13 +437,14 @@ def test_output_schema_no_body_no_judgement_and_index(tmp_path):
     assert [d["date"] for d in idx["days"]] == ["2026-09-25", "2026-09-26"]
 
 
-def test_mask_secret_and_no_key_in_logs(capsys):
+def test_mask_secret_and_no_key_in_logs(capsys, tmp_path, monkeypatch):
     assert "FAKE" not in bs.mask_secret(f"401 unauthorized key={FAKE_KEY}", FAKE_KEY)
     assert bs.mask_secret("x sk-ant-abc_123 y") == "x sk-ant-*** y"
     assert bs.mask_secret("token=abcdef&x=1", "") == "token=***&x=1"
     assert bs.mask_secret("short", "ab") == "short"
-    arts, bodies = _articles_with_bodies()
-    bs.classify(arts, bodies, FAKE_KEY, FakeAnthropic(submit_fail=True, sync_fail=True), sleep=lambda s: None)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", FAKE_KEY)
+    bs.main(["--from-fixture", FIX, "--stock-info", os.path.join(FIX, "stock_info.json"),
+             "--date", "2026-09-26", "--out-dir", str(tmp_path)])
     assert FAKE_KEY not in capsys.readouterr().out
 
 
@@ -665,7 +454,7 @@ def test_teardown_due_warning(capsys):
     t = bs.teardown_info(date.fromordinal(since.toordinal() + bs.SOCIAL_TEARDOWN_DUE_DAYS))
     assert t["due"] is True and t["age_days"] == bs.SOCIAL_TEARDOWN_DUE_DAYS
     due_day = date.fromordinal(since.toordinal() + bs.SOCIAL_TEARDOWN_DUE_DAYS)
-    out = bs.build(due_day, _fetcher(), _info(), key="", fixture=True)   # fixture 無該日文章也照提醒
+    out = bs.build(due_day, _fetcher(), _info(), fixture=True)   # fixture 無該日文章也照提醒
     assert out["teardown"]["due"] is True
     assert "社群量測班已滿" in capsys.readouterr().out
 
@@ -686,47 +475,29 @@ def test_main_from_fixture_writes_files(tmp_path):
     assert j["llm"]["skipped"] == "no-llm" and j["fixture"] is True and j["stocks"]["2330"]["n"] == 2
 
 
-def test_main_exit_2_on_classify_exception_but_product_written(tmp_path, monkeypatch):
-    """延後紅燈：classify() 例外 → 產物仍落地（skipped=error）、main() 回 2。"""
-    def boom(*a, **k):
-        raise RuntimeError("api exploded")
+def test_main_ignores_api_key_and_exits_0(tmp_path, monkeypatch):
+    """環境裡就算還留著 ANTHROPIC_API_KEY，也不呼叫任何外部 API（網路一律擋），exit 0。"""
+    def no_network(*a, **k):
+        raise AssertionError("不應有對外連線")
 
-    monkeypatch.setattr(bs, "classify", boom)
     monkeypatch.setenv("ANTHROPIC_API_KEY", FAKE_KEY)
+    monkeypatch.setattr(bs.requests.Session, "post", no_network)
+    monkeypatch.setattr(bs.requests.Session, "get", no_network)
     rc = bs.main(["--from-fixture", FIX, "--stock-info", os.path.join(FIX, "stock_info.json"),
                   "--date", "2026-09-26", "--out-dir", str(tmp_path)])
-    assert rc == 2
+    assert rc == 0
     j = json.load(open(tmp_path / "2026-09-26.json", encoding="utf-8"))
-    assert j["llm"]["skipped"] == "error" and j["articles_n"] == 5 and len(j["articles"]) == 3
-    assert all(v["unk"] == v["n"] for v in j["stocks"].values())
+    assert j["llm"]["skipped"] == "no-llm" and all(a["sent"] is None for a in j["articles"])
 
 
-def test_main_exit_2_when_all_articles_fail_classification(tmp_path, monkeypatch):
-    monkeypatch.setenv("ANTHROPIC_API_KEY", FAKE_KEY)
-    monkeypatch.setattr(bs.requests, "Session", lambda: FakeAnthropic(submit_fail=True, sync_fail=True))
-    monkeypatch.setattr(bs, "LLM_RETRY_SLEEP", 0)
-    rc = bs.main(["--from-fixture", FIX, "--stock-info", os.path.join(FIX, "stock_info.json"),
-                  "--date", "2026-09-26", "--out-dir", str(tmp_path)])
-    assert rc == 2
-    j = json.load(open(tmp_path / "2026-09-26.json", encoding="utf-8"))
-    assert j["llm"]["skipped"] is None and j["llm"]["failed_n"] == 3 and j["llm"]["classified_n"] == 0
-
-
-def test_main_exit_0_on_expected_skips(tmp_path, monkeypatch):
-    base = ["--from-fixture", FIX, "--stock-info", os.path.join(FIX, "stock_info.json"), "--date", "2026-09-26"]
-    assert bs.main(base + ["--no-llm", "--out-dir", str(tmp_path / "a")]) == 0
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    assert bs.main(base + ["--out-dir", str(tmp_path / "b")]) == 0          # no-key
+def test_main_exit_0_on_robots_disallow(tmp_path):
     d = tmp_path / "fix"
     d.mkdir()
     for n in os.listdir(FIX):
         (d / n).write_bytes(open(os.path.join(FIX, n), "rb").read())
     (d / "robots.txt").write_text(_read("robots_disallow.txt"), encoding="utf-8")
-    monkeypatch.setenv("ANTHROPIC_API_KEY", FAKE_KEY)
     assert bs.main(["--from-fixture", str(d), "--stock-info", os.path.join(FIX, "stock_info.json"),
-                    "--date", "2026-09-26", "--out-dir", str(tmp_path / "c")]) == 0   # robots disallow
-    assert bs.llm_exit_code({"llm": {"skipped": None, "failed_n": 1}, "articles": [{"codes": ["2330"]}, {"codes": ["2317"]}]}) == 0  # 部分失敗不算
-    assert bs.llm_exit_code({"llm": {"skipped": "no-articles", "failed_n": 0}, "articles": []}) == 0
+                    "--date", "2026-09-26", "--out-dir", str(tmp_path / "c")]) == 0
 
 
 @pytest.mark.parametrize("title,cat", [("[標的] 台積電 多", "標的"), ("Re: [新聞] x", "新聞"), ("無分類", None)])

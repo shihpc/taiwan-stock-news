@@ -12,7 +12,7 @@ on:
         required: false
         default: ''
       no_llm:
-        description: '跳過情緒分類（true/false）'
+        description: '已無作用（情緒分類 2026-12-12 已拿掉），保留供相容（true/false）'
         required: false
         default: 'false'
   # 2026-09-28 實測 GitHub Actions 出口 IP 被 ptt.cc 403，排程改由 Hetzner cron
@@ -64,15 +64,14 @@ jobs:
           restore-keys: |
             social-info-${{ steps.tpe.outputs.day8 }}-
 
-      # 延後紅燈（同 taiwan-flow-live-v2/intraday.yml）：build_social.py exit 2＝聲量產物已落地但情緒
-      # 分類失效（classify() 例外或全數失敗）。本步驟**不失敗**、只記 ok=0，讓 Commit 照跑把當日聲量
-      # 資料推上去；紅燈延到 commit 之後由「Fail on LLM error」步驟發。**禁止 continue-on-error**
-      #（那會把失敗靜默吞成綠燈，notify-failure 永遠不會響）。其他非 0 exit（抓取炸掉等）同樣記 ok=0。
+      # 延後紅燈（同 taiwan-flow-live-v2/intraday.yml）：build_social.py 非 0 exit（抓取炸掉等）時本步驟
+      # **不失敗**、只記 ok=0，讓 Commit 照跑把已落地的聲量資料推上去；紅燈延到 commit 之後由
+      # 「Fail on build error」步驟發。**禁止 continue-on-error**（那會把失敗靜默吞成綠燈）。
+      # 情緒分類 2026-12-12 已拿掉，本步驟不再需要 ANTHROPIC_API_KEY。
       - name: Build data/social
         id: build
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           extra=""
           if [ "${{ github.event.inputs.no_llm }}" = "true" ]; then extra="--no-llm"; fi
@@ -119,11 +118,11 @@ jobs:
           done
           if [ "$pushed" != "1" ]; then echo "::error::push failed after 5 retries"; exit 1; fi
 
-      # 排在 commit 之後才紅燈：情緒分類失效要看得見（開 issue），但不能讓當日聲量資料陪葬
-      - name: Fail on LLM error
+      # 排在 commit 之後才紅燈：失效要看得見（開 issue），但不能讓當日聲量資料陪葬
+      - name: Fail on build error
         if: steps.build.outputs.ok == '0'
         run: |
-          echo "::error::build_social.py 回報失效（情緒分類例外／全數失敗或抓取異常），聲量產物已 commit；見上方 log"
+          echo "::error::build_social.py 回報失效（抓取異常等），聲量產物已 commit；見上方 log"
           exit 1
 
       - name: Notify failure

@@ -204,11 +204,13 @@ python tests/test_incremental.py                               # 增量正確性
 - **管線**：`build_social.py`（只用 `requests`＋標準庫，HTML 解析走 `html.parser`）。
   流程：`robots.txt` 守門 → PTT Stock 板首頁向前翻頁（≤15 頁）挑目標日列 → 依推文數高者優先抓
   ≤300 篇文章頁（台北日歸屬以文章頁發文時間為準）→ 代號 regex＋股票清單全名整詞抽取（只認全名、
-  不建暱稱字典）→ Anthropic Message Batches 情緒分類（逾時 40 分或失敗逐篇同步回退，`llm.via`
-  記實際路徑）→ 聚合 `stocks{}` → 寫 `data/social/YYYY-MM-DD.json`＋`index.json`。
-- **產物 schema**：見 `docs/social-phase1.md` §2；每檔必帶 `llm.model`／`llm.prompt_ver`
-  （改 prompt 就 `SOCIAL_PROMPT_VER` +1，舊檔不可比）與 `llm.usage`（估成本用）。
-  `stocks[code]` 的 `pos+neg+neu+unk == n` 恆成立；LLM 跳過時 `sent` 為 null、`unk == n`。
+  不建暱稱字典）→ 聚合 `stocks{}` → 寫 `data/social/YYYY-MM-DD.json`＋`index.json`。
+- **情緒分類 2026-12-12 已拿掉**（使用者裁定不再用 Anthropic API 計費功能）：不呼叫任何 LLM、
+  不需要 `ANTHROPIC_API_KEY`。產物 schema 不變，`llm` 區塊照留供前端相容：`skipped="no-llm"`
+  （robots 不抓時 `"robots"`）、`model`／`prompt_ver`／`via` 為 null、`usage` 為 0；`--no-llm` 仍接受、已無作用。
+  2026-12-11 以前的舊檔保留當時的分類結果。
+- **產物 schema**：見 `docs/social-phase1.md` §2。
+  `stocks[code]` 的 `pos+neg+neu+unk == n` 恆成立；現在 `sent` 一律 null、`unk == n`。
   **不存正文**、沒有任何偏多／偏空／建議欄位。
 - **節流與守門**：對 ptt.cc 每次請求間隔 ≥1 秒（robots 有 `Crawl-delay` 則取較大者，寫進產物
   `robots_crawl_delay`）、單班 ≤400 請求、UA 帶專案識別字串、cookie `over18=1`；robots `Disallow`
@@ -219,17 +221,11 @@ python tests/test_incremental.py                               # 增量正確性
 - **抓取診斷**（2026-09-28 線上首跑 `robots: unreachable` 後補）：產物 `robots_detail`
   `{status, err, final_url, attempts}` 與 `fetch_errors`（失敗嘗試前 10 筆），用來分辨「被擋」（403／302 到
   擋牆頁）與「連不到」（例外類別名）；err 一律過 `mask_secret`、截 200 字。
-- **LLM 路徑掛住不拖垮聲量資料**：進 LLM 前先落一版 `llm.skipped="pending"` 的完整產物，分類完再覆寫；
-  同步回退總預算 `SOCIAL_SYNC_BUDGET_SEC`（15 分，與 batch 40 分合計仍留餘裕給 70 分 job）超過即停、
-  剩餘篇計 `llm.failed_n`、代號記 `unk`；`classify()` 拋例外記 `skipped="error"`、exit 0。
-  磁碟上看到 `pending` 就代表那班 LLM 沒走完。
-- **exit code 與延後紅燈**：`build_social.py` exit 0＝完成（含預期跳過：`--no-llm`／no-key／robots
-  disallow／unreachable／無文章）；**exit 2**＝聲量產物已落地但情緒分類失效（`classify()` 例外 →
-  `skipped="error"`，或有目標篇卻全數 `failed_n`）。workflow 的 Build 步驟不失敗、只記 `ok=0`，Commit 照跑
-  把聲量資料推上去，之後「Fail on LLM error」步驟才讓 job 紅並開 issue（同 taiwan-flow-live-v2
-  `intraday.yml` 的模式，不用 `continue-on-error`）。
-- **金鑰**：`ANTHROPIC_API_KEY`／`FINMIND_TOKEN` 只由環境變數讀；例外訊息過 `mask_secret()` 才印。
-  缺 `ANTHROPIC_API_KEY` → 情緒整批 null、`llm.skipped="no-key"`，聲量資料照寫。缺 `FINMIND_TOKEN`
+- **exit code 與延後紅燈**：`build_social.py` exit 0＝完成（含 robots disallow／unreachable／無文章）；
+  其他＝未預期例外。workflow 的 Build 步驟不失敗、只記 `ok=0`，Commit 照跑把已落地的聲量資料推上去，
+  之後「Fail on build error」步驟才讓 job 紅並開 issue（同 taiwan-flow-live-v2 `intraday.yml` 的模式，
+  不用 `continue-on-error`）。
+- **金鑰**：`FINMIND_TOKEN` 只由環境變數讀；例外訊息過 `mask_secret()` 才印。缺 `FINMIND_TOKEN`
   且無當日快取（`data/cache/social_info_<YYYYMMDD>.json`，不進 git）→ 只認代號、`name` 為 null。
 - **排程（2026-09-28 起搬到 Hetzner，GitHub 只當資料倉）**：`tools/social_cron.sh` 由 Hetzner crontab
   `20 15 * * *`（台北 23:20，每日含週末）執行：pull --ff-only → `build_social.py` → commit `data/social` →
