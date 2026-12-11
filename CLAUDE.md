@@ -113,9 +113,9 @@ push 到 main，手改規則同晨報（改版要同步改下方對應的產製�
   改動前先讀。來源只有 PTT Stock 板（板首頁翻頁→當日文章頁，`html.parser`、不加 bs4）；產物不存
   正文（H3）；每班先看 robots.txt，四值（RFC 9309）：`allow`／`disallow`（200 且規則）、`absent`（4xx，
   照抓；ptt.cc 實測 404）、`unreachable`（5xx／例外，不抓）；不抓仍寫產物（H5）；對 ptt.cc 節流 `SOCIAL_MIN_INTERVAL`／
-  `SOCIAL_MAX_REQUESTS`（H4）。情緒分類走 Message Batches→逐篇同步回退（`call_batch`／`call_sync`／
-  `classify`，移植自 postmkt `build_summary.py`、**刻意不共用**；進 LLM 前先落一版 `skipped="pending"`
-  產物、同步回退總預算 `SOCIAL_SYNC_BUDGET_SEC` 15 分），缺 `ANTHROPIC_API_KEY` 情緒整批 null（H7）。**排程在
+  `SOCIAL_MAX_REQUESTS`（H4）。**情緒分類 2026-12-12 已拿掉**（使用者裁定不再用 Anthropic API 計費功能）：
+  不呼叫任何 LLM，schema 不變——`sent` 一律 null、`llm.skipped="no-llm"`（robots 不抓時 `"robots"`）、
+  `llm.model`／`prompt_ver` 為 null，postmkt 既有顯示為「未分類」；`--no-llm` 仍接受、已無作用。**排程在
   Hetzner cron**（`tools/social_cron.sh`，台北 23:20；GitHub runner 出口 IP 被 ptt.cc 403，`build-social.yml`
   只剩 `workflow_dispatch` 供診斷；不進 Worker dispatch 清單，H8）。`data/social/2026-09-26.json` 是 fixture 產的 **schema 樣本**
   （檔內 `"fixture": true`），不是線上資料。⚠ PTT DOM 依記憶實作，**線上首跑要對照實際頁面**。

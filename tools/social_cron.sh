@@ -6,10 +6,11 @@
 #
 # 用法：bash tools/social_cron.sh [--dry-run] [--no-llm]
 #   REPO_DIR   repo 位置（預設 /root/projects/taiwan-stock-news）
-#   ENV_FILE   只含 FINMIND_TOKEN=／ANTHROPIC_API_KEY= 的環境檔，須存在且權限 0600（否則 exit 3）
+#   ENV_FILE   只含 FINMIND_TOKEN= 的環境檔，須存在且權限 0600（否則 exit 3）
+#              （2026-12-12 起不再呼叫 LLM，ANTHROPIC_API_KEY 已不需要；檔內若還留著也不會被用到）
 #   SOCIAL_EXTRA_ARGS  透傳給 build_social.py 的額外參數（測試用：--from-fixture … --stock-info …）
-#   --dry-run  不 commit、不 push，只印會做的事；--no-llm 透傳給 build_social.py
-# exit code：0 完成；2＝build_social.py 回報情緒分類失效（產物已 commit，延後紅燈精神）；
+#   --dry-run  不 commit、不 push，只印會做的事；--no-llm 透傳給 build_social.py（已無作用，相容保留）
+# exit code：0 完成；build_social.py 非 0＝原樣傳遞（產物若已落地仍會 commit，延後紅燈精神）；
 #            3＝ENV_FILE 不合格；4＝工作樹不乾淨或 pull --ff-only 失敗；其他＝git 步驟失敗
 # 全程只印流程與 git 輸出，**絕不 echo 任何環境變數值**。
 set -euo pipefail

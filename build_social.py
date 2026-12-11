@@ -4,8 +4,12 @@
 #  社群聲量量測班（階段一）— 每日產 data/social/YYYY-MM-DD.json
 #
 #  定位：**只收資料、不顯示、不下判準**（規格與驗收條件正本：docs/social-phase1.md）。
-#  來源只有 PTT Stock 板（H2）；產物只存標題／作者／時間／推噓數／連結／命中代號／
-#  情緒標籤，正文只在記憶體用完即丟（H3）；沒有任何「偏多／偏空／建議」欄位（H9）。
+#  來源只有 PTT Stock 板（H2）；產物只存標題／作者／時間／推噓數／連結／命中代號，
+#  不存正文（H3）；沒有任何「偏多／偏空／建議」欄位（H9）。
+#
+#  2026-12-12 拿掉情緒分類（使用者 2026-12-10 裁定：專案不再使用 Anthropic API 計費功能）：
+#  不再呼叫任何 LLM，產物 schema 不變——sent 一律 null、llm.skipped 一律 "no-llm"
+#  （robots 不抓時為 "robots"），postmkt「社群聲量」tab 既有顯示為「未分類」。
 #
 #  流程：
 #   1. robots.txt 守門（H5，四值，依 RFC 9309 §2.3.1）：200 且規則擋 → disallow（不抓）；200 且規則允許
@@ -17,19 +21,15 @@
 #   3. 文章頁依推文數高者優先、最多 SOCIAL_MAX_ARTICLES 篇；台北日歸屬以文章頁的
 #      發文時間為準（板首頁只有月/日，用來決定要不要抓文章頁）。
 #   4. 標的抽取：代號 regex ＋ 股票清單全名整詞命中（只認全名、不建暱稱字典）。
-#   5. 情緒分類：Anthropic Message Batches（半價）→ 逾時或失敗逐篇同步回退；
-#      缺 ANTHROPIC_API_KEY → 情緒整批 null、llm.skipped="no-key"，聲量資料照寫（H7）。
-#   6. 聚合 stocks{}、寫日檔＋index.json；拆除提醒（滿 SOCIAL_TEARDOWN_DUE_DAYS 日印 warning）。
+#   5. 聚合 stocks{}、寫日檔＋index.json；拆除提醒（滿 SOCIAL_TEARDOWN_DUE_DAYS 日印 warning）。
 #
 #  節流（H4）：對 ptt.cc 請求間隔 ≥ SOCIAL_MIN_INTERVAL、單班總請求 ≤ SOCIAL_MAX_REQUESTS，
-#  UA 帶專案識別字串。金鑰只由環境變數讀，例外訊息過 mask_secret() 才印（H6）。
+#  UA 帶專案識別字串。FINMIND_TOKEN 只由環境變數讀，例外訊息過 mask_secret() 才印（H6）。
 #
 #  用法：
-#    python build_social.py [--date YYYY-MM-DD] [--from-fixture DIR] [--no-llm] [--stock-info PATH]
-#  exit code：0＝完成（含預期跳過：--no-llm／no-key／robots disallow／unreachable／no-articles）；
-#             2＝聲量產物已落地但情緒分類失效（classify() 例外 → llm.skipped="error"，或有目標篇卻
-#               全數失敗 failed_n == 目標篇數）。workflow 走「延後紅燈」：build 步驟不失敗、commit 照跑、
-#               末段依 exit code 讓 job 紅並 notify-failure。
+#    python build_social.py [--date YYYY-MM-DD] [--from-fixture DIR] [--stock-info PATH]
+#    （--no-llm 仍接受、為相容保留，已無作用）
+#  exit code：0＝完成（含 robots disallow／unreachable／no-articles）；其他＝未預期例外。
 #
 #  ⚠ PTT DOM 結構（r-ent／nrec／article-metaline／push）依記憶實作、沙箱連不到 ptt.cc，
 #    線上首跑要對照實際頁面；解析器一律寬鬆——找不到元素回 None／空值、不拋例外。
@@ -60,23 +60,10 @@ SOCIAL_MAX_REQUESTS = 400          # 單班對 ptt.cc 總請求上限（含 robo
 SOCIAL_MAX_PAGES = 15              # 板首頁最多翻幾頁
 SOCIAL_MAX_ARTICLES = 300          # 每日最多抓幾篇文章頁（推文數高者優先）
 SOCIAL_MAX_CODES_PER_ARTICLE = 8   # 每篇最多記幾個代號（依出現順序）
-SOCIAL_BODY_CHARS = 600            # 送 LLM 的正文前 N 字
-SOCIAL_BATCH_DEADLINE_SEC = 40 * 60
-SOCIAL_BATCH_POLL_SEC = 20
-# 同步回退的總時間預算：與 batch 40 分合計 55 分，仍留餘裕給 build-social.yml 的 70 分 job
-#（抓取上限 400 請求×≥1 秒≈7 分＋commit）。超過預算就停止回退：剩餘篇數計入 llm.failed_n、
-# 代號記 unk——API 異常時寧可情緒缺、不可讓 job 被砍掉連聲量資料一起丟（H7 精神）。
-SOCIAL_SYNC_BUDGET_SEC = 15 * 60
-SOCIAL_MODEL = "claude-opus-5"     # 要換模型改這裡即可，產物 llm.model 會如實記錄
-SOCIAL_PROMPT_VER = 1              # 改 SOCIAL_SYS 就 +1，舊檔不可比
 SOCIAL_SAMPLE_SINCE = "2026-09-27"
 SOCIAL_TEARDOWN_DUE_DAYS = 45      # 日曆日；到期只印 warning，不 issue、不 dispatch
 FETCH_RETRY_SLEEP = 2.0            # ptt.cc 失敗退避一次
-LLM_RETRY_SLEEP = 5.0              # 同步回退失敗退避一次
-LLM_MAX_TOKENS = 256
 
-URL_MESSAGES = "https://api.anthropic.com/v1/messages"
-URL_BATCHES = "https://api.anthropic.com/v1/messages/batches"
 FINMIND_URL = "https://api.finmindtrade.com/api/v4/data"
 
 OUT_DIR = "data/social"
@@ -85,15 +72,6 @@ CACHE_DIR = "data/cache"           # .gitignore 已排除
 TAIPEI_TZ = timezone(timedelta(hours=8))
 
 SENT_LABELS = ("pos", "neg", "neu")
-
-SOCIAL_SYS = (
-    "你是文字標註員。給你一篇 PTT Stock 板文章的標題、正文節錄，以及文中提到的台股代號清單。"
-    "任務：對清單中的**每一個代號**，只判斷**作者本人對該檔股票的態度**，回 pos（看好／偏多）、"
-    "neg（看壞／偏空）或 neu（中性／純資訊／無法判斷）。"
-    "規則：不判斷市場或大盤、不預測走勢、不加任何解釋或建議；作者態度不明或文章只是轉貼新聞一律 neu。"
-    "輸出格式：只輸出一個 JSON 物件，鍵＝代號（與輸入完全相同）、值＝pos|neg|neu，"
-    "不得有多餘文字、不得輸出清單以外的代號。"
-)
 
 CODE_RE = re.compile(r"(?<![0-9A-Z])\d{4}[A-Z]?(?![0-9A-Z])")
 AID_RE = re.compile(r"(M\.\d+\.A\.[0-9A-F]+)")
@@ -630,211 +608,6 @@ def _info_from_rows(rows: list) -> dict[str, str | None]:
     return info
 
 
-# ── 情緒分類（Batches → 同步回退）──────────────────────────────────────
-def _anth_headers(key: str) -> dict:
-    return {"content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01"}
-
-
-def msg_params(model: str, user_msg: str) -> dict:
-    return {"model": model, "max_tokens": LLM_MAX_TOKENS, "system": SOCIAL_SYS,
-            "messages": [{"role": "user", "content": user_msg}]}
-
-
-def user_prompt(title: str, body: str, codes: list[str]) -> str:
-    return (f"標題：{title}\n代號清單：{json.dumps(codes, ensure_ascii=False)}\n"
-            f"正文節錄：\n{(body or '')[:SOCIAL_BODY_CHARS]}")
-
-
-def parse_sent(text: str, codes: list[str]) -> dict[str, str] | None:
-    """模型輸出 → {code: pos|neg|neu}；不是合法 JSON 物件回 None；缺的代號或不在三類 → 不收
-    （呼叫端補 unk）。"""
-    s = (text or "").strip()
-    s = re.sub(r"^```(?:json)?\s*|\s*```$", "", s)
-    m = re.search(r"\{.*\}", s, re.S)
-    if not m:
-        return None
-    try:
-        j = json.loads(m.group(0))
-    except ValueError:
-        return None
-    if not isinstance(j, dict):
-        return None
-    out = {}
-    for c in codes:
-        v = j.get(c)
-        if isinstance(v, str) and v.strip().lower() in SENT_LABELS:
-            out[c] = v.strip().lower()
-    return out
-
-
-def _message_text_usage(msg: dict) -> tuple[str, dict]:
-    text = "\n".join(b.get("text", "") for b in (msg.get("content") or []) if b.get("type") == "text")
-    u = msg.get("usage") or {}
-    return text, {"input_tokens": int(u.get("input_tokens") or 0), "output_tokens": int(u.get("output_tokens") or 0)}
-
-
-def call_batch(reqs: dict[str, str], key: str, session, deadline_sec: int, model: str = SOCIAL_MODEL,
-               sleep=time.sleep, clock=time.monotonic, poll_sec: float = SOCIAL_BATCH_POLL_SEC) -> dict:
-    """reqs = {custom_id: user_msg}。回 {custom_id: (text, usage) 或 None}；None＝該筆需同步回退。
-    提交失敗／逾時 cancel／結果下載失敗 → 全部 None。結果 JSONL 亂序，一律依 custom_id 對回。"""
-    none_all = {cid: None for cid in reqs}
-    if deadline_sec <= 0 or not reqs:
-        return none_all
-    try:
-        r = session.post(URL_BATCHES, headers=_anth_headers(key),
-                         json={"requests": [{"custom_id": cid, "params": msg_params(model, um)}
-                                            for cid, um in reqs.items()]}, timeout=(15, 120))
-        j = r.json()
-        if not r.ok or j.get("type") == "error":
-            raise RuntimeError((j.get("error") or {}).get("message") or f"HTTP {r.status_code}")
-        bid, status = j["id"], j.get("processing_status")
-        print(f"  batch 已提交 {bid}（{len(reqs)} 筆，期限 {deadline_sec // 60} 分）", flush=True)
-    except Exception as e:
-        print(f"  batch 提交失敗（{mask_secret(e, key)}）→ 全數同步回退", flush=True)
-        return none_all
-    t0 = clock()
-    results_url = None
-    while status != "ended":
-        if clock() - t0 > deadline_sec:
-            print(f"  batch 超過期限仍未 ended（{status}）→ cancel 並全數同步回退", flush=True)
-            try:
-                session.post(f"{URL_BATCHES}/{bid}/cancel", headers=_anth_headers(key), timeout=(15, 60))
-            except Exception:
-                pass
-            return none_all
-        sleep(poll_sec)
-        try:
-            jj = session.get(f"{URL_BATCHES}/{bid}", headers=_anth_headers(key), timeout=(15, 60)).json()
-            status = jj.get("processing_status") or status
-            results_url = jj.get("results_url") or results_url
-        except Exception as e:
-            print(f"  batch 輪詢暫時失敗（{mask_secret(e, key)}），續等", flush=True)
-    try:
-        rr = session.get(results_url or f"{URL_BATCHES}/{bid}/results", headers=_anth_headers(key), timeout=(15, 300))
-        rr.raise_for_status()
-        out = dict(none_all)
-        for line in rr.text.splitlines():
-            if not line.strip():
-                continue
-            row = json.loads(line)
-            cid, res = row.get("custom_id"), row.get("result") or {}
-            if cid not in out:
-                continue
-            if res.get("type") == "succeeded":
-                out[cid] = _message_text_usage(res.get("message") or {})
-            else:
-                print(f"  batch {cid} 結果 {res.get('type')} → 該筆同步回退", flush=True)
-        print(f"  batch 完成（{int(clock() - t0)}s，{sum(1 for v in out.values() if v)}/{len(out)} 筆成功）", flush=True)
-        return out
-    except Exception as e:
-        print(f"  batch 結果下載失敗（{mask_secret(e, key)}）→ 全數同步回退", flush=True)
-        return none_all
-
-
-def call_sync(user_msg: str, key: str, session, model: str = SOCIAL_MODEL, sleep=time.sleep) -> tuple[str, dict] | None:
-    """單筆同步，失敗退避一次；兩次皆敗回 None。"""
-    for attempt in (1, 2):
-        try:
-            r = session.post(URL_MESSAGES, headers=_anth_headers(key), json=msg_params(model, user_msg), timeout=(15, 120))
-            j = r.json()
-            if not r.ok or j.get("type") == "error":
-                raise RuntimeError((j.get("error") or {}).get("message") or f"HTTP {r.status_code}")
-            return _message_text_usage(j)
-        except Exception as e:
-            print(f"  sync 第{attempt}次失敗：{mask_secret(e, key)}", flush=True)
-            if attempt == 1:
-                sleep(LLM_RETRY_SLEEP)
-    return None
-
-
-CUSTOM_ID_RE = re.compile(r"^[a-zA-Z0-9_-]{1,64}$")   # Message Batches 對 custom_id 的限制
-
-
-def batch_custom_ids(todo: list) -> list[str]:
-    """每篇一個 batch custom_id：a0、a1…（依 todo 順序，與 aid 內容無關，重複 aid 也不撞）。"""
-    return [f"a{i}" for i in range(len(todo))]
-
-
-def classify(articles: list[dict], bodies: dict[str, str], key: str, session, model: str = SOCIAL_MODEL,
-             deadline_sec: int = SOCIAL_BATCH_DEADLINE_SEC, sleep=time.sleep, clock=time.monotonic,
-             poll_sec: float = SOCIAL_BATCH_POLL_SEC, sync_budget_sec: float = SOCIAL_SYNC_BUDGET_SEC) -> dict:
-    """就地把 sent 寫進每篇（有代號者）；回 llm 區塊。via：全 batch＝batch、全 sync＝sync、混＝mixed。
-    同步回退累計超過 sync_budget_sec（從第一次同步呼叫起算）即停止：沒拿到任何結果的篇數計入 failed_n、
-    代號記 unk，並印 ::warning::。"""
-    todo = [a for a in articles if a["codes"]]
-    llm = {"model": model, "prompt_ver": SOCIAL_PROMPT_VER, "via": None, "skipped": None,
-           "classified_n": 0, "failed_n": 0, "usage": {"input_tokens": 0, "output_tokens": 0}}
-    if not todo:
-        llm["skipped"] = "no-articles"
-        return llm
-    # custom_id 不可直接用 aid：PTT 文章 id 含「.」（M.xxxx.A.xxx），Batches API 要求
-    # ^[a-zA-Z0-9_-]{1,64}$，整包提交會被拒而全數走同步（2026-09-28 Hetzner 首班實證）。
-    # 改用 todo 內序號 a0、a1…（重複 aid 也不撞），結果一律依 cid 對回同一篇。
-    cids = batch_custom_ids(todo)
-    reqs = {cid: user_prompt(a["title"], bodies.get(a["aid"], ""), a["codes"]) for cid, a in zip(cids, todo)}
-    got = call_batch(reqs, key, session, deadline_sec, model=model, sleep=sleep, clock=clock, poll_sec=poll_sec)
-    # call_batch 的 log 只印 cid；這裡補一行 cid→aid，出事時對得回是哪一篇（只進 log、不進產物）
-    miss = [f"{cid}={a['aid']}" for cid, a in zip(cids, todo) if got.get(cid) is None]
-    if miss and len(miss) < len(cids):
-        print(f"  batch 未成功而將同步回退：{', '.join(miss[:20])}{' …' if len(miss) > 20 else ''}", flush=True)
-    n_batch = n_sync = 0
-    sync_t0: float | None = None
-    budget_hit = 0
-
-    def sync_allowed() -> bool:
-        nonlocal sync_t0
-        if sync_t0 is None:
-            sync_t0 = clock()
-            return True
-        return clock() - sync_t0 <= sync_budget_sec
-
-    for cid, a in zip(cids, todo):
-        res = got.get(cid)
-        path = "batch"
-        if res is None:
-            if sync_allowed():
-                res = call_sync(reqs[cid], key, session, model=model, sleep=sleep)
-            else:
-                budget_hit += 1
-            path = "sync"
-        if res is None:
-            llm["failed_n"] += 1
-            a["sent"] = {c: "unk" for c in a["codes"]}
-            continue
-        text, usage = res
-        llm["usage"]["input_tokens"] += usage["input_tokens"]
-        llm["usage"]["output_tokens"] += usage["output_tokens"]
-        parsed = parse_sent(text, a["codes"])
-        if parsed is None:
-            # 回應不是合法 JSON：再試一次（同步，仍受預算約束），仍不合法 → 該篇全 unk
-            res2 = call_sync(reqs[cid], key, session, model=model, sleep=sleep) if sync_allowed() else None
-            path = "sync" if path == "sync" else "mixed"
-            if res2 is not None:
-                text2, usage2 = res2
-                llm["usage"]["input_tokens"] += usage2["input_tokens"]
-                llm["usage"]["output_tokens"] += usage2["output_tokens"]
-                parsed = parse_sent(text2, a["codes"])
-            parsed = parsed or {}
-        a["sent"] = {c: parsed.get(c, "unk") for c in a["codes"]}
-        llm["classified_n"] += 1
-        if path == "batch":
-            n_batch += 1
-        elif path == "sync":
-            n_sync += 1
-        else:
-            n_batch += 1
-            n_sync += 1
-    if budget_hit:
-        warn(f"同步回退超過預算 {int(sync_budget_sec)} 秒，{budget_hit} 篇未分類（計入 llm.failed_n、代號記 unk）")
-    if n_batch and n_sync:
-        llm["via"] = "mixed"
-    elif n_batch:
-        llm["via"] = "batch"
-    elif n_sync:
-        llm["via"] = "sync"
-    return llm
-
-
 # ── 聚合與產物 ──────────────────────────────────────────────────────────
 def aggregate(articles: list[dict], info: dict[str, str | None] | None) -> dict:
     """stocks{code: {name, n, push, boo, pos, neg, neu, unk}}；pos+neg+neu+unk == n 恆成立。"""
@@ -884,8 +657,8 @@ def write_outputs(out: dict, out_dir: str = OUT_DIR) -> str:
 # ── 主流程 ──────────────────────────────────────────────────────────────
 def collect_day(fetcher: PttFetcher, target: date, info: dict[str, str | None] | None,
                 max_pages: int = SOCIAL_MAX_PAGES, max_articles: int = SOCIAL_MAX_ARTICLES) -> dict:
-    """翻板首頁 → 挑目標日候選 → 抓文章頁 → 抽代號。回 {articles, bodies, pages_fetched,
-    articles_n, articles_fetched_n, failed_n}。bodies 只活在記憶體（H3）。"""
+    """翻板首頁 → 挑目標日候選 → 抓文章頁 → 抽代號。回 {articles, pages_fetched,
+    articles_n, articles_fetched_n, failed_n}。正文只用於抽代號、不保留（H3）。"""
     cands: list[dict] = []
     path = PTT_INDEX_PATH
     pages = 0
@@ -915,7 +688,7 @@ def collect_day(fetcher: PttFetcher, target: date, info: dict[str, str | None] |
         uniq.append(e)
     uniq.sort(key=lambda e: -nrec_to_int(e["nrec"]))
     picked = uniq[:max_articles]
-    articles, bodies = [], {}
+    articles = []
     failed = 0
     for e in picked:
         html = fetcher.get(f"/bbs/{PTT_BOARD}/{e['aid']}.html")
@@ -933,9 +706,8 @@ def collect_day(fetcher: PttFetcher, target: date, info: dict[str, str | None] |
                          "ts": ts.strftime("%Y-%m-%d %H:%M"), "push": art["push"], "boo": art["boo"],
                          "cat": title_cat(title), "url": f"{PTT_BASE}/bbs/{PTT_BOARD}/{e['aid']}.html",
                          "codes": codes, "sent": None})
-        bodies[e["aid"]] = art["body"]
     articles.sort(key=lambda a: a["ts"])
-    return {"articles": articles, "bodies": bodies, "pages_fetched": pages, "articles_n": len(picked),
+    return {"articles": articles, "pages_fetched": pages, "articles_n": len(picked),
             "articles_fetched_n": len(picked) - failed, "failed_n": failed}
 
 
@@ -948,11 +720,9 @@ def _finalize(out: dict, fetcher: PttFetcher, info, t0: float) -> dict:
     return out
 
 
-def build(target: date, fetcher: PttFetcher, info: dict[str, str | None] | None, key: str,
-          llm_session=None, no_llm: bool = False, fixture: bool = False, out_dir: str | None = None,
-          **llm_kw) -> dict:
-    """out_dir 非 None 時：進 LLM 之前先落一版 sent 全 null／llm.skipped="pending" 的產物，分類完成
-    再由呼叫端覆寫——LLM 路徑掛住或 job 被砍時，該日聲量資料已在磁碟上（H7 精神）。"""
+def build(target: date, fetcher: PttFetcher, info: dict[str, str | None] | None,
+          fixture: bool = False) -> dict:
+    """抓目標日聲量。情緒分類已拿掉（2026-12-12）：sent 一律 null、llm 區塊保留 schema 供前端相容。"""
     t0 = time.monotonic()
     robots_text = fetcher.get(PTT_ROBOTS_PATH)
     robots_detail = dict(fetcher.last_detail)
@@ -966,7 +736,7 @@ def build(target: date, fetcher: PttFetcher, info: dict[str, str | None] | None,
            "robots": robots, "robots_crawl_delay": rb["crawl_delay"], "robots_detail": robots_detail,
            "fetch_errors": [], "pages_fetched": 0, "articles_n": 0, "articles_fetched_n": 0, "failed_n": 0,
            "requests_n": 0, "elapsed_s": 0.0,
-           "llm": {"model": SOCIAL_MODEL, "prompt_ver": SOCIAL_PROMPT_VER, "via": None, "skipped": None,
+           "llm": {"model": None, "prompt_ver": None, "via": None, "skipped": "no-llm",
                    "classified_n": 0, "failed_n": 0, "usage": {"input_tokens": 0, "output_tokens": 0}},
            "stocks": {}, "articles": [], "teardown": teardown_info(target)}
     if fixture:
@@ -979,79 +749,37 @@ def build(target: date, fetcher: PttFetcher, info: dict[str, str | None] | None,
         out["llm"]["skipped"] = "robots"
     else:
         col = collect_day(fetcher, target, info)
-        bodies = col.pop("bodies")
         out.update(col)
         if fetcher.exhausted:
             warn(f"對 ptt.cc 請求達上限 {fetcher.max_requests}，後續文章未抓（計入 failed_n）")
-        if no_llm:
-            out["llm"]["skipped"] = "no-llm"
-        elif not key:
-            warn("ANTHROPIC_API_KEY 缺：情緒欄整批 null、llm.skipped=no-key（聲量資料照寫）")
-            out["llm"]["skipped"] = "no-key"
-        else:
-            if out_dir:
-                out["llm"]["skipped"] = "pending"
-                write_outputs(_finalize(out, fetcher, info, t0), out_dir)
-                out["llm"]["skipped"] = None
-            try:
-                out["llm"] = classify(out["articles"], bodies, key, llm_session or requests.Session(), **llm_kw)
-            except Exception as e:
-                # 分類整段炸掉也不讓聲量資料陪葬：記 skipped="error"、全部 unk，exit 仍為 0
-                warn(f"情緒分類例外（{mask_secret(e, key)}）：llm.skipped=error、代號全記 unk")
-                for a in out["articles"]:
-                    a["sent"] = {c: "unk" for c in a["codes"]} if a["codes"] else None
-                out["llm"].update({"skipped": "error", "failed_n": sum(1 for a in out["articles"] if a["codes"])})
-        bodies.clear()  # H3：正文用完即丟
     _finalize(out, fetcher, info, t0)
     if out["teardown"]["due"]:
         warn(f"社群量測班已滿 {out['teardown']['age_days']} 日，該回頭看樣本決定收窄／移除")
     return out
 
 
-EXIT_LLM_ERROR = 2
-
-
-def llm_exit_code(out: dict) -> int:
-    """情緒分類失效 → EXIT_LLM_ERROR，否則 0。失效＝classify() 例外（skipped="error"）或有目標篇
-    （有代號的文章 >0）卻全數 failed；預期跳過（no-llm／no-key／robots／no-articles／pending）不算失效。"""
-    llm = out.get("llm") or {}
-    if llm.get("skipped") == "error":
-        return EXIT_LLM_ERROR
-    target_n = sum(1 for a in out.get("articles", []) if a.get("codes"))
-    if llm.get("skipped") is None and target_n > 0 and llm.get("failed_n", 0) >= target_n:
-        return EXIT_LLM_ERROR
-    return 0
-
-
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="社群聲量量測班（階段一）：PTT Stock 板 → data/social/")
     ap.add_argument("--date", help="目標台北日 YYYY-MM-DD（預設今天）")
     ap.add_argument("--from-fixture", metavar="DIR", help="以目錄內 HTML 取代網路（測試／沙箱）")
-    ap.add_argument("--no-llm", action="store_true", help="跳過情緒分類")
+    ap.add_argument("--no-llm", action="store_true", help="已無作用（情緒分類已拿掉），為相容保留")
     ap.add_argument("--stock-info", metavar="PATH", help="本機股票清單 JSON（取代 FinMind）")
     ap.add_argument("--out-dir", default=OUT_DIR)
     args = ap.parse_args(argv)
 
     target = date.fromisoformat(args.date) if args.date else taipei_today()
-    key = os.environ.get("ANTHROPIC_API_KEY", "")
     fm_token = os.environ.get("FINMIND_TOKEN", "")
     http = requests.Session()
     info = load_stock_info(args.stock_info, target.strftime("%Y%m%d"), http, fm_token)
     fetcher = PttFetcher(session=http, fixture_dir=args.from_fixture,
                          min_interval=0 if args.from_fixture else SOCIAL_MIN_INTERVAL,
                          sleep=(lambda s: None) if args.from_fixture else time.sleep)
-    out = build(target, fetcher, info, key, llm_session=http, no_llm=args.no_llm,
-                fixture=bool(args.from_fixture), out_dir=args.out_dir)
+    out = build(target, fetcher, info, fixture=bool(args.from_fixture))
     path = write_outputs(out, args.out_dir)
     print(f"寫出 {path}：robots={out['robots']} pages={out['pages_fetched']} articles={out['articles_n']} "
           f"fetched={out['articles_fetched_n']} failed={out['failed_n']} requests={out['requests_n']} "
-          f"stocks={len(out['stocks'])} llm.via={out['llm']['via']} skipped={out['llm']['skipped']} "
-          f"usage={out['llm']['usage']}", flush=True)
-    rc = llm_exit_code(out)
-    if rc:
-        print(f"::error::情緒分類失效（skipped={out['llm']['skipped']} failed_n={out['llm']['failed_n']}），"
-              f"聲量產物已寫出、exit {rc}（延後紅燈由 workflow 末段發）", flush=True)
-    return rc
+          f"stocks={len(out['stocks'])}", flush=True)
+    return 0
 
 
 if __name__ == "__main__":
