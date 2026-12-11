@@ -17,6 +17,10 @@
 晚報不重抄午報的事件表；期指策略只寫「相對午報：維持／修正」與修正後的內容。
 後續各期（LINE 長圖、停用 postmkt AI 彙總、入口站單頁）不在本檔範圍，另案登錄。
 
+**盤後圖卡（2026-12-12 使用者裁定）**：LINE 22:30 的盤後圖卡推播停掉，圖卡改放在入口站「每日晚報」tab 的晚報 iframe 下方
+（`index.html` 的 `#eveningCards`／`loadEveningCards`），開 tab 時讀 taiwan-flow-live-v2 `data/cards/latest/manifest.json` 當下顯示。
+圖卡約 22:00 後才渲染、晚報 21:45 已出刊，所以**不寫進 `daily-evening.html`**，產製 session 不必處理。
+
 ## 2. 鐵律 8 裁定登錄
 
 - **裁定**：使用者 2026-12-09 裁定晚報可提供個股參考價位（「可加價位」），並同意新晚報的研判與個股名單另登錄一筆。

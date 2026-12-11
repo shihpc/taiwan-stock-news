@@ -220,6 +220,19 @@ def test_index_wires_evening_tab():
     assert m and '"evening"' in m.group(1) and '"noon"' in m.group(1) and '"daily"' in m.group(1)
 
 
+def test_index_evening_tab_shows_cards():
+    """2026-12-12：LINE 22:30 圖卡推播停掉，圖卡改放晚報 tab（讀 taiwan-flow-live-v2 manifest）。"""
+    idx = read(INDEX_HTML)
+    assert 'id="eveningCards"' in idx and "loadEveningCards()" in idx
+    csp = re.search(r'Content-Security-Policy" content="([^"]*)"', idx).group(1)
+    img = re.search(r"img-src ([^;]*);", csp).group(1).split()
+    assert "https://raw.githubusercontent.com" in img
+    base = re.search(r'const EV_CARDS_BASE = "([^"]+)"', idx).group(1)
+    assert base == "https://raw.githubusercontent.com/shihpc/taiwan-flow-live-v2/main/data/cards/latest/"
+    ids = re.findall(r'\["([a-z0-9-]+)", "', idx[idx.index("const EV_CARDS = ["):])[:6]
+    assert ids == ["v2-dash-1", "v2-ov-6", "flows-foreign-1", "flows-trust-1", "pm-aetf-2", "pm-aetf-5"]
+
+
 # ---------- 反向測試：一律對凍結樣本做變異 ----------
 
 def _good() -> str:
