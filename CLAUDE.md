@@ -162,7 +162,8 @@ push 到 main，手改規則同晨報（改版要同步改下方對應的產製�
 |------|------|---------|
 | 內嵌 script | 只有 1 個 `<script>` 區塊（`index.html:222` 起，含四站同步的 `loadSiteVer`） | `script-src 'self' 'unsafe-inline'`（不為 CSP 重構、不搬外部檔） |
 | 內嵌事件屬性 | **零**（`on*=` 屬性 grep 無命中；事件全走 `addEventListener`／`el.onclick=` 指派） | — |
-| `javascript:`／`<img>`／`<link>`／`@import`／`url()`／`<object>`／`<form>` | 皆無 | `img-src 'self' data:`（預留）、`object-src 'none'`、`base-uri 'none'` |
+| `<img>` | 只有晚報 tab 的盤後圖卡（`loadEveningCards`，2026-12-12）：網址＝固定前綴 `EV_CARDS_BASE`（taiwan-flow-live-v2 `data/cards/latest/`）＋白名單 id，manifest 只用來判斷哪些 id 有圖與資料日，不採用其網址字串 | `img-src 'self' data: https://raw.githubusercontent.com/shihpc/taiwan-flow-live-v2/`（只開該 repo 路徑） |
+| `javascript:`／`<link>`／`@import`／`url()`／`<object>`／`<form>` | 皆無 | `object-src 'none'`、`base-uri 'none'` |
 | `style=` 屬性 | 85 處（卡片內距等） | `style-src 'self' 'unsafe-inline'` |
 | iframe | `#dailyFrame`／`#noonFrame`／`#eveningFrame` 各載同源 `daily-brief.html`／`daily-noon.html`／`daily-evening.html`（訊息型別 `brief-h`／`noon-h`／`evening-h` 各對應一個 iframe）；`postMessage` 高度回報有 `e.origin === location.origin` 檢查 | `frame-src 'self'`；**該文件不受本 meta 管轄**（自身無 CSP，由產製 session 產出，外連只有新聞來源 `<a>`，`:459` 一個內嵌 script） |
 | fetch 目標 origin | 同源 `news.json`／`daily-brief.html`；`raw.githubusercontent.com`（taiwan-flow-live-v2 morning／us／daysummary、postmkt analyses）；`taiwan-flow-v2.shihpc.workers.dev`（/fundamentals /chips /technical /uswatch /usersync）；`api.anthropic.com`（callClaude）；`api.github.com`（ghSaveAnalysis 寫 postmkt、loadSiteVer） | `connect-src` 白名單恰為此 5 個 |
