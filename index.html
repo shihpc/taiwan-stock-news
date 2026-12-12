@@ -6,9 +6,9 @@
 <title>新聞晨報 · 股市雷達</title>
 <!-- CSP（2026-09-06 安全工作包）：比照 postmkt/index.html:10；本頁只有一個內嵌 <script> 與 85 處 style= 屬性
      → script-src／style-src 需 'unsafe-inline'（不為 CSP 重構）；connect-src 白名單＝實際 fetch 的 5 個 origin，
-     新增資料源要同步加；img-src 加 raw.githubusercontent.com 供晚報 tab 的盤後圖卡 PNG（2026-12-12）；frame-src 'self' 供每日晨報／午報／晚報 iframe（同源 daily-brief.html、daily-noon.html、daily-evening.html，三文件不受本 meta 管轄）。
+     新增資料源要同步加；img-src 加 raw.githubusercontent.com/shihpc/taiwan-flow-live-v2/ 供晚報 tab 的盤後圖卡 PNG（2026-12-12）；frame-src 'self' 供每日晨報／午報／晚報 iframe（同源 daily-brief.html、daily-noon.html、daily-evening.html，三文件不受本 meta 管轄）。
      注入面清單見 CLAUDE.md「CSP 與注入面（2026-09-06）」 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://raw.githubusercontent.com; frame-src 'self'; object-src 'none'; base-uri 'none'; connect-src 'self' https://raw.githubusercontent.com https://taiwan-flow-v2.shihpc.workers.dev https://api.anthropic.com https://api.github.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://raw.githubusercontent.com/shihpc/taiwan-flow-live-v2/; frame-src 'self'; object-src 'none'; base-uri 'none'; connect-src 'self' https://raw.githubusercontent.com https://taiwan-flow-v2.shihpc.workers.dev https://api.anthropic.com https://api.github.com">
 <style>
   :root{
     --bg:#0b1120; --bg2:#111a2e; --card:#16213a; --card-hover:#1d2b4a;
@@ -90,7 +90,7 @@
   .ev-cards{margin-top:14px}
   .ev-cards h3{font-size:1rem;margin:0 0 4px}
   .ev-cards .note{color:var(--muted);font-size:.8rem;margin:0 0 10px;line-height:1.6}
-  .ev-cards .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .ev-cards .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
   .ev-cards figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}
   .ev-cards img{display:block;width:100%;height:auto;border-radius:8px}
   .ev-cards figcaption{color:var(--muted);font-size:.78rem;margin-top:6px}
@@ -1359,7 +1359,7 @@ async function loadEveningCards() {
   const today = twNow().slice(0, 10);
   const note = day === today
     ? `資料日 ${esc(day)}。`
-    : `今晚的圖卡約台北 22:00 後更新，下面是 ${esc(day)} 的版本。`;
+    : `最新一版：資料日 ${esc(day)}（交易日的圖卡約台北 22:00 後更新）。`;
   box.innerHTML = `<h3>盤後圖卡</h3><p class="note">${note}</p><div class="grid">`
     + cards.map(([id, label]) => `<figure><img loading="lazy" alt="${esc(label)}" src="${EV_CARDS_BASE}${id}.png?d=${esc(day)}"><figcaption>${esc(label)}</figcaption></figure>`).join("")
     + `</div>`;

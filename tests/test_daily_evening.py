@@ -226,7 +226,7 @@ def test_index_evening_tab_shows_cards():
     assert 'id="eveningCards"' in idx and "loadEveningCards()" in idx
     csp = re.search(r'Content-Security-Policy" content="([^"]*)"', idx).group(1)
     img = re.search(r"img-src ([^;]*);", csp).group(1).split()
-    assert "https://raw.githubusercontent.com" in img
+    assert "https://raw.githubusercontent.com/shihpc/taiwan-flow-live-v2/" in img
     base = re.search(r'const EV_CARDS_BASE = "([^"]+)"', idx).group(1)
     assert base == "https://raw.githubusercontent.com/shihpc/taiwan-flow-live-v2/main/data/cards/latest/"
     ids = re.findall(r'\["([a-z0-9-]+)", "', idx[idx.index("const EV_CARDS = ["):])[:6]
