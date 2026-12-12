@@ -1,0 +1,943 @@
+{
+ "schema": 1,
+ "date": "2026-12-12",
+ "generated_at": "2026-12-12T23:20:55+08:00",
+ "source": "ptt-stock",
+ "robots": "allow",
+ "robots_crawl_delay": null,
+ "robots_detail": {
+  "status": 200,
+  "err": null,
+  "final_url": "https://www.ptt.cc/robots.txt",
+  "attempts": 1
+ },
+ "fetch_errors": [],
+ "pages_fetched": 4,
+ "articles_n": 41,
+ "articles_fetched_n": 41,
+ "failed_n": 0,
+ "requests_n": 46,
+ "elapsed_s": 47.9,
+ "llm": {
+  "model": null,
+  "prompt_ver": null,
+  "via": null,
+  "skipped": "no-llm",
+  "classified_n": 0,
+  "failed_n": 0,
+  "usage": {
+   "input_tokens": 0,
+   "output_tokens": 0
+  }
+ },
+ "stocks": {
+  "2330": {
+   "name": "台積電",
+   "n": 10,
+   "push": 355,
+   "boo": 82,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 10
+  },
+  "0050": {
+   "name": "元大台灣50",
+   "n": 4,
+   "push": 318,
+   "boo": 83,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 4
+  },
+  "3584": {
+   "name": "介面",
+   "n": 3,
+   "push": 48,
+   "boo": 5,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 3
+  },
+  "4906": {
+   "name": "正文",
+   "n": 3,
+   "push": 167,
+   "boo": 18,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 3
+  },
+  "8112": {
+   "name": "至上",
+   "n": 3,
+   "push": 135,
+   "boo": 32,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 3
+  },
+  "1259": {
+   "name": "安心",
+   "n": 2,
+   "push": 126,
+   "boo": 58,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 2
+  },
+  "2610": {
+   "name": "華航",
+   "n": 2,
+   "push": 49,
+   "boo": 7,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 2
+  },
+  "5410": {
+   "name": "國眾",
+   "n": 2,
+   "push": 126,
+   "boo": 14,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 2
+  },
+  "911606": {
+   "name": "超級",
+   "n": 2,
+   "push": 140,
+   "boo": 12,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 2
+  },
+  "0056": {
+   "name": "元大高股息",
+   "n": 1,
+   "push": 15,
+   "boo": 12,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "1108": {
+   "name": "幸福",
+   "n": 1,
+   "push": 19,
+   "boo": 2,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "1303": {
+   "name": "南亞",
+   "n": 1,
+   "push": 47,
+   "boo": 6,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "1324": {
+   "name": "地球",
+   "n": 1,
+   "push": 19,
+   "boo": 2,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "1784": {
+   "name": "訊聯",
+   "n": 1,
+   "push": 34,
+   "boo": 1,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "2027": {
+   "name": "大成鋼",
+   "n": 1,
+   "push": 22,
+   "boo": 4,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "2065": {
+   "name": "世豐",
+   "n": 1,
+   "push": 46,
+   "boo": 17,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "2106": {
+   "name": "建大",
+   "n": 1,
+   "push": 20,
+   "boo": 3,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "2233": {
+   "name": "宇隆",
+   "n": 1,
+   "push": 42,
+   "boo": 6,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "2311": {
+   "name": "日月光",
+   "n": 1,
+   "push": 38,
+   "boo": 6,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "2313": {
+   "name": "華通",
+   "n": 1,
+   "push": 22,
+   "boo": 4,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "2347": {
+   "name": "聯強",
+   "n": 1,
+   "push": 22,
+   "boo": 4,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "2646": {
+   "name": "星宇航空",
+   "n": 1,
+   "push": 27,
+   "boo": 3,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "2801": {
+   "name": "彰銀",
+   "n": 1,
+   "push": 22,
+   "boo": 4,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "2884": {
+   "name": "玉山金",
+   "n": 1,
+   "push": 46,
+   "boo": 17,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "2890": {
+   "name": "永豐金",
+   "n": 1,
+   "push": 22,
+   "boo": 4,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "3008": {
+   "name": "大立光",
+   "n": 1,
+   "push": 38,
+   "boo": 6,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "3040": {
+   "name": "遠見",
+   "n": 1,
+   "push": 22,
+   "boo": 1,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "3702": {
+   "name": "大聯大",
+   "n": 1,
+   "push": 22,
+   "boo": 4,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "3711": {
+   "name": "日月光投控",
+   "n": 1,
+   "push": 22,
+   "boo": 4,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "4923": {
+   "name": "力士",
+   "n": 1,
+   "push": 45,
+   "boo": 14,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "6016": {
+   "name": "康和證",
+   "n": 1,
+   "push": 11,
+   "boo": 2,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "6486": {
+   "name": "互動",
+   "n": 1,
+   "push": 19,
+   "boo": 2,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "TAIEX": {
+   "name": "加權指數",
+   "n": 1,
+   "push": 11,
+   "boo": 2,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  }
+ },
+ "articles": [
+  {
+   "aid": "M.1797005831.A.936",
+   "title": "[新聞] 黃仁勳案 美新國會要續追",
+   "author": "ohfly (期待夏天)",
+   "ts": "2026-12-12 00:17",
+   "push": 91,
+   "boo": 18,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797005831.A.936.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797007115.A.D8E",
+   "title": "Re: [請益] 大盤正2是投資還是投機",
+   "author": "aass5566 (挑戰國考第5年)",
+   "ts": "2026-12-12 00:38",
+   "push": 15,
+   "boo": 12,
+   "cat": "請益",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797007115.A.D8E.html",
+   "codes": [
+    "0050",
+    "0056"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797008337.A.239",
+   "title": "[新聞] 黃仁勳對中國「天真到令人驚訝」 余茂春",
+   "author": "omanorboyo (omanorboyo)",
+   "ts": "2026-12-12 00:58",
+   "push": 84,
+   "boo": 52,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797008337.A.239.html",
+   "codes": [
+    "1259"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797008803.A.9F5",
+   "title": "[標的] NVDL奈米多",
+   "author": "IamRayN (吃腳怪)",
+   "ts": "2026-12-12 01:06",
+   "push": 26,
+   "boo": 1,
+   "cat": "標的",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797008803.A.9F5.html",
+   "codes": [
+    "4906"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797009851.A.1AB",
+   "title": "[新聞] AI熱潮引發市場震盪　美股週五止跌反彈",
+   "author": "GivemeApen (給我欸片)",
+   "ts": "2026-12-12 01:24",
+   "push": 20,
+   "boo": 3,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797009851.A.1AB.html",
+   "codes": [
+    "2106",
+    "5410"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797010351.A.37E",
+   "title": "Re: [請益] 大盤正2是投資還是投機",
+   "author": "circlelee (圈鯉魚)",
+   "ts": "2026-12-12 01:32",
+   "push": 51,
+   "boo": 17,
+   "cat": "請益",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797010351.A.37E.html",
+   "codes": [
+    "2330",
+    "0050"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797010700.A.E9C",
+   "title": "[新聞] 別再指望Fed救股市！華許一句「沒那麼關",
+   "author": "KotoriCute (乙醯胺酚)",
+   "ts": "2026-12-12 01:38",
+   "push": 45,
+   "boo": 4,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797010700.A.E9C.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797025829.A.C98",
+   "title": "Re: [請益] 大盤正2是投資還是投機",
+   "author": "intrepid123 (utauta)",
+   "ts": "2026-12-12 05:50",
+   "push": 17,
+   "boo": 2,
+   "cat": "請益",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797025829.A.C98.html",
+   "codes": [
+    "0050"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797032971.A.093",
+   "title": "[新聞] 日本樂天證券個資外洩的賠償方案出爐了",
+   "author": "kitune (狐糊)",
+   "ts": "2026-12-12 07:49",
+   "push": 14,
+   "boo": 0,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797032971.A.093.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797034649.A.FAB",
+   "title": "[新聞] 黃仁勳對中國「天真到令人驚訝」 余茂春",
+   "author": "gn02118620 ()",
+   "ts": "2026-12-12 08:17",
+   "push": 42,
+   "boo": 6,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797034649.A.FAB.html",
+   "codes": [
+    "1259",
+    "2233"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797035222.A.9A1",
+   "title": "[新聞] 金融三業獲利亮眼 莊琇媛：台基本面佳 無",
+   "author": "Lime5566 (萊姆56)",
+   "ts": "2026-12-12 08:26",
+   "push": 25,
+   "boo": 6,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797035222.A.9A1.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797036605.A.742",
+   "title": "[新聞] GPT-6.3 Astra突襲上線！　主打24小時持",
+   "author": "arsl400 (dark hatter)",
+   "ts": "2026-12-12 08:50",
+   "push": 34,
+   "boo": 1,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797036605.A.742.html",
+   "codes": [
+    "1784",
+    "911606"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797036649.A.C1D",
+   "title": "[新聞] 告別便宜新台幣時代？銀行掀LCR防衛戰",
+   "author": "d8917936 (OKAS)",
+   "ts": "2026-12-12 08:50",
+   "push": 38,
+   "boo": 6,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797036649.A.C1D.html",
+   "codes": [
+    "2330",
+    "2311",
+    "3008"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797039403.A.789",
+   "title": "[新聞] OpenAI 11月對主要客戶銷售額大幅下降，4",
+   "author": "jerrychuang ()",
+   "ts": "2026-12-12 09:36",
+   "push": 96,
+   "boo": 3,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797039403.A.789.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797041039.A.7A9",
+   "title": "[情報] 世界主要股市年漲幅排行12/11",
+   "author": "inyo (@_@)",
+   "ts": "2026-12-12 10:03",
+   "push": 116,
+   "boo": 9,
+   "cat": "情報",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797041039.A.7A9.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797043276.A.BD2",
+   "title": "[新聞] 年底作帳行情 投信搶布局15檔",
+   "author": "xephon (Usagi)",
+   "ts": "2026-12-12 10:41",
+   "push": 22,
+   "boo": 4,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797043276.A.BD2.html",
+   "codes": [
+    "2890",
+    "2610",
+    "3711",
+    "2027",
+    "2313",
+    "3702",
+    "2347",
+    "2801"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797043648.A.4F4",
+   "title": "Re: [新聞] OpenAI 11月對主要客戶銷售額大幅下降，4",
+   "author": "join183club (183club)",
+   "ts": "2026-12-12 10:47",
+   "push": 34,
+   "boo": 1,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797043648.A.4F4.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797046166.A.3D0",
+   "title": "[新聞] 納斯達克100指數年度調出CoreWeave",
+   "author": "aatzeng (怪怪直播設備)",
+   "ts": "2026-12-12 11:29",
+   "push": 10,
+   "boo": 4,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797046166.A.3D0.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797047455.A.D9E",
+   "title": "[新聞] 繼馬斯克、戴爾後！Anthropic共同創辦人",
+   "author": "Antihuman ()",
+   "ts": "2026-12-12 11:50",
+   "push": 24,
+   "boo": 5,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797047455.A.D9E.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797047858.A.2E3",
+   "title": "[心得] 社會新鮮人五年槓桿心得",
+   "author": "nono50606 (準備重考的肥宅)",
+   "ts": "2026-12-12 11:57",
+   "push": 62,
+   "boo": 2,
+   "cat": "心得",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797047858.A.2E3.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797048678.A.C97",
+   "title": "[新聞] 白宮代川普發信要求降息 Fed理事華勒：我",
+   "author": "Lime5566 (萊姆56)",
+   "ts": "2026-12-12 12:11",
+   "push": 72,
+   "boo": 2,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797048678.A.C97.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797051878.A.1E2",
+   "title": "[新聞] 比爾蓋茲不認為「黃仁勳無可取代」：輝達",
+   "author": "qazxc1156892 (QQ)",
+   "ts": "2026-12-12 13:04",
+   "push": 181,
+   "boo": 56,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797051878.A.1E2.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797053055.A.DDD",
+   "title": "[情報] FED重啟非量化寬鬆",
+   "author": "IBIZA (溫一壺月光作酒)",
+   "ts": "2026-12-12 13:24",
+   "push": 93,
+   "boo": 11,
+   "cat": "情報",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797053055.A.DDD.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797057109.A.E36",
+   "title": "[新聞] 輝達調查燒向川普政府！國會追查盧特尼克",
+   "author": "thinksilver (銀白色的沉思)",
+   "ts": "2026-12-12 14:31",
+   "push": 47,
+   "boo": 6,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797057109.A.E36.html",
+   "codes": [
+    "1303"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797058172.A.63A",
+   "title": "Re: [新聞] 中國企業尋求在美國租用輝達晶片算力　繞",
+   "author": "IBIZA (溫一壺月光作酒)",
+   "ts": "2026-12-12 14:49",
+   "push": 59,
+   "boo": 1,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797058172.A.63A.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797058147.A.4ED",
+   "title": "[新聞] 那指100成分股調整　Anthropic等5公司21",
+   "author": "addy7533967 (火爆刺香腸)",
+   "ts": "2026-12-12 14:49",
+   "push": 2,
+   "boo": 0,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797058147.A.4ED.html",
+   "codes": [
+    "2330",
+    "3584"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797059562.A.8B9",
+   "title": "[新聞] 美股「23小時交易」首周：輝達夜盤成交2",
+   "author": "addy7533967 (火爆刺香腸)",
+   "ts": "2026-12-12 15:12",
+   "push": 19,
+   "boo": 2,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797059562.A.8B9.html",
+   "codes": [
+    "8112",
+    "6486",
+    "1324",
+    "1108",
+    "2330",
+    "3584"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797059815.A.5BF",
+   "title": "[新聞] 金管會副主委莊琇媛：台股基本面良好",
+   "author": "DrowningPool (My broken dreams)",
+   "ts": "2026-12-12 15:16",
+   "push": 47,
+   "boo": 7,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797059815.A.5BF.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797059961.A.C5F",
+   "title": "[新聞] Anthropic執行長批黃仁勳、祖克伯不懂AI",
+   "author": "swallow753 (下午茶)",
+   "ts": "2026-12-12 15:19",
+   "push": 86,
+   "boo": 29,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797059961.A.C5F.html",
+   "codes": [
+    "8112"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797062250.A.B5E",
+   "title": "[新聞] 輝達改採晶片租賃模式　營收轉型同時面臨",
+   "author": "d8917936 (OKAS)",
+   "ts": "2026-12-12 15:57",
+   "push": 51,
+   "boo": 2,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797062250.A.B5E.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797063270.A.651",
+   "title": "[請益] 台積電影響大盤的點數問題",
+   "author": "RichieRich (Richie)",
+   "ts": "2026-12-12 16:14",
+   "push": 11,
+   "boo": 2,
+   "cat": "請益",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797063270.A.651.html",
+   "codes": [
+    "2330",
+    "6016",
+    "TAIEX"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797063454.A.A42",
+   "title": "[請益] 長期投資如何熬過資產縮水",
+   "author": "IoverIover (評論最專業)",
+   "ts": "2026-12-12 16:17",
+   "push": 235,
+   "boo": 52,
+   "cat": "請益",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797063454.A.A42.html",
+   "codes": [
+    "0050"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797063473.A.524",
+   "title": "[新聞] 中芯能成為「中國版台積電」？ 矢板明夫",
+   "author": "googolplex (googolplex)",
+   "ts": "2026-12-12 16:17",
+   "push": 21,
+   "boo": 21,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797063473.A.524.html",
+   "codes": [
+    "2330"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797064209.A.C6A",
+   "title": "Re: [新聞] Anthropic執行長批黃仁勳、祖克伯不懂AI",
+   "author": "Sosonian (wala)",
+   "ts": "2026-12-12 16:30",
+   "push": 30,
+   "boo": 1,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797064209.A.C6A.html",
+   "codes": [
+    "8112"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797064758.A.D6D",
+   "title": "[新聞] 韓智庫警告別輕忽解放軍封鎖台海！台積電",
+   "author": "leepingyo (御前一品帶刀龍侍衛)",
+   "ts": "2026-12-12 16:39",
+   "push": 45,
+   "boo": 14,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797064758.A.D6D.html",
+   "codes": [
+    "2330",
+    "4923"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797065626.A.288",
+   "title": "[標的] 請問巴菲特死後，BRK還有存股的價值嗎？",
+   "author": "koko147 (英雄韭大王)",
+   "ts": "2026-12-12 16:53",
+   "push": 35,
+   "boo": 6,
+   "cat": "標的",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797065626.A.288.html",
+   "codes": [
+    "2330",
+    "4906"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797066161.A.CC4",
+   "title": "[新聞] 傳2027年取消機上免稅品販售　華航：近",
+   "author": "addy7533967 (火爆刺香腸)",
+   "ts": "2026-12-12 17:02",
+   "push": 27,
+   "boo": 3,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797066161.A.CC4.html",
+   "codes": [
+    "2610",
+    "2646",
+    "2330",
+    "3584"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797068289.A.C62",
+   "title": "Re: [新聞] 黃仁勳對中國「天真到令人驚訝」 余茂春",
+   "author": "KMOVIE (K電影)",
+   "ts": "2026-12-12 17:38",
+   "push": 22,
+   "boo": 1,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797068289.A.C62.html",
+   "codes": [
+    "3040"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797076688.A.935",
+   "title": "[新聞] 台股崩跌不敗教主坦言「蒸發好幾台法拉利",
+   "author": "galeolow (dade)",
+   "ts": "2026-12-12 19:58",
+   "push": 46,
+   "boo": 17,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797076688.A.935.html",
+   "codes": [
+    "2065",
+    "2884"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797079744.A.F28",
+   "title": "[新聞] 黃仁勳曾力薦！孫正義收購AI新創不到3個",
+   "author": "a0808996 (dammmmm)",
+   "ts": "2026-12-12 20:49",
+   "push": 22,
+   "boo": 3,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797079744.A.F28.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797080992.A.095",
+   "title": "[標的] NVDA輝達未來商業模式參考台積？",
+   "author": "storyb181 (storyb111)",
+   "ts": "2026-12-12 21:09",
+   "push": 106,
+   "boo": 11,
+   "cat": "標的",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797080992.A.095.html",
+   "codes": [
+    "4906",
+    "2330",
+    "5410",
+    "911606"
+   ],
+   "sent": null
+  }
+ ],
+ "teardown": {
+  "since": "2026-09-27",
+  "age_days": 76,
+  "due": true
+ }
+}
