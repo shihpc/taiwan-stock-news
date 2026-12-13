@@ -164,7 +164,7 @@ push 到 main，手改規則同晨報（改版要同步改下方對應的產製�
 | `style=` 屬性 | 85 處（卡片內距等） | `style-src 'self' 'unsafe-inline'` |
 | iframe | `#dailyFrame`／`#noonFrame`／`#eveningFrame` 各載同源 `daily-brief.html`／`daily-noon.html`／`daily-evening.html`（訊息型別 `brief-h`／`noon-h`／`evening-h` 各對應一個 iframe）；`postMessage` 高度回報有 `e.origin === location.origin` 檢查 | `frame-src 'self'`；**該文件不受本 meta 管轄**（自身無 CSP，由產製 session 產出，外連只有新聞來源 `<a>`，`:459` 一個內嵌 script） |
 | fetch 目標 origin | 同源 `news.json`／`daily-brief.html`；`raw.githubusercontent.com`（taiwan-flow-live-v2 morning／us／daysummary、晚報圖卡 manifest）；`taiwan-flow-v2.shihpc.workers.dev`（/fundamentals /chips /technical /uswatch /usersync）；`api.github.com`（loadSiteVer） | `connect-src` 白名單恰為此 4 個（`api.anthropic.com` 2026-12-13 移除） |
-| 純導覽外連 | Yahoo 技術分析（`linkifyStocks`／新聞連結）、GitHub、Hub；皆 `target="_blank" rel="noopener"` | 不受 CSP 限制（無 `navigate-to`） |
+| 純導覽外連 | 新聞連結、GitHub、Hub（Yahoo 技術分析連結 2026-12-13 隨 `linkifyStocks` 移除）；皆 `target="_blank" rel="noopener"` | 不受 CSP 限制（無 `navigate-to`） |
 | 金鑰 | 本站前端已不收任何金鑰（摘要分析 tab 的密碼管理器表單 2026-12-13 隨 tab 移除）。保留 `credLegacyPurge()`：載入即刪同 origin 舊版明文 key `anthropic_key`／`gh_token`／`fm_token`／`tf_gh_token`（只 removeItem） | — |
 
 **`innerHTML` 拼字串（16 處）逃逸稽核**：不可信輸入全部過 `esc()`——新聞標題／來源／連結

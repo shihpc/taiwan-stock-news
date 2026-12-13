@@ -496,7 +496,6 @@ const V2_BASE = "https://raw.githubusercontent.com/shihpc/taiwan-flow-live-v2/ma
 let MORNING = null, US = null, DAYSUM = null;
 const sgn = (v, t) => `<span class="${v>0?"up":v<0?"down":"mut"}">${t}</span>`;
 const pct = v => v==null ? "—" : (v>0?"+":"")+v.toFixed(2)+"%";
-const numFmt = v => v==null ? "—" : Math.round(v).toLocaleString("en-US");
 
 function gapHtml(m){
   if (!m || !m.gap) return "";

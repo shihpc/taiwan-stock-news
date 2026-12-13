@@ -75,7 +75,7 @@
 5. `python -m pytest tests/ -q` 與 `python tests/test_incremental.py` 全綠；新增 `tests/test_daily_noon.py` 守門。
    守門的反向測試一律對凍結樣本 `tests/fixtures/noon_sample.html` 做變異（2026-12-09 起），
    **換期後的頁面也必須讓整支測試檔全綠**——驗收時要拿「隔日頁面」跑完整 pytest，不能只呼叫 `check_noon()`。
-6. 既有 7 個 tab 逐一點擊 console 零 error。
+6. 既有 tab（2026-12-13 起 6 個）逐一點擊 console 零 error。
 7. 排程：每週一至五台北 17:05 觸發（2026-12-09 前為 18:00）；休市日 no-op；失敗不覆蓋前一期。
 
 ## 6. 排程產製流程（摘要，正本在排程 prompt）
