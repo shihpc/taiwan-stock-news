@@ -41,7 +41,7 @@ HTML_TAG_RE = re.compile(r"<[^>]+>")
 EVE_FROM = "2026-12-14"   # 晚報起點從這一期起必備
 EVE_TAGS = ("偏多", "觀望偏多", "觀望", "觀望偏空", "偏空")
 EVE_MAX_CJK = 300
-DATELINE_RE = re.compile(r'<p class="dateline">.*?(\d{4}) 年 (\d{1,2}) 月 (\d{1,2}) 日', re.S)
+DATELINE_RE = re.compile(r'<p class="dateline">(?:(?!</p>).)*?(\d{4}) 年 (\d{1,2}) 月 (\d{1,2}) 日', re.S)
 
 
 # ---------- 檢查函式（回傳問題清單；空＝通過） ----------
@@ -201,7 +201,7 @@ def check_eve(html: str) -> list[str]:
     sec = m.group(1)
     if count_cjk(HTML_TAG_RE.sub("", sec)) > EVE_MAX_CJK:
         problems.append(f"#sec-eve 漢字 > {EVE_MAX_CJK}")
-    if "晚報未取得" in sec:
+    if re.search(r'<p class="why">\s*晚報未取得', sec):
         if '<span class="tg' in sec:
             problems.append("晚報未取得時不得寫傾向 .tg")
         return problems
@@ -351,3 +351,15 @@ def test_fixture_eve_bad_content_fails():
     assert check_eve(_eve_brief("2026-12-14", '<p class="why">晚報未取得 <span class="tg short">偏空</span></p>')) != []
     assert check_eve(_eve_brief("2026-12-14", EVE_OK.replace("週末無交易。", "漢" * 300))) != []
     assert check_eve("<html><body><p>沒有刊頭</p></body></html>") != []
+
+
+def test_fixture_eve_copied_h3_span_fails():
+    # 照抄晚報 h3 連「多單／空單」的 .tg 一起抄進來，evebase 會有三個 .tg，規範要求只抄文字
+    bad = EVE_OK.replace("｜多單：夜盤不做", '｜<span class="tg long">多單</span> 夜盤不做')
+    assert check_eve(_eve_brief("2026-12-14", bad)) != []
+
+
+def test_fixture_dateline_without_date_does_not_borrow_body_date():
+    html = _eve_brief("2026-12-14", EVE_OK).replace("2026 年 12 月 14 日", "（日期缺）")
+    html = html.replace("</nav>", "</nav><p>2026 年 12 月 1 日的舊聞</p>")
+    assert brief_date(html) == ""
