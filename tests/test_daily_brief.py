@@ -7,7 +7,10 @@
 #   c. 歷史存檔恰 7 期（archive 區內的 <details> 數）
 #   d. </body> 前的 postMessage 自動高度 script 存在，且訊息契約與 index.html 接收端一致
 #      （接收端只認 {t:"brief-h", h:<數字>}；見 index.html 的 "brief-h" 監聽器）
-# 另以字串 fixture（不落檔）驗證四條規範在超標時確實會紅。
+#   e. 晚報起點 #sec-eve（2026-12-14 起每期必備，CLAUDE.md 第 5 條）：在今日三件事之前、目錄第一個錨點、
+#      p.evebase 內唯一 .tg（五擇一）＋「晚報 M/D」「第 N 期」、p.why 以【相對晚報：維持／上修／下修】開頭；
+#      或整節寫「晚報未取得」。刊頭日期早於 2026-12-14 的期別不檢查（改版前的舊期）。
+# 另以字串 fixture（不落檔）驗證各條規範在超標時確實會紅。
 #
 # 用法：python -m pytest tests/ -q
 
@@ -34,6 +37,11 @@ ARCHIVE_MARK = '<section class="archive">'
 CJK_RE = re.compile(r"[㐀-䶿一-鿿豈-﫿]")
 SENTENCE_SPLIT_RE = re.compile(r"[。；！？]")
 HTML_TAG_RE = re.compile(r"<[^>]+>")
+
+EVE_FROM = "2026-12-14"   # 晚報起點從這一期起必備
+EVE_TAGS = ("偏多", "觀望偏多", "觀望", "觀望偏空", "偏空")
+EVE_MAX_CJK = 300
+DATELINE_RE = re.compile(r'<p class="dateline">(?:(?!</p>).)*?(\d{4}) 年 (\d{1,2}) 月 (\d{1,2}) 日', re.S)
 
 
 # ---------- 檢查函式（回傳問題清單；空＝通過） ----------
@@ -166,6 +174,56 @@ def test_post_message_contract(brief_html):
     assert check_post_message(brief_html) == []
 
 
+def brief_date(html: str) -> str:
+    """刊頭日期 YYYY-MM-DD（只看 <body> 之後的 p.dateline）；認不出回空字串。"""
+    b = html.find("<body")
+    m = DATELINE_RE.search(html, b if b >= 0 else 0)
+    return f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}" if m else ""
+
+
+def check_eve(html: str) -> list[str]:
+    d = brief_date(html)
+    if not d:
+        return ["刊頭 p.dateline 認不出日期"]
+    if d < EVE_FROM:
+        return []
+    body, _ = split_brief(html)
+    m = re.search(r'<section class="block" id="sec-eve">(.*?)</section>', body, re.S)
+    if not m:
+        return ["缺晚報起點 <section class=\"block\" id=\"sec-eve\">"]
+    problems = []
+    three = body.find('id="sec-three"')
+    if three >= 0 and m.start() > three:
+        problems.append("#sec-eve 必須在今日三件事之前")
+    toc = re.search(r'<nav class="toc">(.*?)</nav>', body, re.S)
+    if not toc or not re.match(r'\s*<a href="#sec-eve">', toc.group(1)):
+        problems.append("目錄第一個錨點必須是 #sec-eve")
+    sec = m.group(1)
+    if count_cjk(HTML_TAG_RE.sub("", sec)) > EVE_MAX_CJK:
+        problems.append(f"#sec-eve 漢字 > {EVE_MAX_CJK}")
+    if re.search(r'<p class="why">\s*晚報未取得', sec):
+        if '<span class="tg' in sec:
+            problems.append("晚報未取得時不得寫傾向 .tg")
+        return problems
+    base = re.search(r'<p class="evebase">(.*?)</p>', sec, re.S)
+    if not base:
+        return problems + ["缺 p.evebase（晚報日期、期數與傾向）"]
+    tags = re.findall(r'<span class="tg[^"]*">(.*?)</span>', base.group(1), re.S)
+    if len(tags) != 1 or tags[0].strip() not in EVE_TAGS:
+        problems.append(f"p.evebase 必須恰有一個 .tg 且為五擇一，實得 {tags!r}")
+    text = HTML_TAG_RE.sub("", base.group(1))
+    if not re.search(r"晚報 \d{1,2}/\d{1,2}", text) or not re.search(r"第 \d+ 期", text):
+        problems.append("p.evebase 要寫「晚報 M/D」與「第 N 期」")
+    why = re.search(r'<p class="why">(.*?)</p>', sec, re.S)
+    if not why or not re.match(r"\s*【相對晚報：(維持|上修|下修)】", HTML_TAG_RE.sub("", why.group(1))):
+        problems.append("p.why 要以【相對晚報：維持／上修／下修】開頭")
+    return problems
+
+
+def test_evening_start(brief_html):
+    assert check_eve(brief_html) == []
+
+
 # ---------- fixture：超標必須紅 ----------
 
 def _brief(body_cjk: int, editions: int, script: str) -> str:
@@ -245,3 +303,63 @@ def test_fixture_missing_post_message_fails():
     same_origin = GOOD_SCRIPT.replace('},"*")', "},location.origin)")
     assert check_post_message(_brief(10, 7, same_origin)) == []
     assert check_post_message(_brief(10, 7, GOOD_SCRIPT)) == []
+
+
+# ---------- 晚報起點 fixture ----------
+
+def _eve_brief(date: str, eve: str, toc_first: str = "#sec-eve", eve_first: bool = True) -> str:
+    y, m, d = date.split("-")
+    three = '<section class="block" id="sec-three"><h2>今日三件事</h2></section>'
+    sec = f'<section class="block" id="sec-eve"><h2>從昨晚晚報出發</h2>{eve}</section>'
+    parts = (sec + three) if eve_first else (three + sec)
+    return (
+        "<!doctype html><html><head><meta charset=utf-8></head><body><div>"
+        f'<header class="masthead"><p class="dateline"><strong>{y} 年 {int(m)} 月 {int(d)} 日（週一）</strong> · 第 129 期</p></header>'
+        f'<nav class="toc"><a href="{toc_first}">晚報起點</a>｜<a href="#sec-three">三件事</a></nav>'
+        + parts
+        + f"{ARCHIVE_MARK}<h2>歷史存檔</h2></section></div>{GOOD_SCRIPT}</body></html>"
+    )
+
+
+EVE_OK = ('<article class="item"><p class="evebase">晚報 12/11（週五）第 2 期：<span class="tg short">觀望偏空</span>'
+          '｜多單：夜盤不做｜空單：反彈遇壓才布</p><p class="why">【相對晚報：維持】週末無交易。</p></article>')
+
+
+def test_fixture_eve_ok_passes():
+    assert check_eve(_eve_brief("2026-12-14", EVE_OK)) == []
+    assert check_eve(_eve_brief("2026-12-14", EVE_OK.replace("【相對晚報：維持】", "【相對晚報：上修】"))) == []
+    assert check_eve(_eve_brief("2026-12-14", '<p class="why">晚報未取得（daily-evening.html 讀不到）</p>')) == []
+
+
+def test_fixture_eve_old_edition_not_checked():
+    html = _eve_brief("2026-12-13", EVE_OK).replace('id="sec-eve"', 'id="sec-x"')
+    assert check_eve(html) == []
+
+
+def test_fixture_eve_missing_or_misplaced_fails():
+    assert check_eve(_eve_brief("2026-12-14", EVE_OK).replace('id="sec-eve"', 'id="sec-x"')) != []
+    assert check_eve(_eve_brief("2026-12-14", EVE_OK, eve_first=False)) != []
+    assert check_eve(_eve_brief("2026-12-14", EVE_OK, toc_first="#sec-three")) != []
+
+
+def test_fixture_eve_bad_content_fails():
+    assert check_eve(_eve_brief("2026-12-14", EVE_OK.replace("觀望偏空", "強力買進"))) != []
+    assert check_eve(_eve_brief("2026-12-14", EVE_OK.replace("</span>", '</span><span class="tg long">偏多</span>', 1))) != []
+    assert check_eve(_eve_brief("2026-12-14", EVE_OK.replace("【相對晚報：維持】", ""))) != []
+    assert check_eve(_eve_brief("2026-12-14", EVE_OK.replace("第 2 期", ""))) != []
+    assert check_eve(_eve_brief("2026-12-14", EVE_OK.replace('<p class="evebase">', '<p>'))) != []
+    assert check_eve(_eve_brief("2026-12-14", '<p class="why">晚報未取得 <span class="tg short">偏空</span></p>')) != []
+    assert check_eve(_eve_brief("2026-12-14", EVE_OK.replace("週末無交易。", "漢" * 300))) != []
+    assert check_eve("<html><body><p>沒有刊頭</p></body></html>") != []
+
+
+def test_fixture_eve_copied_h3_span_fails():
+    # 照抄晚報 h3 連「多單／空單」的 .tg 一起抄進來，evebase 會有三個 .tg，規範要求只抄文字
+    bad = EVE_OK.replace("｜多單：夜盤不做", '｜<span class="tg long">多單</span> 夜盤不做')
+    assert check_eve(_eve_brief("2026-12-14", bad)) != []
+
+
+def test_fixture_dateline_without_date_does_not_borrow_body_date():
+    html = _eve_brief("2026-12-14", EVE_OK).replace("2026 年 12 月 14 日", "（日期缺）")
+    html = html.replace("</nav>", "</nav><p>2026 年 12 月 1 日的舊聞</p>")
+    assert brief_date(html) == ""
