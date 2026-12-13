@@ -84,3 +84,26 @@ def test_workflow_wiring():
     assert "EVENT: ${{ github.event_name }}" in wf
     assert "skip)" in wf and "exit 0" in wf
     assert "- cron: '37 13 * * *'" in wf
+
+
+def test_overnight_late_cron_skips_after_worker_evening():
+    # 8 小時延遲：21:37 → 隔日 05:37，Worker 前晚 22:07 已寫好 → 不可覆蓋
+    assert nm.decide("schedule", "", at("2026-12-14T05:37:00"), "2026-12-13T22:12:00+08:00") == "skip"
+    assert nm.decide("schedule", "", at("2026-12-14T01:30:00"), "2026-12-13T21:10:00+08:00") == "skip"
+
+
+def test_overnight_late_cron_runs_when_worker_missed_evening():
+    assert nm.decide("schedule", "", at("2026-12-14T05:37:00"), "2026-12-13T16:07:00+08:00") == "full"
+
+
+def test_morning_after_worker_restarts_uses_freshness_rule():
+    assert nm.decide("schedule", "", at("2026-12-14T07:30:00"), "2026-12-13T22:12:00+08:00") == "full"
+    assert nm.decide("schedule", "", at("2026-12-14T07:30:00"), "2026-12-14T07:08:00+08:00") == "skip"
+
+
+def test_cli_naive_now_is_taipei(tmp_path):
+    f = tmp_path / "news.json"
+    f.write_text(json.dumps({"generated_at": "2026-12-13T13:08:55+08:00"}), encoding="utf-8")
+    env = dict(os.environ, EVENT="schedule", FULL="", NOW="2026-12-13T13:20:00")
+    p = subprocess.run([sys.executable, str(ROOT / "tools/news_mode.py"), str(f)], env=env, capture_output=True, text=True)
+    assert p.stdout.strip() == "skip"
