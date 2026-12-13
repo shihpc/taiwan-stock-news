@@ -16,6 +16,7 @@ on:
     # taiwan-flow-live-v2 worker 每天（含週末）台北 06:07–22:07 每小時 :07
     # workflow_dispatch 本檔，準點不受 GitHub cron 延遲影響。
     # 此處只留一班 21:37 台北當備援兜底（Worker 掛掉時每天至少收一次全天新聞）；
+    # 2026-12-13 起：news.json 3 小時內有更新（Worker 活著）就跳過，見 tools/news_mode.py。
     # GitHub cron 常態延遲 1~2 小時，備援實際完成時間比排程晚——故排在 21:37 而非
     # 22:37：即使延遲 1~2 小時仍落在當日 21:00 後（同日、hour>=21），不會跨台北午夜
     # 把 generated_at 滾成隔日、覆蓋 Worker 22:07 已寫好的當日晚班而破壞下游 pm 閘門
@@ -75,21 +76,26 @@ jobs:
       - name: Build news.json
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+          EVENT: ${{ github.event_name }}
+          FULL: ${{ github.event.inputs.full }}
         run: |
           # 增量抓取（2026-07 起）：視窗裡只有「今天」會變（實測 5 日 724 則、今天僅 73 則），
           # 每班只重抓最近的 UTC 切片、其餘沿用既有 news.json → 池150 的請求數
           # 由 ~1050 降到 ~300，Throttle 不再需要睡到整點。
-          # 每天 21:37 的備援 cron 班改跑 --full 全窗重抓，作為快取的每日自我校正
-          #（過濾規則變更、快取被寫壞、coverage 漂移都會在這一班被沖掉）。
-          mode=""
-          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event.inputs.full }}" = "true" ]; then
-            mode="--full"
-            echo "全量模式（event=${{ github.event_name }}）"
-          else
-            echo "增量模式"
-          fi
+          # 全量 --full 是快取的每日自我校正（過濾規則變更、快取被寫壞、coverage 漂移都靠它沖掉）。
+          # 2026-12-13 起由 tools/news_mode.py 決定（理由見該檔）：
+          #   Worker 22:07 那班（台北 22～23 點的 dispatch）跑 --full，取代原本的 21:37 備援 cron；
+          #   備援 cron 只在 news.json 超過 3 小時沒更新（Worker 掛了）時才跑 --full，否則跳過，
+          #   不再於隔天盤中延遲跑一次全量、跟 Worker 搶 FinMind 額度。
+          mode=$(python tools/news_mode.py news.json)
+          echo "本班模式：$mode（event=$EVENT）"
+          case "$mode" in
+            skip) echo "Worker 近 3 小時內已更新 news.json，備援班不需重抓，結束"; exit 0 ;;
+            full) flag="--full" ;;
+            *)    flag="" ;;
+          esac
           python build_news.py --lookback "${{ github.event.inputs.lookback || '5' }}" \
-            --hourly-budget 1400 $mode
+            --hourly-budget 1400 $flag
 
       - name: Save pool cache
         if: always() && hashFiles('data/cache/pool_*.json') != ''

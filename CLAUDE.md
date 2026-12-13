@@ -136,6 +136,8 @@ push 到 main，手改規則同晨報（改版要同步改下方對應的產製�
    cron `37 13 * * *`＝台北 21:37。GitHub cron 常態延遲 1~2 小時，若排 22:37 延遲後會
    **跨台北午夜把 `generated_at` 滾成隔日、覆蓋 Worker 22:07 已寫好的當日晚班，
    害下游 pm 彙總閘門永久 skip**（2026-07-16 實際事故）。改排程前先讀那段註解。
+   **2026-12-13 起**：每日 `--full` 自我校正改由 Worker 22:07 那班做（台北 22～23 點的 dispatch），
+   備援 cron 只在 `news.json` 超過 3 小時沒更新時才跑（否則跳過），判定在 `tools/news_mode.py`。
 2. **前端絕不碰 FinMind token**：個股追蹤三分頁全打
    `USW_WORKER = https://taiwan-flow-v2.shihpc.workers.dev`（`index.html:530`）——
    `/fundamentals?ids=`（批次）、`/chips?id=`（逐股 lazy）、`/technical?id=`（7 指標全在
