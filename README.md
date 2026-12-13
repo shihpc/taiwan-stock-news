@@ -179,7 +179,7 @@ python tests/test_incremental.py                               # 增量正確性
 | 資料源 | 改法 | 依據 |
 |------|------|------|
 | 同源 `news.json` | `fetch(url,{cache:"no-cache"})`（`fetchFresh`）＝每次條件式驗證，沒變回 304 | GitHub Pages 回 `etag`＋`cache-control: max-age=600`（2026-09-06 curl 實測） |
-| raw.githubusercontent（morning／us／daysummary／postmkt analyses） | 同上 | raw 回 `etag`＋`max-age=300`（同日實測） |
+| raw.githubusercontent（morning／us／daysummary） | 同上 | raw 回 `etag`＋`max-age=300`（同日實測） |
 | 晨報 iframe `daily-brief.html` | 不帶 query，走一般文件快取（ETag 驗證） | 同 Pages |
 | Worker `/fundamentals`／`/chips`／`/technical` | 去掉 `&t=`，交給瀏覽器快取 | Worker 回 `Cache-Control: public, max-age=1800`（`worker/src/index.js` 三端點；同日實測） |
 | `api.github.com`（`loadSiteVer`） | 不動（本來就沒破快取） | — |
@@ -260,23 +260,15 @@ python tests/test_incremental.py                               # 增量正確性
   `data/daysummary/latest.json`（`flowSumHtml()`，插在籌碼卡與美股段之間；讀不到/解析失敗
   整段隱藏不擋晨報，卡片標「資料日 YYYY-MM-DD」）。上游為該 repo `daysummary.yml`（平日
   14:05 台北產出，口徑同其收盤總結卡）。
-- `index.html` 現有 7 個 tab：新聞、每日晨報（iframe 載入 `daily-brief.html`）、每日午報（iframe 載入 `daily-noon.html`，規格見 `docs/noon-report.md`；
+- `index.html` 現有 6 個 tab：新聞、每日晨報（iframe 載入 `daily-brief.html`）、每日午報（iframe 載入 `daily-noon.html`，規格見 `docs/noon-report.md`；
   2026-12-07 以「每日晚報」上線、12-09 改名）、每日晚報（籌碼版，2026-12-09 新增，iframe 載入 `daily-evening.html`，
   規格見 `docs/evening-report.md`）、昨日市場
-  （原「晨報」tab，跨 repo 讀 taiwan-flow-live-v2 `data/morning.json`）、**摘要分析**
-  （2026-07-12 新增）、個股追蹤（見上方三批）。摘要分析為前端直呼 Claude，框架與 postmkt 逐字同源
-  （callClaude/mdToHtml/Opus 4.8-Sonnet 5 模型切換）；localStorage key
-  `insight_model` 與 postmkt、taiwan-flow-live-v2 同 origin 共用；Anthropic key 2026-10-01 起改存瀏覽器密碼管理器
-  （帳號名 `anthropic-api-key` 三站共用同一筆，每個分頁按「載入」一次，見 postmkt `CLAUDE.md` 約定 6）。
-- insightGatherContext 彙整：大盤財金焦點新聞（impact=market 去重前12）、個股新聞熱度前15、
-  晨報籌碼（gap/法人/投信連買賣/主動ETF；MORNING 未載入會先 `await loadMorning()` 再判空略過）、
-  隔夜美股（各族群前3）。SYS prompt 為「新聞×籌碼共振」語境。
-- 個股外連＋雲端儲存（2026-07-12）：insight 渲染中個股代號自動變連結，外開 Yahoo 技術分析頁
-  （`linkifyStocks(html, knownSet)`，三站逐字一致、改動需三站同步）。分析結果自動存
-  **postmkt repo** `data/analyses/insight-news-YYYYMMDD.json`（當日陣列、單日上限10筆、
-  保留近3日），寫入用 GitHub Fine-grained PAT（2026-10-01 起由密碼管理器載入、帳號名
-  `github-pat-postmkt-analyses` 三站共用；本分頁未載入時不存雲端並在 meta 行註明）；tab 內「雲端歷史（近3日）」免 token 列本站檔、點擊展開（raw CDN 約 5 分快取）。
-  PAT 建法與維護細節見 postmkt `README.md`。
+  （原「晨報」tab，跨 repo 讀 taiwan-flow-live-v2 `data/morning.json`）、個股追蹤（見上方三批）。
+- **「摘要分析」tab 已移除（2026-12-13，使用者 2026-12-10 裁定、12-13 確認：停用所有 Anthropic API 計費功能）**：
+  原為前端直呼 Claude（2026-07-12 上線），連同密碼管理器憑證表單（Anthropic key／GitHub PAT）、分析結果存 postmkt
+  `data/analyses/insight-news-*.json` 與「雲端歷史」一併拿掉；CSP `connect-src` 移除 `api.anthropic.com`。
+  舊連結 `#tab=insight` 不在 `HASH_TABS` 白名單，自動退回新聞 tab。保留載入即刪舊版明文 key 的 `credLegacyPurge()`。
+  postmkt `data/analyses/` 既有檔案未動（屬 postmkt repo）。姊妹站同步移除：postmkt PR #65、taiwan-flow-live-v2 PR #37。
 - 晨報籌碼段的法人資料日（2026-07-31 已修）：`chipsHtml()` 原本沒有自帶日期，法人數字視覺上
   繼承上方的 `MORNING.generated_at`（建置時間），但數字實為前一交易日（晨報本質即彙整昨日籌碼）。
   已改標 payload 既有的 `chips.inst.date`（`index.html:470`），沿用同卡主動ETF基準日的慣例。

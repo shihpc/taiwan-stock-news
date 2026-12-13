@@ -9,6 +9,9 @@
   指 2026-12-09 改名前的那份，現為每日午報；檔名 `tests/test_daily_evening.py`、`docs/evening-report.md` 亦已改為 noon。
 - 收斂計畫後續各期尚未動工（登錄日 2026-12-09）：三報進 LINE 長圖、停用 postmkt AI 彙總的 Worker 端
   （taiwan-flow-live-v2）、入口站「今日」單頁、精簡 tab 與 LINE 圖卡。
+- **摘要分析 tab 移除後的線上核對（階段④，登錄日 2026-12-13）**：合併後開線上頁確認只剩 6 個 tab、`#tab=insight`
+  退回新聞 tab、console 無 `Refused to connect`／錯誤。同 origin localStorage 的 `insight_model`（模型偏好、非金鑰）
+  未清除，三站都已移除該 tab 後可考慮在 `credLegacyPurge()` 一併刪。
 - **晨報以晚報為起點的實跑核對（階段⑤，登錄日 2026-12-13）**：2026-12-14 07:30 首期晨報要有 `#sec-eve`，
   照抄的傾向與 12/11 晚報一致、CI 綠燈；若排程 session 沒照 CLAUDE.md 第 5 條寫，再考慮把規則寫進排程 prompt（要使用者同意才改排程）。
 - 每日晚報夜盤改版驗收留下的非阻擋項（登錄日 2026-12-07）：①守門對 `sec-today` 夜盤列的檢查偏鬆（別列備註出現
