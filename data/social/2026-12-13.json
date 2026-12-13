@@ -1,0 +1,678 @@
+{
+ "schema": 1,
+ "date": "2026-12-13",
+ "generated_at": "2026-12-13T23:20:47+08:00",
+ "source": "ptt-stock",
+ "robots": "allow",
+ "robots_crawl_delay": null,
+ "robots_detail": {
+  "status": 200,
+  "err": null,
+  "final_url": "https://www.ptt.cc/robots.txt",
+  "attempts": 1
+ },
+ "fetch_errors": [],
+ "pages_fetched": 3,
+ "articles_n": 30,
+ "articles_fetched_n": 30,
+ "failed_n": 0,
+ "requests_n": 34,
+ "elapsed_s": 40.6,
+ "llm": {
+  "model": null,
+  "prompt_ver": null,
+  "via": null,
+  "skipped": "no-llm",
+  "classified_n": 0,
+  "failed_n": 0,
+  "usage": {
+   "input_tokens": 0,
+   "output_tokens": 0
+  }
+ },
+ "stocks": {
+  "2330": {
+   "name": "台積電",
+   "n": 4,
+   "push": 16,
+   "boo": 3,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 4
+  },
+  "2065": {
+   "name": "世豐",
+   "n": 2,
+   "push": 113,
+   "boo": 21,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 2
+  },
+  "2471": {
+   "name": "資通",
+   "n": 2,
+   "push": 121,
+   "boo": 52,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 2
+  },
+  "4906": {
+   "name": "正文",
+   "n": 2,
+   "push": 3,
+   "boo": 3,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 2
+  },
+  "5410": {
+   "name": "國眾",
+   "n": 2,
+   "push": 3,
+   "boo": 3,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 2
+  },
+  "911606": {
+   "name": "超級",
+   "n": 2,
+   "push": 3,
+   "boo": 3,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 2
+  },
+  "TAIEX": {
+   "name": "加權指數",
+   "n": 2,
+   "push": 120,
+   "boo": 10,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 2
+  },
+  "0050": {
+   "name": "元大台灣50",
+   "n": 1,
+   "push": 28,
+   "boo": 11,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "1473": {
+   "name": "台南",
+   "n": 1,
+   "push": 119,
+   "boo": 52,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "2855": {
+   "name": "統一證",
+   "n": 1,
+   "push": 35,
+   "boo": 0,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "2890": {
+   "name": "永豐金",
+   "n": 1,
+   "push": 35,
+   "boo": 0,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "3038": {
+   "name": "全台",
+   "n": 1,
+   "push": 85,
+   "boo": 10,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "3494": {
+   "name": "誠研",
+   "n": 1,
+   "push": 2,
+   "boo": 0,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "3584": {
+   "name": "介面",
+   "n": 1,
+   "push": 2,
+   "boo": 0,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "5521": {
+   "name": "工信",
+   "n": 1,
+   "push": 12,
+   "boo": 3,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "5864": {
+   "name": "致和證",
+   "n": 1,
+   "push": 35,
+   "boo": 0,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "6005": {
+   "name": "群益證",
+   "n": 1,
+   "push": 35,
+   "boo": 0,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "6015": {
+   "name": "宏遠證",
+   "n": 1,
+   "push": 35,
+   "boo": 0,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "6016": {
+   "name": "康和證",
+   "n": 1,
+   "push": 35,
+   "boo": 0,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "6021": {
+   "name": "美好證",
+   "n": 1,
+   "push": 35,
+   "boo": 0,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "6144": {
+   "name": "得利影",
+   "n": 1,
+   "push": 113,
+   "boo": 21,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "6811": {
+   "name": "宏碁資訊",
+   "n": 1,
+   "push": 8,
+   "boo": 2,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  },
+  "8182": {
+   "name": "加高",
+   "n": 1,
+   "push": 7,
+   "boo": 3,
+   "pos": 0,
+   "neg": 0,
+   "neu": 0,
+   "unk": 1
+  }
+ },
+ "articles": [
+  {
+   "aid": "M.1797092633.A.A19",
+   "title": "Re: [標的] NVDA輝達未來商業模式參考台積？",
+   "author": "chiejun (卡車司機)",
+   "ts": "2026-12-13 00:23",
+   "push": 5,
+   "boo": 0,
+   "cat": "標的",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797092633.A.A19.html",
+   "codes": [
+    "2330"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797093147.A.3F7",
+   "title": "Re: [標的] NVDA輝達未來商業模式參考台積？",
+   "author": "jchuanghome (Eric)",
+   "ts": "2026-12-13 00:32",
+   "push": 17,
+   "boo": 4,
+   "cat": "標的",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797093147.A.3F7.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797120180.A.D3E",
+   "title": "Re: [標的] NVDA輝達未來商業模式參考台積？",
+   "author": "unclefucka (Comic Lo )",
+   "ts": "2026-12-13 08:02",
+   "push": 3,
+   "boo": 1,
+   "cat": "標的",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797120180.A.D3E.html",
+   "codes": [
+    "4906",
+    "2330",
+    "5410",
+    "911606"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797120329.A.A67",
+   "title": "[新聞] OpenAI GPT-6.3 Astra 上線額度3倍不漲價",
+   "author": "xephon (Usagi)",
+   "ts": "2026-12-13 08:05",
+   "push": 73,
+   "boo": 12,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797120329.A.A67.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797129516.A.592",
+   "title": "[新聞] Anthropic阿莫戴籲民主國家主導AI規則",
+   "author": "omanorboyo (omanorboyo)",
+   "ts": "2026-12-13 10:38",
+   "push": 370,
+   "boo": 105,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797129516.A.592.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797131417.A.ED7",
+   "title": "[請益] 古早年代減資，需要把股票紙本收回嗎？",
+   "author": "MrTaxes (謝謝提醒)",
+   "ts": "2026-12-13 11:10",
+   "push": 9,
+   "boo": 0,
+   "cat": "請益",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797131417.A.ED7.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797140025.A.E53",
+   "title": "Re: [新聞] 台股一片慘綠！清流君揭投資3大鐵律：ALL",
+   "author": "gakkag (Gak)",
+   "ts": "2026-12-13 13:33",
+   "push": 28,
+   "boo": 13,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797140025.A.E53.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797142362.A.A6D",
+   "title": "[新聞] 輝達股價跌破黃仁勳復職前價位 市場疑慮",
+   "author": "diefishfish ()",
+   "ts": "2026-12-13 14:12",
+   "push": 8,
+   "boo": 2,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797142362.A.A6D.html",
+   "codes": [
+    "6811"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797142998.A.E96",
+   "title": "Re: [新聞] Anthropic阿莫戴籲民主國家主導AI規則",
+   "author": "uilmas1 (品味寂寞入迷中)",
+   "ts": "2026-12-13 14:23",
+   "push": 8,
+   "boo": 1,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797142998.A.E96.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797143195.A.D51",
+   "title": "[新聞] 11月股災來襲 券商獲利承壓 7家慘虧",
+   "author": "diefishfish ()",
+   "ts": "2026-12-13 14:26",
+   "push": 35,
+   "boo": 0,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797143195.A.D51.html",
+   "codes": [
+    "2855",
+    "2890",
+    "6005",
+    "TAIEX",
+    "5864",
+    "6016",
+    "6021",
+    "6015"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797144550.A.3A0",
+   "title": "Re: [標的] NVDA輝達未來商業模式參考台積？",
+   "author": "itrose (小子木日免)",
+   "ts": "2026-12-13 14:49",
+   "push": 0,
+   "boo": 2,
+   "cat": "標的",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797144550.A.3A0.html",
+   "codes": [
+    "4906",
+    "2330",
+    "5410",
+    "911606"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797144881.A.CA1",
+   "title": "[請益] 可以掛興櫃股票長效單的券商",
+   "author": "ChineseKing (雙北仔)",
+   "ts": "2026-12-13 14:54",
+   "push": 2,
+   "boo": 0,
+   "cat": "請益",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797144881.A.CA1.html",
+   "codes": [
+    "3584"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797146070.A.E28",
+   "title": "[新聞] 別人問 AI 唯獨他問馬 Anthropic 執行長",
+   "author": "d8917936 (OKAS)",
+   "ts": "2026-12-13 15:14",
+   "push": 58,
+   "boo": 17,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797146070.A.E28.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797146580.A.DB6",
+   "title": "[新聞] 抓到了！中國疑藏4萬顆輝達管制晶片 百度意",
+   "author": "DrowningPool (My broken dreams)",
+   "ts": "2026-12-13 15:22",
+   "push": 113,
+   "boo": 21,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797146580.A.DB6.html",
+   "codes": [
+    "6144"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797147165.A.30B",
+   "title": "[新聞] 試駕中國車！德國百萬車評突淚崩「",
+   "author": "googolplex (googolplex)",
+   "ts": "2026-12-13 15:32",
+   "push": 116,
+   "boo": 16,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797147165.A.30B.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797156168.A.284",
+   "title": "[新聞] 哲哲5萬夢碎「百萬雞排珍奶大熱機」慘烈6",
+   "author": "diefishfish ()",
+   "ts": "2026-12-13 18:02",
+   "push": 85,
+   "boo": 10,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797156168.A.284.html",
+   "codes": [
+    "TAIEX",
+    "2065",
+    "3038"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797156471.A.62B",
+   "title": "Re: [新聞] 試駕中國車！德國百萬車評突淚崩",
+   "author": "iammatrix (母體)",
+   "ts": "2026-12-13 18:07",
+   "push": 13,
+   "boo": 0,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797156471.A.62B.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797157588.A.F00",
+   "title": "[新聞] 「狂買」後喊「保護本金」精神錯亂？阮慕",
+   "author": "bamama56 (bamama)",
+   "ts": "2026-12-13 18:26",
+   "push": 28,
+   "boo": 11,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797157588.A.F00.html",
+   "codes": [
+    "2065",
+    "0050"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797159499.A.4C6",
+   "title": "[新聞] 總統宣布台灣智慧國家行動方案",
+   "author": "loveup (赤木)",
+   "ts": "2026-12-13 18:58",
+   "push": 119,
+   "boo": 52,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797159499.A.4C6.html",
+   "codes": [
+    "1473",
+    "2471"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797159853.A.19C",
+   "title": "Re: [新聞] 哲哲5萬夢碎「百萬雞排珍奶大熱機」慘烈6",
+   "author": "jchuanghome (Eric)",
+   "ts": "2026-12-13 19:04",
+   "push": 17,
+   "boo": 5,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797159853.A.19C.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797162031.A.CB8",
+   "title": "[新聞] 尊界V800換金屬支架 無任何說明 車主等交",
+   "author": "Su22 (裝配匠)",
+   "ts": "2026-12-13 19:40",
+   "push": 12,
+   "boo": 3,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797162031.A.CB8.html",
+   "codes": [
+    "5521"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797162283.A.449",
+   "title": "[情報] AI泡沫破裂！？CRWV被踢出那斯達克",
+   "author": "onlytfgsu (PCGAMEKER)",
+   "ts": "2026-12-13 19:44",
+   "push": 43,
+   "boo": 6,
+   "cat": "情報",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797162283.A.449.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797163380.A.807",
+   "title": "[請益] 如何避免被一次收割",
+   "author": "fatb (胖逼=口=)",
+   "ts": "2026-12-13 20:02",
+   "push": 51,
+   "boo": 13,
+   "cat": "請益",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797163380.A.807.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797166328.A.FE5",
+   "title": "[新聞] 美國17州遭AI網攻癱瘓政府系統！馬里蘭州",
+   "author": "YHOTV4096 ( 宇 智 龜 斑 )",
+   "ts": "2026-12-13 20:52",
+   "push": 91,
+   "boo": 9,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797166328.A.FE5.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797168099.A.F35",
+   "title": "Re: [新聞] OpenAI 11月對主要客戶銷售額大幅下降，4",
+   "author": "monsterjay (MoNsTeR)",
+   "ts": "2026-12-13 21:21",
+   "push": 7,
+   "boo": 3,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797168099.A.F35.html",
+   "codes": [
+    "8182"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797168177.A.0A9",
+   "title": "Re: [請益] 如何避免被一次收割",
+   "author": "yam193431 (d83n3n3)",
+   "ts": "2026-12-13 21:22",
+   "push": 8,
+   "boo": 0,
+   "cat": "請益",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797168177.A.0A9.html",
+   "codes": [
+    "2330"
+   ],
+   "sent": null
+  },
+  {
+   "aid": "M.1797171782.A.CAE",
+   "title": "[新聞] 股市崩跌只是序曲，負財富效應來了",
+   "author": "ChanHoPark (公園先生)",
+   "ts": "2026-12-13 22:23",
+   "push": 17,
+   "boo": 1,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797171782.A.CAE.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797172566.A.6C9",
+   "title": "[新聞] 美國 AI 模型拉開領先差距！性能霸榜前十",
+   "author": "Su22 (裝配匠)",
+   "ts": "2026-12-13 22:36",
+   "push": 12,
+   "boo": 3,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797172566.A.6C9.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797172929.A.20D",
+   "title": "Re: [新聞] 哲哲5萬夢碎「百萬雞排珍奶大熱機」慘烈6",
+   "author": "h22349 (什麼都似真)",
+   "ts": "2026-12-13 22:42",
+   "push": 11,
+   "boo": 7,
+   "cat": "新聞",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797172929.A.20D.html",
+   "codes": [],
+   "sent": null
+  },
+  {
+   "aid": "M.1797174537.A.C49",
+   "title": "[情報] 3494 誠研 立可得資通安全事件及服務恢復",
+   "author": "q1a1 (一問一答)",
+   "ts": "2026-12-13 23:08",
+   "push": 2,
+   "boo": 0,
+   "cat": "情報",
+   "url": "https://www.ptt.cc/bbs/Stock/M.1797174537.A.C49.html",
+   "codes": [
+    "3494",
+    "2471"
+   ],
+   "sent": null
+  }
+ ],
+ "teardown": {
+  "since": "2026-09-27",
+  "age_days": 77,
+  "due": true
+ }
+}
