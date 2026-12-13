@@ -61,8 +61,8 @@
 <!-- CANON:END v1 -->
 
 「新聞晨報」站：抓 FinMind `TaiwanStockNews` → 來源白名單過濾 → 產 `news.json`。
-線上 https://shihpc.github.io/taiwan-stock-news/ 。7 個 tab：新聞／每日晨報／每日午報／每日晚報／昨日市場
-（原「晨報」tab 更名）／摘要分析／個股追蹤（`index.html` tabs 區）。（「社群聲量」tab 2026-09-28 上線後同日搬到 postmkt（tab id `social`），本站已移除；規格正本仍是本 repo `docs/social-display.md`。）「每日晨報」tab 以
+線上 https://shihpc.github.io/taiwan-stock-news/ 。6 個 tab：新聞／每日晨報／每日午報／每日晚報／昨日市場
+（原「晨報」tab 更名）／個股追蹤（`index.html` tabs 區）。（「摘要分析」tab 2026-12-13 依使用者裁定移除＝停用 Anthropic API 計費功能；舊 `#tab=insight` 退回新聞 tab。）（「社群聲量」tab 2026-09-28 上線後同日搬到 postmkt（tab id `social`），本站已移除；規格正本仍是本 repo `docs/social-display.md`。）「每日晨報」tab 以
 iframe 載入同 repo 的 `daily-brief.html`——該檔由雲端排程 session 每日台北 07:30 產製並
 push 到 main，**常態勿手動編輯**（手改當期內容會被隔日產製覆蓋）；**改版例外**——版式／
 規範本身的變更本來就得手改該檔（前例 `f09d406`／`b41e5f7`／`0bb433f`），這種手改**必須同步
@@ -93,7 +93,7 @@ push 到 main，手改規則同晨報（改版要同步改下方對應的產製�
     「前端快取策略」節，2026-09-06）
   - **hash 路由（2026-09-07）**：`#tab=&q=&src=&days=&code=`，只放非預設值；`applyHash()` 於
     載入時套用、切 tab／改篩選走 `history.replaceState`（不塞歷史）、外部改網址由 `hashchange`
-    進入。**讀入一律白名單＋型別檢查**（tab 必在 `HASH_TABS` 7 個之一、days 1..30 正整數再由 `TDAYS` 夾住、
+    進入。**讀入一律白名單＋型別檢查**（tab 必在 `HASH_TABS` 6 個之一、days 1..30 正整數再由 `TDAYS` 夾住、
     code 為 4-6 位大寫英數、q／src 有長度與筆數上限），非法值靜默退回預設；值只進 state 與
     `input.value`，畫面字串仍走既有 `esc()` 路徑。`src` 需 `news.json` 才知道全體來源，故由
     `load()` 補套且**不寫回 localStorage**（不覆蓋使用者偏好）；`#code` 若不在追蹤清單只預填
@@ -104,7 +104,7 @@ push 到 main，手改規則同晨報（改版要同步改下方對應的產製�
   - 手機適配（2026-09-06）：`.mtable` 全表 `nowrap`，**新增表格一律包 `<div class="tblwrap">`**
     （`overflow-x:auto`，同 `daily-brief.html` 的 `.poswrap`）；`.tabs` 已 `flex-wrap`，
     `@media (max-width:640px)` 收縮外距與字級。驗收慣例：Playwright 375／390／1280 三寬度
-    7 tab（含個股追蹤三分頁）`scrollWidth <= innerWidth`
+    6 tab（含個股追蹤三分頁）`scrollWidth <= innerWidth`
 - `.github/workflows/`：`build-news.yml` ＋ `test.yml` ＋ `canon.yml`
   （後者只守 CLAUDE.md 頂端的 CANON 區塊，不碰資料管線）＋ `build-social.yml`（下條）
 - **社群聲量量測班（階段一，2026-09-27）**：`build_social.py` → `data/social/YYYY-MM-DD.json`
@@ -140,12 +140,9 @@ push 到 main，手改規則同晨報（改版要同步改下方對應的產製�
    `USW_WORKER = https://taiwan-flow-v2.shihpc.workers.dev`（`index.html:530`）——
    `/fundamentals?ids=`（批次）、`/chips?id=`（逐股 lazy）、`/technical?id=`（7 指標全在
    Worker 端算）。token 由 Worker 持有。
-3. **三站同步函式**：`index.html:641` 明寫「postmkt / taiwan-flow-live-v2 /
-   taiwan-stock-news，修改請三站同步」（另見 :729-730、:846），與 postmkt CLAUDE.md
-   第 2 條是同一組約定。**第五組（2026-08-27 起）**：費用估算 `insightCostText`／
-   `INSIGHT_PRICES`／`USD_TWD`（`index.html:858-880`）亦為三站逐字副本。
-   另有一組**四站同步但非逐字**的 `loadSiteVer()`＋footer `#siteVer`（`index.html:197`、
-   `:1508`）：本站 sessionStorage key `news_site_ver`、時間走內嵌 `toLocaleString("sv-SE")`
+3. **跨站同步函式**：原三站逐字副本（雲端儲存、`linkifyStocks`、`callClaude`、費用估算等）
+   已隨摘要分析 tab 於 2026-12-13 全數移除，本站不再持有。剩一組**四站同步但非逐字**的
+   `loadSiteVer()`＋footer `#siteVer`（`index.html:213`、`:1348`）：本站 sessionStorage key `news_site_ver`、時間走內嵌 `toLocaleString("sv-SE")`
    （postmkt 走 `fmtGenTaipei`），各站打自己 repo 的
    `api.github.com/repos/shihpc/<repo>/commits/main`（免金鑰、限 60 req/hr/IP，失敗靜默隱藏）。
    改行為四站一起改，但不強求逐字。清單正本在 `postmkt/CLAUDE.md` 第 2 條。
@@ -166,15 +163,13 @@ push 到 main，手改規則同晨報（改版要同步改下方對應的產製�
 | `javascript:`／`<link>`／`@import`／`url()`／`<object>`／`<form>` | 皆無 | `object-src 'none'`、`base-uri 'none'` |
 | `style=` 屬性 | 85 處（卡片內距等） | `style-src 'self' 'unsafe-inline'` |
 | iframe | `#dailyFrame`／`#noonFrame`／`#eveningFrame` 各載同源 `daily-brief.html`／`daily-noon.html`／`daily-evening.html`（訊息型別 `brief-h`／`noon-h`／`evening-h` 各對應一個 iframe）；`postMessage` 高度回報有 `e.origin === location.origin` 檢查 | `frame-src 'self'`；**該文件不受本 meta 管轄**（自身無 CSP，由產製 session 產出，外連只有新聞來源 `<a>`，`:459` 一個內嵌 script） |
-| fetch 目標 origin | 同源 `news.json`／`daily-brief.html`；`raw.githubusercontent.com`（taiwan-flow-live-v2 morning／us／daysummary、postmkt analyses）；`taiwan-flow-v2.shihpc.workers.dev`（/fundamentals /chips /technical /uswatch /usersync）；`api.anthropic.com`（callClaude）；`api.github.com`（ghSaveAnalysis 寫 postmkt、loadSiteVer） | `connect-src` 白名單恰為此 5 個 |
-| 純導覽外連 | Yahoo 技術分析（`linkifyStocks`／新聞連結）、GitHub、Hub；皆 `target="_blank" rel="noopener"` | 不受 CSP 限制（無 `navigate-to`） |
-| 金鑰（2026-10-01） | Anthropic key／GitHub PAT **不再存 localStorage**：摘要分析 tab 的 `<form data-cred>`（readonly username `anthropic-api-key`／`github-pat-postmkt-analyses`＋`current-password` 密碼欄）由瀏覽器密碼管理器填入，按「載入」先打驗證（`api.anthropic.com/v1/models`、`api.github.com/repos/shihpc/postmkt`，token 放 header；GitHub 那支只證明 PAT 有效、不證明有寫入權限），通過才收進記憶體 `CRED`；勾「只在本分頁記住」才寫 sessionStorage。舊 key `anthropic_key`／`gh_token`（連同 `fm_token`／`tf_gh_token`）不讀作金鑰，載入即無條件刪除（搬移提示卡已於 2026-10-18 移除）。四站同一套，正本 `postmkt/CLAUDE.md` 約定 6；`tflive2_usw_sync` 不搬 | 驗證請求都在既有 `connect-src` 內，CSP 未改 |
+| fetch 目標 origin | 同源 `news.json`／`daily-brief.html`；`raw.githubusercontent.com`（taiwan-flow-live-v2 morning／us／daysummary、晚報圖卡 manifest）；`taiwan-flow-v2.shihpc.workers.dev`（/fundamentals /chips /technical /uswatch /usersync）；`api.github.com`（loadSiteVer） | `connect-src` 白名單恰為此 4 個（`api.anthropic.com` 2026-12-13 移除） |
+| 純導覽外連 | 新聞連結、GitHub、Hub（Yahoo 技術分析連結 2026-12-13 隨 `linkifyStocks` 移除）；皆 `target="_blank" rel="noopener"` | 不受 CSP 限制（無 `navigate-to`） |
+| 金鑰 | 本站前端已不收任何金鑰（摘要分析 tab 的密碼管理器表單 2026-12-13 隨 tab 移除）。保留 `credLegacyPurge()`：載入即刪同 origin 舊版明文 key `anthropic_key`／`gh_token`／`fm_token`／`tf_gh_token`（只 removeItem） | — |
 
 **`innerHTML` 拼字串（16 處）逃逸稽核**：不可信輸入全部過 `esc()`——新聞標題／來源／連結
 （`newsItem`）、來源面板（`renderSrcPanel`）、美股表（`usHtml`／`loadUsWatch`）、晨報籌碼名單
-（`chipsHtml`）、個股追蹤各表（`trackChip`／`trackNewsHtml`／`trackHoldHtml`／`techState` 等）、雲端
-歷史 meta。LLM 輸出走三站同步的 `mdToHtml`（`esc2` 逃 `&<>`，只放進元素內容、不進屬性）＋
-`linkifyStocks`（href 只由 regex 命中的數字代號組成）。**未逃逸但可接受**：①`newsItem` 的
+（`chipsHtml`）、個股追蹤各表（`trackChip`／`trackNewsHtml`／`trackHoldHtml`／`techState` 等）。**未逃逸但可接受**：①`newsItem` 的
 `class="badge ${n.impact}"`——值來自自家 `build_news.classify_impact`，值域固定 market/heavy/stock；
 ②`gapHtml`／`chipsHtml`／`flowSumHtml`／`trackFinHtml` 的數值欄（`g.gap`、`x.div`、`toFixed`）——
 來自自家 repo 的 JSON、非字串路徑；③`renderStats` 的 `TDAYS`（自家 `news.json` 的 `YYYY-MM-DD`）。
@@ -262,7 +257,6 @@ push 到 main，手改規則同晨報（改版要同步改下方對應的產製�
   （`primary_date`、`stocks[].c｜n｜val`、`etfs`）。**對方改欄位或路徑＝跨站變更**
 - 讀 taiwan-flow-live-v2 的 `morning.json` / `us.json` / `daysummary/latest.json`
   （讀不到時該整段隱藏）
-- 摘要分析結果**寫入 postmkt** `data/analyses/insight-news-YYYYMMDD.json`
 - 持股診斷股讀同 origin localStorage `pm_holdings`（postmkt 寫入，本站唯讀）
 
 ## 已知坑
@@ -288,5 +282,5 @@ push 到 main，手改規則同晨報（改版要同步改下方對應的產製�
 python tests/test_incremental.py   # 免 token 免網路，驗「增量輸出 == 全量輸出」六情境
                                    # （含抓取失敗不毒化 coverage、失敗後下一班自動補回）
 python -m pytest tests/ -q         # 晨報產製物守門 test_daily_brief.py＋管線韌性 test_pipeline_resilience.py（免 token 免網路）
-python -m http.server 8000         # 前端本機驗證，7 個 tab 逐一點擊 console 零 error
+python -m http.server 8000         # 前端本機驗證，6 個 tab 逐一點擊 console 零 error
 ```
