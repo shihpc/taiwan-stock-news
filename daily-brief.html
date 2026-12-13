@@ -4,9 +4,22 @@
   硬性預算：當期正文（歷史存檔 section 之前，見 tests/test_daily_brief.py 的 ARCHIVE_MARK）≤5,000 漢字；每則新聞＝h3 標題(≤30字)＋一句 why(≤50字)＋來源 meta；
   重點判讀全刊只 3 則（依據＋影響機制＋失效情境，各 ≤150 字），其餘判讀一句帶過；行情數字只在 table.pos 完整出現一次；
   <b> 每則至多 1 處；「今日一句話」≤100 字。
-  結構順序：刊頭(速讀版)→nav.toc 錨點列→今日三件事(h3＋一句判讀)→開盤前定位 table.pos(含匯率；固定四欄，第 4 欄是備註，手機寬度下 CSS 會把它排到該列下方，主要數字別放第 4 欄)→本週關鍵事件(ul.cal 每條≤40字)
+  結構順序：刊頭(速讀版)→nav.toc 錨點列(第一個錨點 #sec-eve「晚報起點」)→從昨晚晚報出發 section#sec-eve(見下方「晚報起點」)→今日三件事(h3＋一句判讀)→開盤前定位 table.pos(含匯率；固定四欄，第 4 欄是備註，手機寬度下 CSS 會把它排到該列下方，主要數字別放第 4 欄)→本週關鍵事件(ul.cal 每條≤40字)
   →今日關注個股 ul.stocks→重點判讀×3→要聞速覽(法規/要聞/經濟，細節收 details.more)→details.lifeblock 生活與家庭(四節收合)
-  →今日一句話→免責→歷史存檔（**只保留最近 7 期＝近一週**，多的刪除）。</body> 前的自動高度 postMessage script 必須原樣保留。 ══ -->
+  →今日一句話→免責→歷史存檔（**只保留最近 7 期＝近一週**，多的刪除）。</body> 前的自動高度 postMessage script 必須原樣保留。
+  晚報起點（2026-12-14 起每期必備，三報收斂第二期；正本＝CLAUDE.md「每日晨報產製規範」第 5 條，tests/test_daily_brief.py 守門）：
+  先讀 repo 根目錄 daily-evening.html（最近一期晚報；週末、休市日與晚報未出刊時就是最近那一期，照實寫日期），照抄它 #sec-view 的傾向
+  （p.bias 內唯一 .tg，文字與 class 照抄）與 #sec-plan 兩欄 h3 的一句話，再用隔夜變化（夜盤收盤、美股、匯率、隔夜要聞，各附資料日）判斷維持或調整。
+  本期開盤前定位的判讀、重點判讀與今日一句話要和這裡的結論一致；調整時說清楚改了什麼。範本（≤250 漢字）：
+    <section class="block" id="sec-eve">
+      <h2>從昨晚晚報出發（AI 研判、非保證）</h2>
+      <article class="item">
+        <p class="evebase">晚報 M/D（週X）第 N 期：<span class="tg short">觀望偏空</span>｜多單：（晚報多單欄 h3）｜空單：（晚報空單欄 h3）</p>
+        <p class="why">【相對晚報：維持】（或【相對晚報：上修】／【相對晚報：下修】，並寫調整後的傾向）隔夜變化與依據，事實與推論分開，≤150 字。</p>
+        <p class="meta">來源：<a href="https://shihpc.github.io/taiwan-stock-news/#tab=evening" target="_top">每日晚報</a>（進出價位、停損與個股名單見晚報）</p>
+      </article>
+    </section>
+  daily-evening.html 讀不到或認不出傾向：整節只寫一句 <p class="why">晚報未取得（原因）</p>，不寫 .tg、不自行補傾向。 ══ -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -114,6 +127,12 @@
     table.pos td:nth-child(4) { grid-column: 1 / -1; padding-top: 0; padding-bottom: .45rem; }
     table.pos td:nth-child(4):empty { display: none; }
   }
+  /* 晚報起點（2026-12-14 起，#sec-eve）：傾向標籤與 daily-evening.html 同一套 .tg 配色 */
+  .tg { font-size: .78rem; border: 1px solid currentColor; border-radius: 3px; padding: 0 .35em; white-space: nowrap; }
+  .tg.long { color: #C0392B; } .tg.short { color: #1E8E5A; } .tg.neu { color: var(--ink-soft); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tg.long { color: #E57368; } :root:not([data-theme="light"]) .tg.short { color: #5FC08F; } }
+  :root[data-theme="dark"] .tg.long { color: #E57368; } :root[data-theme="dark"] .tg.short { color: #5FC08F; }
+  p.evebase { margin: 0 0 .5rem; font-size: .95rem; }
   ul.stocks { margin: .2rem 0 0 1.2rem; padding: 0; }
   ul.stocks li { margin-bottom: .45rem; }
   details.more { font-size: .88rem; color: var(--ink-soft); margin: 0 0 .5rem; }

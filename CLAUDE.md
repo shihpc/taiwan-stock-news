@@ -206,6 +206,15 @@ push 到 main，手改規則同晨報（改版要同步改下方對應的產製�
    （本機可先 `python -m pytest tests/ -q`）。下游 taiwan-flow-live-v2 Worker 另有防禦層 `export function fxSplitQuote`
    ＋`export const FX_QUOTE_MAX`（360 字）：超標會截到最近句尾並補「（全文見網頁版晨報）」，
    **那是保險絲不是額度**，寫到 360 字仍然違規。
+5. **晚報起點（2026-12-14 起每期必備，三報收斂第二期）**：產製前先讀 `daily-evening.html` 最新一期，
+   在「今日三件事」之前寫 `<section class="block" id="sec-eve">`「從昨晚晚報出發」，目錄第一個錨點是 `#sec-eve`。
+   `p.evebase` 照抄晚報日期與期數（「晚報 M/D（週X）第 N 期」）、`#sec-view` 的傾向（唯一一個 `.tg`，
+   五擇一：偏多／觀望偏多／觀望／觀望偏空／偏空，class 照晚報）與 `#sec-plan` 多單、空單兩欄的 h3；
+   `p.why` 以【相對晚報：維持／上修／下修】開頭，寫隔夜變化（美股、夜盤、匯率、突發事件）怎麼改變晚報的判斷，
+   事實與推論分開；全節 ≤300 漢字。週末與休市日晚報不出刊，沿用最近一期並照實寫日期。
+   晚報讀不到或認不出傾向：整節只寫 `<p class="why">晚報未取得（原因）</p>`，不寫 `.tg`、不自行補傾向。
+   今日三件事、重點判讀與今日一句話要和這一節的結論一致。標記骨架見 `daily-brief.html` 頂端註解；
+   守門 `tests/test_daily_brief.py` 的 `check_eve`（刊頭日期早於 2026-12-14 的期別不檢查）。
 
 ## 每日午報產製規範（產製 session 必讀）
 
