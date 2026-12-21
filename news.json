@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T21:08:53+08:00",
+ "generated_at": "2026-12-21T22:11:35+08:00",
  "lookback_days": 5,
  "trading_days": [
   "2026-12-15",
@@ -9,11 +9,11 @@
   "2026-12-21"
  ],
  "pool_size": 150,
- "stocks_with_news": 71,
- "total_news": 359,
+ "stocks_with_news": 75,
+ "total_news": 378,
  "stats": {
-  "n_raw": 359,
-  "n_unique_articles": 344
+  "n_raw": 378,
+  "n_unique_articles": 361
  },
  "coverage": {
   "dates": [
@@ -27,168 +27,350 @@
    "2026-12-21"
   ],
   "codes": [
-   "2317",
-   "3035",
-   "2363",
-   "8112",
-   "3044",
-   "1795",
-   "6202",
-   "3661",
-   "2464",
-   "2308",
+   "2377",
+   "2609",
    "8069",
-   "2049",
    "2006",
    "2388",
+   "1795",
+   "2308",
    "9939",
-   "2609",
-   "2436",
-   "1519",
-   "8454",
-   "6414",
+   "2363",
    "6139",
-   "6670",
-   "2377",
+   "2436",
+   "2049",
+   "3035",
    "6285",
-   "2395",
-   "6189",
-   "4906",
-   "9914",
-   "2345",
-   "3413",
-   "2610",
-   "8054",
-   "9958",
-   "2301",
-   "3231",
-   "1476",
-   "3653",
-   "6197",
-   "3030",
-   "6231",
-   "1409",
-   "3003",
-   "4766",
-   "9907",
-   "8016",
-   "2881",
-   "3037",
-   "1514",
-   "2385",
-   "3563",
-   "3105",
-   "3592",
-   "6291",
-   "8422",
-   "3023",
-   "2882",
-   "3019",
-   "9917",
-   "1210",
-   "3491",
-   "6214",
-   "3704",
-   "3006",
-   "1609",
-   "9938",
+   "6202",
+   "8454",
    "2634",
-   "6561",
-   "2637",
-   "2412",
-   "2449",
-   "2027",
-   "6472",
-   "4576",
-   "9933",
-   "4966",
-   "3062",
-   "1477",
-   "5471",
-   "3152",
-   "2375",
-   "5388",
-   "6446",
-   "8081",
-   "2207",
-   "6579",
-   "3042",
-   "3715",
-   "4942",
-   "6191",
-   "6781",
-   "2603",
-   "2428",
-   "3706",
-   "8210",
+   "3592",
+   "1519",
+   "6414",
+   "1476",
+   "6291",
    "2401",
-   "3090",
+   "3044",
+   "3152",
+   "6446",
+   "2207",
+   "3661",
+   "2317",
+   "6472",
+   "3037",
+   "3006",
+   "8210",
+   "2464",
+   "8054",
+   "8112",
+   "6670",
+   "4576",
+   "8081",
+   "2610",
+   "2395",
+   "2412",
+   "6197",
    "2472",
-   "4967",
-   "3293",
-   "3346",
-   "3520",
-   "2038",
-   "2482",
-   "3230",
-   "3224",
-   "3501",
-   "6166",
-   "6195",
-   "1463",
-   "8109",
-   "6796",
-   "8403",
-   "9906",
-   "4938",
-   "6279",
-   "5243",
-   "6126",
-   "1229",
-   "4534",
+   "2375",
+   "2881",
+   "2002",
+   "6449",
+   "2885",
+   "2362",
+   "8227",
+   "6191",
+   "3596",
+   "2316",
+   "1609",
+   "1514",
+   "2428",
+   "6691",
    "6138",
-   "4927",
-   "3557",
-   "6874",
-   "6263",
-   "2415",
-   "3047",
-   "3017",
-   "4561",
-   "6811",
-   "1789",
-   "3294",
-   "2548",
-   "2393",
-   "3437",
-   "6613",
-   "3034",
-   "8050",
-   "4968",
-   "8074",
-   "3680",
-   "8499",
-   "2891",
-   "3630",
-   "3380",
-   "3033",
-   "4123",
+   "6257",
+   "2027",
+   "3231",
+   "2345",
+   "4906",
+   "1210",
+   "4967",
+   "4966",
+   "5347",
+   "2637",
+   "1477",
+   "2360",
+   "3105",
+   "3706",
+   "9958",
+   "9914",
+   "1717",
+   "2301",
+   "2882",
+   "9907",
+   "2615",
+   "2603",
+   "6643",
+   "2385",
+   "8131",
+   "5288",
+   "6781",
+   "8299",
+   "4942",
+   "2449",
+   "3227",
+   "9917",
+   "2337",
+   "6488",
+   "2059",
+   "2330",
+   "9941",
+   "6579",
+   "5522",
+   "6526",
+   "2542",
+   "6182",
+   "3481",
+   "3030",
+   "3023",
+   "3653",
+   "6770",
+   "8016",
+   "2312",
+   "4162",
+   "2504",
+   "2855",
+   "5388",
+   "3042",
+   "6189",
+   "3413",
+   "6231",
+   "3005",
+   "9933",
+   "3491",
+   "3563",
+   "3704",
+   "2352",
+   "6515",
+   "3356",
+   "1445",
+   "6279",
+   "4540",
+   "3703",
+   "3043",
+   "5351",
+   "8103",
+   "3317",
    "2440",
-   "3046",
-   "3388",
-   "4952"
+   "8163",
+   "6531",
+   "3218",
+   "1731",
+   "6491",
+   "4743",
+   "3501",
+   "6742",
+   "8926",
+   "4108",
+   "3715",
+   "6712",
+   "6541",
+   "4105",
+   "4726",
+   "1402",
+   "3230"
   ]
  },
  "stocks": [
+  {
+   "stock_id": "8299",
+   "name": "群聯",
+   "industry": "半導體業",
+   "heavyweight": false,
+   "weight_per": 4.1831,
+   "count": 9,
+   "market_count": 2,
+   "news": [
+    {
+     "date": "2026-12-21 16:46:06",
+     "source": "UDN",
+     "title": "群聯搶攻後量子資安商機 多款 SSD 控制晶片量產、跨足 IP 授權 - udn",
+     "link": "https://udn.com/news/story/7240/9953572",
+     "impact": "stock",
+     "aid": "b1a534416d97"
+    },
+    {
+     "date": "2026-12-21 16:25:02",
+     "source": "鉅亨(cnyes)",
+     "title": "群聯多款PQC SSD控制晶片量產 同步拓展IP國際授權 - 鉅亨網",
+     "link": "https://news.cnyes.com/news/id/6700470",
+     "impact": "stock",
+     "aid": "194d69a306b6"
+    },
+    {
+     "date": "2026-12-21 15:51:19",
+     "source": "UDN",
+     "title": "群聯搶攻後量子資安商機 揮軍IP授權 - UDN",
+     "link": "https://udn.com/news/story/7240/9953411?from=udn-relatednews_ch2",
+     "impact": "stock",
+     "aid": "2fb951ac6985"
+    },
+    {
+     "date": "2026-12-21 14:50:55",
+     "source": "UDN",
+     "title": "00961權重16.73％貢獻1.65％！威剛群聯創見漲停助攻 除息日含息報酬3.46％ - UDN",
+     "link": "https://udn.com/news/story/123006/9953250",
+     "impact": "stock",
+     "aid": "30f65fbf9c15"
+    },
+    {
+     "date": "2026-12-21 03:00:00",
+     "source": "工商時報",
+     "title": "需求強南亞科、群聯有戲- 日報 - 工商時報",
+     "link": "https://www.ctee.com.tw/news/20261221700217-439901",
+     "impact": "stock",
+     "aid": "94d0b2c4f144"
+    },
+    {
+     "date": "2026-12-17 15:21:51",
+     "source": "經濟日報",
+     "title": "群聯企業級 SSD PASCARI D206V 榮獲2027年台灣精品金質獎 - 經濟日報",
+     "link": "https://money.udn.com/money/story/5612/9946333",
+     "impact": "stock",
+     "aid": "7e7b0e8dfe11"
+    },
+    {
+     "date": "2026-12-16 15:13:00",
+     "source": "FTNN新聞",
+     "title": "美光財報即將登場！「記憶體廠」急拉近8%收復300元大關 華邦電、創見、威剛、群聯都漲停 - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/605670",
+     "impact": "stock",
+     "aid": "70b0064fd243"
+    },
+    {
+     "date": "2026-12-16 13:30:31",
+     "source": "鉅亨(cnyes)",
+     "title": "盤中速報 - 群聯(8299)股價拉至漲停，漲停價1560.0元，成交4,734張 - 鉅亨網",
+     "link": "https://news.cnyes.com/news/id/6695050",
+     "impact": "market",
+     "aid": "d6c884226cee"
+    },
+    {
+     "date": "2026-12-16 08:06:09",
+     "source": "UDN",
+     "title": "00919今日盤後開獎！市場估「7進7出」納華邦電、群聯 剔除長榮航與瑞昱 記憶體股成納入焦點 - UDN",
+     "link": "https://udn.com/news/story/123006/9942653",
+     "impact": "market",
+     "aid": "fe5ed9ddf018"
+    }
+   ]
+  },
+  {
+   "stock_id": "6488",
+   "name": "環球晶",
+   "industry": "半導體業",
+   "heavyweight": false,
+   "weight_per": 3.2715,
+   "count": 10,
+   "market_count": 0,
+   "news": [
+    {
+     "date": "2026-12-21 17:23:25",
+     "source": "鉅亨(cnyes)",
+     "title": "美光為什麼願意用高出市價七成的價格，鎖住環球晶十年的產能？ - 鉅亨號",
+     "link": "https://hao.cnyes.com/post/283807",
+     "impact": "stock",
+     "aid": "f65db1a7f2ef"
+    },
+    {
+     "date": "2026-12-21 13:28:02",
+     "source": "UDN",
+     "title": "環球晶股東臨時會 通過5億美元私募可轉債案 規劃美光為應募人 - UDN",
+     "link": "https://udn.com/news/story/7240/9953080",
+     "impact": "stock",
+     "aid": "9ac0e7cb0ccd"
+    },
+    {
+     "date": "2026-12-21 12:34:50",
+     "source": "自由時報系",
+     "title": "環球晶徐秀蘭：2027年產能已賣光 各尺寸全面漲價 - 自由時報",
+     "link": "https://stock.ltn.com.tw/article/ejc4l64tnh8s",
+     "impact": "stock",
+     "aid": "c9622d9508d0"
+    },
+    {
+     "date": "2026-12-21 11:37:00",
+     "source": "鉅亨(cnyes)",
+     "title": "〈環球晶股臨會〉徐秀蘭：明年各尺寸產能均售罄、報價全面上漲 營運展望超預期 - 鉅亨網",
+     "link": "https://news.cnyes.com/news/id/6700185",
+     "impact": "stock",
+     "aid": "71668a6f7f6e"
+    },
+    {
+     "date": "2026-12-21 11:29:44",
+     "source": "自由時報系",
+     "title": "環球晶股臨會通過對美光私募CB案 閉鎖期延長、溢價約70％ - 自由財經",
+     "link": "https://ec.ltn.com.tw/article/breakingnews/5679093",
+     "impact": "stock",
+     "aid": "36665cd4e3e5"
+    },
+    {
+     "date": "2026-12-21 10:41:00",
+     "source": "MoneyDJ",
+     "title": "環球晶深化美光合作 爭取亞洲市場及SiC商機 - 頭條新聞 - 新聞 - MoneyDJ",
+     "link": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=a91a4be2-155c-4ff4-bf7c-54cfea678d49",
+     "impact": "stock",
+     "aid": "ff3c4c13380d"
+    },
+    {
+     "date": "2026-12-21 10:30:32",
+     "source": "MoneyDJ",
+     "title": "環球晶全尺寸報價喊漲 明年Q1毛利率見改善 - 頭條新聞 - 新聞 - MoneyDJ",
+     "link": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=088a5e87-f05c-4093-8e02-29f9af40def3",
+     "impact": "stock",
+     "aid": "6705bcafff14"
+    },
+    {
+     "date": "2026-12-21 10:27:00",
+     "source": "MoneyDJ",
+     "title": "環球晶明年全尺寸產能幾售罄供需缺口難解- 新聞 - MoneyDJ",
+     "link": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=5b8bbd7e-087b-4cc6-a71f-186070055961",
+     "impact": "stock",
+     "aid": "96b77edb1277"
+    },
+    {
+     "date": "2026-12-21 09:44:00",
+     "source": "MoneyDJ",
+     "title": "環球晶股臨會通過CB案閉鎖期延長彰顯美光信心- 新聞 - MoneyDJ",
+     "link": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=f7707915-cb4a-412f-a604-d20c3a78201e",
+     "impact": "stock",
+     "aid": "6aef863d6be2"
+    },
+    {
+     "date": "2026-12-15 16:55:00",
+     "source": "FTNN新聞",
+     "title": "矽晶圓全線走弱！「這檔」漲價效應也失靈、重摔5% 環球晶領跌3%、中砂挫逾4% - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/605290",
+     "impact": "stock",
+     "aid": "cb816163d69c"
+    }
+   ]
+  },
   {
    "stock_id": "3105",
    "name": "穩懋",
    "industry": "半導體業",
    "heavyweight": false,
-   "weight_per": 2.753,
-   "count": 8,
+   "weight_per": 2.647,
+   "count": 9,
    "market_count": 0,
    "news": [
+    {
+     "date": "2026-12-20 22:59:41",
+     "source": "鉅亨(cnyes)",
+     "title": "外資終結連賣轉買+投信連3買 穩懋季底有望啟動作帳行情 - 鉅亨網",
+     "link": "https://news.cnyes.com/news/id/6699835",
+     "impact": "stock",
+     "aid": "6ec7b5cefc07"
+    },
     {
      "date": "2026-12-19 05:30:00",
      "source": "自由時報系",
@@ -221,7 +403,6 @@
      "impact": "stock",
      "aid": "8c59a12cbaea",
      "related": [
-      "3017",
       "6285"
      ]
     },
@@ -260,24 +441,21 @@
    ]
   },
   {
-   "stock_id": "3293",
-   "name": "鈊象",
-   "industry": "文化創意業",
+   "stock_id": "5347",
+   "name": "世界",
+   "industry": "半導體業",
    "heavyweight": false,
-   "weight_per": 2.6494,
+   "weight_per": 2.6154,
    "count": 1,
    "market_count": 0,
    "news": [
     {
-     "date": "2026-12-16 17:35:00",
-     "source": "FTNN新聞",
-     "title": "162萬股民快看！00919換股8進8出「這2檔記憶體」新入列 瑞昱、中信金、鈊象等遭剔除 - FTNN 新聞網",
-     "link": "https://www.ftnn.com.tw/news/605751",
+     "date": "2026-12-15 03:00:00",
+     "source": "鏡週刊/鏡報系",
+     "title": "高盛砍獲利：聯電、世界最新目標價1次看 - 鏡週刊Mirror Media",
+     "link": "https://www.mirrormedia.mg/external/setn_1955762",
      "impact": "stock",
-     "aid": "2034d29e2b20",
-     "related": [
-      "2891"
-     ]
+     "aid": "9ef27cf76ee0"
     }
    ]
   },
@@ -286,7 +464,7 @@
    "name": "元太",
    "industry": "光電業",
    "heavyweight": false,
-   "weight_per": 1.8258,
+   "weight_per": 1.899,
    "count": 3,
    "market_count": 0,
    "news": [
@@ -299,20 +477,20 @@
      "aid": "58a22af9007c"
     },
     {
+     "date": "2026-12-17 16:00:00",
+     "source": "經濟日報",
+     "title": "友達桃園地賣給元太 電子紙產業鏈...深化合作 - 經濟日報",
+     "link": "https://money.udn.com/money/story/11162/9939971",
+     "impact": "stock",
+     "aid": "2b06e90fd141"
+    },
+    {
      "date": "2026-12-15 01:32:12",
      "source": "UDN",
      "title": "友達桃園地27億賣給元太 今年來相關交易總額762億元 - UDN",
      "link": "https://udn.com/news/story/7240/9939969",
      "impact": "stock",
      "aid": "529165a9153a"
-    },
-    {
-     "date": "2026-12-15 01:28:39",
-     "source": "UDN",
-     "title": "友達桃園地賣給元太 電子紙產業鏈…深化合作 - UDN",
-     "link": "https://udn.com/news/story/7240/9939971",
-     "impact": "stock",
-     "aid": "f2e8a711a3e2"
     }
    ]
   },
@@ -321,8 +499,8 @@
    "name": "昇達科",
    "industry": "通信網路業",
    "heavyweight": false,
-   "weight_per": 1.2309,
-   "count": 5,
+   "weight_per": 1.1913,
+   "count": 6,
    "market_count": 0,
    "news": [
     {
@@ -332,6 +510,14 @@
      "link": "https://udn.com/news/story/7238/9952192",
      "impact": "stock",
      "aid": "8aeadfe9e48f"
+    },
+    {
+     "date": "2026-12-20 10:00:00",
+     "source": "經濟日報",
+     "title": "量子金鑰分發躍明日之星 華通、昇達科獲經部欽點 - 經濟日報",
+     "link": "https://money.udn.com/money/story/5612/9952099",
+     "impact": "stock",
+     "aid": "d75fc6b96d8a"
     },
     {
      "date": "2026-12-17 00:13:06",
@@ -377,102 +563,40 @@
    ]
   },
   {
-   "stock_id": "3680",
-   "name": "家登",
+   "stock_id": "5351",
+   "name": "鈺創",
    "industry": "半導體業",
    "heavyweight": false,
-   "weight_per": 0.4233,
+   "weight_per": 0.3411,
    "count": 1,
-   "market_count": 1,
+   "market_count": 0,
    "news": [
     {
-     "date": "2026-12-15 20:12:00",
+     "date": "2026-12-18 17:32:00",
      "source": "FTNN新聞",
-     "title": "台股重挫926點！半導體「這檔」訂單滿手仍挫逾3% 家登、弘塑領跌5% - FTNN 新聞網",
-     "link": "https://www.ftnn.com.tw/news/605388",
-     "impact": "market",
-     "aid": "c76cde7b6e9d"
+     "title": "美光營收連7季創高也救不了！「記憶體廠」摜跌停拖南亞科重跌9% 愛普、鈺創都殺5% - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/606397",
+     "impact": "stock",
+     "aid": "06f8a1c4f1e5"
     }
    ]
   },
   {
-   "stock_id": "6561",
-   "name": "是方",
-   "industry": "通信網路業",
+   "stock_id": "4743",
+   "name": "合一",
+   "industry": "生技醫療業",
    "heavyweight": false,
-   "weight_per": 0.2984,
+   "weight_per": 0.2411,
    "count": 1,
    "market_count": 0,
    "news": [
     {
-     "date": "2026-12-16 14:21:41",
-     "source": "理財周刊",
-     "title": "是方電訊（6561）AI資料中心雙引擎點火 LY2進駐加速、虎尾新廠2028年商轉 - 理財周刊",
-     "link": "https://www.moneyweekly.com.tw/ArticleData/Info/Article/270890",
+     "date": "2026-12-15 18:56:59",
+     "source": "環球生技月刊",
+     "title": "合一(4743)12/22舉辦115年第三次線上法說會 - 環球生技月刊",
+     "link": "https://news.gbimonthly.com/tw/invest/show.php?num=92122",
      "impact": "stock",
-     "aid": "045f1dd530f3"
-    }
-   ]
-  },
-  {
-   "stock_id": "6613",
-   "name": "朋億*",
-   "industry": "其他電子類",
-   "heavyweight": false,
-   "weight_per": 0.2097,
-   "count": 1,
-   "market_count": 0,
-   "news": [
-    {
-     "date": "2026-12-18 01:20:00",
-     "source": "鏡週刊/鏡報系",
-     "title": "朋億*在手單172億創高 前11月營收寫史高 - 鏡週刊Mirror Media",
-     "link": "https://www.mirrormedia.mg/external/setn_1955018",
-     "impact": "stock",
-     "aid": "5cc5dfc8122c"
-    }
-   ]
-  },
-  {
-   "stock_id": "8050",
-   "name": "廣積",
-   "industry": "電腦及週邊設備業",
-   "heavyweight": false,
-   "weight_per": 0.1285,
-   "count": 4,
-   "market_count": 1,
-   "news": [
-    {
-     "date": "2026-12-21 10:20:26",
-     "source": "理財周刊",
-     "title": "廣積（8050）前11月營收年增49% 網安＋邊緣AI／機器人雙引擎發威 前三季EPS 3.97元 - 理財周刊",
-     "link": "https://www.moneyweekly.com.tw/ArticleData/Info/Article/272249",
-     "impact": "stock",
-     "aid": "d9559b0829c0"
-    },
-    {
-     "date": "2026-12-21 02:01:49",
-     "source": "UDN",
-     "title": "廣積 兩檔馬力強 - UDN",
-     "link": "https://udn.com/news/story/7255/9951842",
-     "impact": "stock",
-     "aid": "b5ee66842be1"
-    },
-    {
-     "date": "2026-12-18 09:40:18",
-     "source": "鉅亨(cnyes)",
-     "title": "盤中速報 - 廣積(8050)股價拉至漲停，漲停價65.0元，成交6,136張 - 鉅亨網",
-     "link": "https://m.cnyes.com/news/id/6697768",
-     "impact": "market",
-     "aid": "feeb3965fc02"
-    },
-    {
-     "date": "2026-12-17 17:03:00",
-     "source": "MoneyDJ",
-     "title": "廣積推輕巧型邊緣AI系統，助攻即時AI推理效能- 新聞 - MoneyDJ",
-     "link": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=d4e8ff8a-dd55-42cc-98e7-e41eecb4252e",
-     "impact": "stock",
-     "aid": "5487be58581d"
+     "aid": "16719d70a062"
     }
    ]
   },
@@ -481,7 +605,7 @@
    "name": "系微",
    "industry": "資訊服務業",
    "heavyweight": false,
-   "weight_per": 0.0971,
+   "weight_per": 0.0938,
    "count": 4,
    "market_count": 0,
    "news": [
@@ -520,437 +644,272 @@
    ]
   },
   {
-   "stock_id": "8074",
-   "name": "鉅橡",
-   "industry": "電子零組件業",
+   "stock_id": "4726",
+   "name": "永昕",
+   "industry": "生技醫療業",
    "heavyweight": false,
-   "weight_per": 0.0413,
-   "count": 3,
-   "market_count": 0,
-   "news": [
-    {
-     "date": "2026-12-16 08:59:00",
-     "source": "MoneyDJ",
-     "title": "鉅橡拓展高毛利率建材事業明年進軍日本市場- 新聞 - MoneyDJ",
-     "link": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=30697ae8-9c3a-40cf-bd61-93ee97dd7690",
-     "impact": "stock",
-     "aid": "91b691b6fa5a"
-    },
-    {
-     "date": "2026-12-15 15:28:00",
-     "source": "MoneyDJ",
-     "title": "鉅橡新廠明年Q2拚試量產下半年添動能- 新聞 - MoneyDJ",
-     "link": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=799d2a5c-9eab-4b41-bbb6-0a95c7c6a403",
-     "impact": "stock",
-     "aid": "f7a33a30ece6"
-    },
-    {
-     "date": "2026-12-15 15:27:00",
-     "source": "MoneyDJ",
-     "title": "鉅橡看載板需求未見下修，明年營收優今年- 新聞 - MoneyDJ",
-     "link": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=478557f2-f974-44de-8e93-34fb89be1e79",
-     "impact": "stock",
-     "aid": "e29e621d5e31"
-    }
-   ]
-  },
-  {
-   "stock_id": "3294",
-   "name": "英濟",
-   "industry": "電子零組件業",
-   "heavyweight": false,
-   "weight_per": 0.0361,
+   "weight_per": 0.0546,
    "count": 1,
    "market_count": 0,
    "news": [
     {
-     "date": "2026-12-18 18:07:49",
-     "source": "自由時報系",
-     "title": "英濟泰國新廠完工 新事業貢獻突破16％ - 自由財經",
-     "link": "https://ec.ltn.com.tw/article/breakingnews/5677185",
+     "date": "2026-12-21 17:55:34",
+     "source": "UDN",
+     "title": "永昕法說會／營收創新高、上季毛利轉正 台日雙基地迎接成長新階段 - udn",
+     "link": "https://udn.com/news/story/7252/9953722",
      "impact": "stock",
-     "aid": "3c0c61a9bfe7"
+     "aid": "7034453976af"
     }
    ]
   },
   {
-   "stock_id": "4561",
-   "name": "健椿",
-   "industry": "電機機械",
-   "heavyweight": false,
-   "weight_per": 0.029,
-   "count": 1,
-   "market_count": 0,
-   "news": [
-    {
-     "date": "2026-12-18 11:51:18",
-     "source": "理財周刊",
-     "title": "健椿（4561）工具機回春助攻 切入智慧製造與機器人 連9月年增、本業獲利翻倍 - 理財周刊",
-     "link": "https://www.moneyweekly.com.tw/ArticleData/Info/Article/271585",
-     "impact": "stock",
-     "aid": "7f819b5b8d15"
-    }
-   ]
-  },
-  {
-   "stock_id": "2891",
-   "name": "中信金",
-   "industry": "金融保險",
+   "stock_id": "2330",
+   "name": "台積電",
+   "industry": "半導體業",
    "heavyweight": true,
    "weight_per": 0.0,
-   "count": 43,
-   "market_count": 4,
+   "count": 30,
+   "market_count": 14,
    "news": [
     {
-     "date": "2026-12-21 15:05:45",
-     "source": "鉅亨(cnyes)",
-     "title": "超車臺銀奪國銀第一！中信金吞安泰銀總存款市占飆8.7% 惠譽解析4大影響 - 鉅亨網",
-     "link": "https://news.cnyes.com/news/id/6700379",
-     "impact": "heavy",
-     "aid": "a67117109470"
-    },
-    {
-     "date": "2026-12-21 11:29:40",
-     "source": "UDN",
-     "title": "中信金股價呈現「KD黃金交叉」站穩5日線挑戰10日線反壓 - UDN",
-     "link": "https://udn.com/news/story/7252/9952782",
-     "impact": "heavy",
-     "aid": "e37d9a1a9f50"
-    },
-    {
-     "date": "2026-12-21 11:11:38",
-     "source": "UDN",
-     "title": "金融股跌深迎三大利多！中信金大漲近6% 登成交量冠軍 - UDN",
-     "link": "https://udn.com/news/story/7252/9952714",
-     "impact": "heavy",
-     "aid": "5e2b7f3079c3"
-    },
-    {
-     "date": "2026-12-21 10:53:00",
-     "source": "今周刊",
-     "title": "中信金強彈8％！5週跌掉近1/3、13家金控最慘…00919還沒賣完能進場？5％、6％殖利率買進價曝光 - 今周刊",
-     "link": "https://www.businesstoday.com.tw/article/category/183008/post/202612210001/",
-     "impact": "heavy",
-     "aid": "c281856dc0f7"
-    },
-    {
-     "date": "2026-12-18 20:00:00",
+     "date": "2026-12-21 13:50:00",
      "source": "FTNN新聞",
-     "title": "0056、00919換股效應發酵！外資逢低撿「這3檔」便宜 狂掃近14.5萬張中信金居冠 - FTNN 新聞網",
-     "link": "https://www.ftnn.com.tw/news/606438",
-     "impact": "heavy",
-     "aid": "7cb0830b9d45"
-    },
-    {
-     "date": "2026-12-18 19:30:00",
-     "source": "FTNN新聞",
-     "title": "投信砍殺6檔金控逾56萬張！00919剔除股中信金慘遭倒貨21萬張華南金、兆豐金也遭賣破10萬張 - FTNN 新聞網",
-     "link": "https://www.ftnn.com.tw/news/606439",
-     "impact": "heavy",
-     "aid": "0bd0adf54238"
-    },
-    {
-     "date": "2026-12-18 17:50:34",
-     "source": "UDN",
-     "title": "外資買超207億元買盤最愛金融股、買超中信金14.49萬張最多| 個股情報| 股市 - UDN",
-     "link": "https://udn.com/news/story/7252/9949077?from=udn-relatednews_ch2",
+     "title": "台股3萬9千點回來了！終場勁揚1083點 台積電漲70元、台達電、聯發科漲逾5% - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/607075",
      "impact": "market",
-     "aid": "153d90a88bba"
+     "aid": "d3dfea1cf1df"
     },
     {
-     "date": "2026-12-17 20:00:00",
+     "date": "2026-12-21 11:45:00",
      "source": "FTNN新聞",
-     "title": "金融股竟狂飆！外資補貨「這4檔」2.7萬張 投23.94億元連3天敲進中信金 - FTNN 新聞網",
-     "link": "https://www.ftnn.com.tw/news/606090",
+     "title": "川普一句「晶片台灣、中國製造」掀波瀾！台積電遭捲地緣政治疑慮仍奪成交王「這檔」Q3營收躋身全球IC設計前5受矚 - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/607012",
      "impact": "heavy",
-     "aid": "7f871052be65"
+     "aid": "c6b34ecf2874"
     },
     {
-     "date": "2026-12-17 19:11:30",
+     "date": "2026-12-21 09:07:09",
      "source": "自由時報系",
-     "title": "中信金併安泰銀 金管會：員工權益、勞資協商列審查重點 - 自由財經",
-     "link": "https://ec.ltn.com.tw/article/breakingnews/5676166",
-     "impact": "heavy",
-     "aid": "ed4f86d512ff"
-    },
-    {
-     "date": "2026-12-17 17:28:09",
-     "source": "UDN",
-     "title": "「00406A」連霸成交量、外資買超榜首！華邦電、中信金上演土洋對作 - UDN",
-     "link": "https://udn.com/news/story/7251/9946654",
+     "title": "重返3萬9！台積電領漲 指數漲近600點 - 自由時報",
+     "link": "https://stock.ltn.com.tw/article/xq36zr0jnsud",
      "impact": "market",
-     "aid": "97be4a3e220e"
+     "aid": "e16186a6073d"
     },
     {
-     "date": "2026-12-17 17:11:27",
+     "date": "2026-12-21 09:07:09",
+     "source": "自由時報系",
+     "title": "台股大反攻！台積電領逾1400家齊揚 指數漲逾1100點 - 自由財經",
+     "link": "https://ec.ltn.com.tw/article/breakingnews/5678932",
+     "impact": "market",
+     "aid": "87605640b435"
+    },
+    {
+     "date": "2026-12-18 12:05:00",
+     "source": "FTNN新聞",
+     "title": "目標價3500元！台積電得高盛利多湧400億奪成交王 「這檔」迎ABF載板缺貨潮行情升溫 - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/606299",
+     "impact": "heavy",
+     "aid": "b142c11dbcce"
+    },
+    {
+     "date": "2026-12-18 11:42:00",
+     "source": "FTNN新聞",
+     "title": "台積電恐回測1700元？一張帳面蒸發42萬！PCB女王揭3大未爆彈 明年2時間點是關鍵 - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/606293",
+     "impact": "heavy",
+     "aid": "492a337b9cf8"
+    },
+    {
+     "date": "2026-12-18 09:03:56",
+     "source": "自由時報系",
+     "title": "台股重返3萬9！台積電狂飆 指數漲逾1100點 - 自由時報",
+     "link": "https://stock.ltn.com.tw/article/bszxkkwx6qra",
+     "impact": "market",
+     "aid": "c31021324b70"
+    },
+    {
+     "date": "2026-12-17 13:50:00",
+     "source": "FTNN新聞",
+     "title": "AI資本支出龐大卻沒錢！法人試算台積電EPS「最慘下修16%」 1情況仍點做防禦股…聯發科、日月光也被喊 - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/605880",
+     "impact": "heavy",
+     "aid": "d4374202c1c4"
+    },
+    {
+     "date": "2026-12-17 13:04:45",
+     "source": "自由時報系",
+     "title": "台積電進軍德州 牽動特斯拉、Terafab與三星、英特爾合作版圖 - 自由財經",
+     "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE84MU56MGhldWlUZUhma2tWby11WUlxOHM2ZExITmFOMWNPOTgzQ0RrbURpdkJCejBvTkFuTXdDY29sSmdjVm03R2ZXbXYteS1xcUZBMnhBNGpfZ2M4SXFn0gFkQVVfeXFMTVNnZHNid2x4cVUxdkEtNWFyempYSVJuU2FydVA5WS01ZVBXRGJ4b0VfVDNjVVpST2duNXZ6bDNiOXhLNW1sQ09lT3RtWXFjMkFpOGJNbzlZM2YtcjVrbnZkV0lJZw?oc=5",
+     "impact": "heavy",
+     "aid": "298976c6465c"
+    },
+    {
+     "date": "2026-12-17 12:24:00",
+     "source": "FTNN新聞",
+     "title": "吸金王出爐！台積電衝389億元穩居第一 「ASIC雙雄」也上榜、世芯成交額264元奪亞軍 - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/605964",
+     "impact": "heavy",
+     "aid": "4a4f244e0d94"
+    },
+    {
+     "date": "2026-12-17 09:52:54",
+     "source": "自由時報系",
+     "title": "台積電德州建2奈米廠獲力挺 超微、蘋果等大客戶這麼看 - 自由財經",
+     "link": "https://ec.ltn.com.tw/article/breakingnews/5675300",
+     "impact": "heavy",
+     "aid": "bc4714cf39a6"
+    },
+    {
+     "date": "2026-12-17 09:43:39",
+     "source": "自由時報系",
+     "title": "焦點股》台積電：費半強彈 躍身成台股多頭指標 - 自由時報",
+     "link": "https://stock.ltn.com.tw/article/bqdes52m5es1",
+     "impact": "market",
+     "aid": "7e83d188b3da"
+    },
+    {
+     "date": "2026-12-17 09:15:00",
+     "source": "自由時報系",
+     "title": "台股重返3萬8！台積電領1553家同樂 指數收漲1400點 - 自由時報",
+     "link": "https://stock.ltn.com.tw/article/qlqtqptmyt5c",
+     "impact": "market",
+     "aid": "91da6bdc7dab"
+    },
+    {
+     "date": "2026-12-17 09:09:38",
+     "source": "自由時報系",
+     "title": "台股3萬8回來了！台積電狂飆 指數漲逾1200點 - 自由財經",
+     "link": "https://ec.ltn.com.tw/article/breakingnews/5675259",
+     "impact": "market",
+     "aid": "8312b1d8a816"
+    },
+    {
+     "date": "2026-12-16 18:15:00",
+     "source": "FTNN新聞",
+     "title": "馬年百大熱門股出爐！台積電連霸「登山客」狂增、面板雙虎大躍進 永豐金證券曝3變化 - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/605724",
+     "impact": "heavy",
+     "aid": "cbb40c3d15ef"
+    },
+    {
+     "date": "2026-12-16 13:35:00",
+     "source": "FTNN新聞",
+     "title": "目標價調高至3500元、樂觀情況上看5000元！高盛持續喊買台積電 理由曝光 - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/605598",
+     "impact": "heavy",
+     "aid": "78b28c498073"
+    },
+    {
+     "date": "2026-12-16 11:08:00",
+     "source": "自由時報系",
+     "title": "台股大V轉！國家隊點火台積電 指數低點急拉逾1600點 - 自由財經",
+     "link": "https://ec.ltn.com.tw/article/breakingnews/5674053",
+     "impact": "market",
+     "aid": "991f23abcf8d"
+    },
+    {
+     "date": "2026-12-16 09:39:46",
+     "source": "自由時報系",
+     "title": "焦點股》台積電：跌破2000元大關 半個月市值蒸發8.3兆元 - 自由財經",
+     "link": "https://ec.ltn.com.tw/article/breakingnews/5674088",
+     "impact": "heavy",
+     "aid": "e923f410552d"
+    },
+    {
+     "date": "2026-12-16 09:34:10",
+     "source": "自由時報系",
+     "title": "台積電德州設廠拍板！砸226億美元、獲逾2.6億美元補助 - 自由時報",
+     "link": "https://stock.ltn.com.tw/article/jd7uyeeld0sb",
+     "impact": "heavy",
+     "aid": "bb6f499e456b"
+    },
+    {
+     "date": "2026-12-16 09:21:46",
      "source": "UDN",
-     "title": "信評：中信金併購安泰銀對評等影響中性 雙重槓桿比或暫升至124% - UDN",
-     "link": "https://udn.com/news/story/7239/9946598",
+     "title": "台積電開盤跌落1字頭 - UDN",
+     "link": "https://udn.com/news/story/7251/9942774",
      "impact": "heavy",
-     "aid": "a4be74c9641a"
+     "aid": "e5ef28a656bc"
     },
     {
-     "date": "2026-12-17 10:42:00",
-     "source": "今周刊",
-     "title": "中信金(2891)股價苦吞半根跌停！現金310億併安泰銀(2849)，為何被無情對待、評價中性？原來背後有這隱憂 - 今周刊",
-     "link": "https://www.businesstoday.com.tw/article/category/183017/post/202612170002/",
-     "impact": "heavy",
-     "aid": "e46440ee02a3"
+     "date": "2026-12-16 09:14:56",
+     "source": "UDN",
+     "title": "台股早盤重挫逾800點跌破前低 台積電下探1,970元寫波段新低 - UDN",
+     "link": "https://udn.com/news/story/7251/9942762",
+     "impact": "market",
+     "aid": "1219fce3c0ca"
     },
     {
-     "date": "2026-12-17 10:39:00",
+     "date": "2026-12-16 08:15:00",
+     "source": "FTNN新聞",
+     "title": "豪砸49億元搶進台積電！國家隊護盤力挽狂瀾 旺宏、長榮全入補貨名單 - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/605466",
+     "impact": "heavy",
+     "aid": "0879d228b679"
+    },
+    {
+     "date": "2026-12-16 02:46:57",
+     "source": "UDN",
+     "title": "台積電股價滑落閃見1字頭 收盤驚險守住2,000元大關 - UDN",
+     "link": "https://udn.com/news/story/7252/9942395",
+     "impact": "heavy",
+     "aid": "4b47775d6a28"
+    },
+    {
+     "date": "2026-12-15 21:36:00",
+     "source": "FTNN新聞",
+     "title": "晶圓代工臉綠！三大法人退貨「這2檔」1.7萬張 砍台積電近9千張帶走178億元 - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/605410",
+     "impact": "market",
+     "aid": "20c97d66477a"
+    },
+    {
+     "date": "2026-12-15 21:11:00",
+     "source": "UDN",
+     "title": "台積電夜盤站回2,000大關 帶動台指期夜盤反彈 - UDN",
+     "link": "https://udn.com/news/story/7255/9942178",
+     "impact": "heavy",
+     "aid": "d2acb36bfc43"
+    },
+    {
+     "date": "2026-12-15 16:03:32",
+     "source": "UDN",
+     "title": "台股下探 台積電險守2,000元關卡 - UDN",
+     "link": "https://udn.com/news/story/7251/9941614",
+     "impact": "market",
+     "aid": "1dac24447225"
+    },
+    {
+     "date": "2026-12-15 14:04:17",
+     "source": "UDN",
+     "title": "台積電（2330）盤中跌至1995元、收盤守住2000元！三大利空壓境止跌關鍵看外資| 台股雜談| 股市 - UDN",
+     "link": "https://udn.com/news/story/12806/9941290",
+     "impact": "market",
+     "aid": "6bc1d50b428f"
+    },
+    {
+     "date": "2026-12-15 12:32:00",
      "source": "工商時報",
-     "title": "中信金娶安泰銀！股價卻上演冰火兩重天26萬張買單搶安泰銀法人揭交易關鍵- 證券 - 工商時報",
-     "link": "https://www.ctee.com.tw/news/20261217700895-430201",
+     "title": "台積電2,000元保衛戰開打！外資昨天翻多回補2,186張也沒用- 證券 - 工商時報",
+     "link": "https://www.ctee.com.tw/news/20261215701113-430201",
      "impact": "heavy",
-     "aid": "ff7fdd00accf"
+     "aid": "69767edb59ff"
     },
     {
-     "date": "2026-12-17 09:47:22",
-     "source": "自由時報系",
-     "title": "焦點股》安泰銀：中信金溢價2成現金收購 亮燈漲停 - 自由時報",
-     "link": "https://stock.ltn.com.tw/article/qva4yhkfsmw8",
-     "impact": "heavy",
-     "aid": "c1bad9276538"
-    },
-    {
-     "date": "2026-12-17 09:35:00",
-     "source": "FTNN新聞",
-     "title": "台股大漲1200點卻救不了它們！裕慶-KY、中信金逆勢挨刀 千金股力旺也沉淪 - FTNN 新聞網",
-     "link": "https://www.ftnn.com.tw/news/605873",
+     "date": "2026-12-15 10:59:58",
+     "source": "UDN",
+     "title": "台積電跌回1字頭！三大利空壓境 台股接下來該怎麼操作？ - UDN",
+     "link": "https://udn.com/news/story/7251/9940745",
      "impact": "market",
-     "aid": "e4bfad077c98"
+     "aid": "0a530e8f0c24"
     },
     {
-     "date": "2026-12-17 08:47:00",
-     "source": "MoneyDJ",
-     "title": "《DJ在線》中信金併安泰銀，殖利率拚穩/中期綜效可期- 新聞 - MoneyDJ",
-     "link": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=f16b4f79-505c-47d9-b5a7-7d0d599a2694",
-     "impact": "heavy",
-     "aid": "a4e159923adf"
-    },
-    {
-     "date": "2026-12-17 05:10:08",
-     "source": "鉅亨(cnyes)",
-     "title": "〈台股盤前要聞〉中信金斥資310億元取得安泰銀全數股權、電價續凍漲 - 鉅亨網",
-     "link": "https://news.cnyes.com/news/id/6684687",
+     "date": "2026-12-15 09:04:25",
+     "source": "自由時報系",
+     "title": "台股跌破3萬6！台積電領近1500家跳水 指數跌逾千點 - 自由財經",
+     "link": "https://ec.ltn.com.tw/article/breakingnews/5672913",
      "impact": "market",
-     "aid": "76c5c40e4b91"
-    },
-    {
-     "date": "2026-12-17 03:06:41",
-     "source": "經濟日報",
-     "title": "中信金310億元併購安泰銀 最快2028年6月完成 躋身銀行業龍頭 - 經濟日報",
-     "link": "https://money.udn.com/money/story/5613/9944847",
-     "impact": "heavy",
-     "aid": "5fb665044cf6"
-    },
-    {
-     "date": "2026-12-17 03:06:41",
-     "source": "UDN",
-     "title": "躋身銀行業龍頭！中信金310億元併購安泰銀最快2028年6月完成| 金融要聞| 產經 - UDN",
-     "link": "https://udn.com/news/story/7239/9944847?from=udn-relatednews_ch2",
-     "impact": "heavy",
-     "aid": "2fade3859c44"
-    },
-    {
-     "date": "2026-12-17 03:01:28",
-     "source": "UDN",
-     "title": "中信金併購安泰銀 三方股東支持是最大關鍵 - UDN",
-     "link": "https://udn.com/news/amp/story/7239/9944856",
-     "impact": "heavy",
-     "aid": "bb0c7a590291"
-    },
-    {
-     "date": "2026-12-17 03:00:19",
-     "source": "UDN",
-     "title": "中信金併購安泰銀隆力集團退場…私募基金退出台灣金融業| 金融要聞| 產經 - UDN",
-     "link": "https://udn.com/news/story/7239/9944853",
-     "impact": "heavy",
-     "aid": "84edae84cdf7"
-    },
-    {
-     "date": "2026-12-17 00:10:46",
-     "source": "鉅亨(cnyes)",
-     "title": "〈中信金併安泰銀〉隆力兩階段處分估拿回112億元 徐世偉曝三大股東點頭關鍵原因 - 鉅亨網",
-     "link": "https://news.cnyes.com/news/id/6695421",
-     "impact": "heavy",
-     "aid": "e00430e4dbde"
-    },
-    {
-     "date": "2026-12-16 22:31:14",
-     "source": "UDN",
-     "title": "中信金併購安泰銀有望過關嗎？金管會這樣說 - UDN",
-     "link": "https://udn.com/news/story/7239/9944721",
-     "impact": "heavy",
-     "aid": "77d1b4281c2b"
-    },
-    {
-     "date": "2026-12-16 21:53:17",
-     "source": "自由時報系",
-     "title": "中信金併安泰銀 安泰銀工會聲明：員工安置未協商前不得送件 - 自由財經",
-     "link": "https://ec.ltn.com.tw/article/breakingnews/5675053",
-     "impact": "heavy",
-     "aid": "e0d3179fb349"
-    },
-    {
-     "date": "2026-12-16 21:38:50",
-     "source": "自由時報系",
-     "title": "中信金同股不同價併安泰銀 私募基金隆力撐19年每股平均賣11.24元 - 自由財經",
-     "link": "https://ec.ltn.com.tw/article/breakingnews/5675035",
-     "impact": "heavy",
-     "aid": "7caf5819890f"
-    },
-    {
-     "date": "2026-12-16 20:32:53",
-     "source": "UDN",
-     "title": "安泰銀併入中信金 工會四點聲明：程序應公開透明、反對黑箱作業 - UDN",
-     "link": "https://udn.com/news/story/7239/9944571",
-     "impact": "heavy",
-     "aid": "67f9cf6994dd"
-    },
-    {
-     "date": "2026-12-16 20:25:35",
-     "source": "鉅亨(cnyes)",
-     "title": "中信金併安泰銀先短借付現金、明年Q3辦現增償還 3/12股臨會審議 - 鉅亨網",
-     "link": "https://news.cnyes.com/news/id/6695159",
-     "impact": "heavy",
-     "aid": "62d6b6f4ad8a"
-    },
-    {
-     "date": "2026-12-16 20:17:41",
-     "source": "UDN",
-     "title": "中信金併購 安泰銀行工會嚴正聲明：程序應公開透明 反對黑箱作業 - UDN",
-     "link": "https://udn.com/news/story/7239/9944536",
-     "impact": "heavy",
-     "aid": "db90416fa6a5"
-    },
-    {
-     "date": "2026-12-16 20:10:20",
-     "source": "鉅亨(cnyes)",
-     "title": "中信金斥310億元娶安泰銀 每股20.6元轉換溢價近2成、隆力約8.4元退場 - 鉅亨網",
-     "link": "https://news.cnyes.com/news/id/6695148",
-     "impact": "heavy",
-     "aid": "6a8f35c80798"
-    },
-    {
-     "date": "2026-12-16 20:02:39",
-     "source": "UDN",
-     "title": "中信金明年6月以短期借款支付交割款310億元第3季辦理現金增資| 金融要聞| 產經 - UDN",
-     "link": "https://udn.com/news/story/7239/9944502",
-     "impact": "heavy",
-     "aid": "587f5223fe0c"
-    },
-    {
-     "date": "2026-12-16 20:02:07",
-     "source": "自由時報系",
-     "title": "中信金砸310億元收購安泰銀 每股20.6元、溢價2成現金拍板 - 自由時報",
-     "link": "https://stock.ltn.com.tw/article/0vwmnywhwkbd",
-     "impact": "heavy",
-     "aid": "b9f301829ab0"
-    },
-    {
-     "date": "2026-12-16 19:37:31",
-     "source": "UDN",
-     "title": "中信金取得安泰銀全數股權合計金額為310億元| 金融要聞| 產經 - UDN",
-     "link": "https://udn.com/news/story/7239/9944463",
-     "impact": "heavy",
-     "aid": "0eb65473308a"
-    },
-    {
-     "date": "2026-12-16 19:00:00",
-     "source": "經濟日報",
-     "title": "安泰銀嫁中信金跳空漲停還有逾26萬張搶買！新郎反跌、00919換股添壓 - 經濟日報",
-     "link": "https://money.udn.com/money/story/5607/9945478",
-     "impact": "heavy",
-     "aid": "34c4a9253077"
-    },
-    {
-     "date": "2026-12-16 18:51:34",
-     "source": "自由時報系",
-     "title": "終於要合併！ 中信金、安泰銀今晚7時30分召開重大訊息記者會 - 自由財經",
-     "link": "https://ec.ltn.com.tw/article/breakingnews/5674895",
-     "impact": "heavy",
-     "aid": "ba9f90b283bf"
-    },
-    {
-     "date": "2026-12-16 18:48:00",
-     "source": "工商時報",
-     "title": "中信金併安泰銀 重訊記者會要來了！ - 工商時報",
-     "link": "https://www.ctee.com.tw/news/20261216701970-430301",
-     "impact": "heavy",
-     "aid": "82399a9bfc8f"
-    },
-    {
-     "date": "2026-12-16 18:36:49",
-     "source": "UDN",
-     "title": "好事將近！中信金併購安泰銀 晚間七點半召開重訊說明 - UDN",
-     "link": "https://udn.com/news/story/7239/9944380",
-     "impact": "heavy",
-     "aid": "c9ad128c09fa"
-    },
-    {
-     "date": "2026-12-16 18:35:40",
-     "source": "經濟日報",
-     "title": "併購談成了？中信金、安泰銀晚間7點半召開重訊記者會 - 經濟日報",
-     "link": "https://money.udn.com/money/amp/story/5613/9944377",
-     "impact": "heavy",
-     "aid": "afa6e8182b43"
-    },
-    {
-     "date": "2026-12-16 17:59:14",
-     "source": "鉅亨(cnyes)",
-     "title": "00919換股8進8出！新增IC通路雙雄、威剛、技嘉 剔除瑞昱、中信金 - 鉅亨網",
-     "link": "https://news.cnyes.com/news/id/6695122",
-     "impact": "heavy",
-     "aid": "b068b2d29c76"
-    },
-    {
-     "date": "2026-12-16 17:35:00",
-     "source": "FTNN新聞",
-     "title": "162萬股民快看！00919換股8進8出「這2檔記憶體」新入列 瑞昱、中信金、鈊象等遭剔除 - FTNN 新聞網",
-     "link": "https://www.ftnn.com.tw/news/605751",
-     "impact": "heavy",
-     "aid": "2034d29e2b20",
-     "related": [
-      "3293"
-     ]
-    },
-    {
-     "date": "2026-12-16 17:32:00",
-     "source": "今周刊",
-     "title": "00919成分股8進8出大換血！中信金長榮航下車、技嘉創見大聯大加入…金融股為何減持？除息首日V轉邁填息 - 今周刊",
-     "link": "https://www.businesstoday.com.tw/article/category/183013/post/202612160084/",
-     "impact": "heavy",
-     "aid": "86850fad8c41"
-    },
-    {
-     "date": "2026-12-16 17:04:00",
-     "source": "今周刊",
-     "title": "13家金控獲利出爐，前11月EPS賺逾3元有4家，富邦金國泰金、元大金中信金…僅1家年增衰退，存股前必看 - 今周刊",
-     "link": "https://www.businesstoday.com.tw/article/category/183008/post/202612160039/",
-     "impact": "heavy",
-     "aid": "7212708c3d00",
-     "related": [
-      "2881",
-      "2882"
-     ]
-    },
-    {
-     "date": "2026-12-16 16:04:37",
-     "source": "UDN",
-     "title": "中信金傳合意併購安泰銀 員工貢獻度差3.2倍 整併效益受關注 - UDN",
-     "link": "https://udn.com/news/story/7239/9944007",
-     "impact": "heavy",
-     "aid": "5bb1b13b5d92"
-    },
-    {
-     "date": "2026-12-16 08:22:27",
-     "source": "自由時報系",
-     "title": "中信金傳併安泰銀 今擬同步召開臨時董事會拍板 - 自由財經",
-     "link": "https://ec.ltn.com.tw/article/breakingnews/5673940",
-     "impact": "heavy",
-     "aid": "e66b4751fafb"
+     "aid": "3df337e24dfe"
     }
    ]
   },
@@ -1377,7 +1336,7 @@
    "industry": "電子零組件業",
    "heavyweight": true,
    "weight_per": 0.0,
-   "count": 20,
+   "count": 21,
    "market_count": 5,
    "news": [
     {
@@ -1395,6 +1354,17 @@
      "link": "https://www.ftnn.com.tw/news/606953",
      "impact": "heavy",
      "aid": "d8eaad67a17d"
+    },
+    {
+     "date": "2026-12-20 23:20:00",
+     "source": "FTNN新聞",
+     "title": "年底作帳行情將啟動！台光電、欣興、健鼎誰最有戲？ 分析師揭反彈關鍵價位 - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/606900",
+     "impact": "heavy",
+     "aid": "8cd78afbc39d",
+     "related": [
+      "3044"
+     ]
     },
     {
      "date": "2026-12-19 14:25:00",
@@ -1570,7 +1540,7 @@
     {
      "date": "2026-12-20 19:31:32",
      "source": "UDN",
-     "title": "富邦金控力挺台北馬拉松 601位員工投入賽事志工服務 - udn",
+     "title": "富邦金控力挺台北馬拉松 601位員工投入賽事志工服務 - UDN",
      "link": "https://udn.com/news/story/7239/9951786",
      "impact": "heavy",
      "aid": "68206b50e94c"
@@ -1608,7 +1578,7 @@
      "aid": "7212708c3d00",
      "related": [
       "2882",
-      "2891"
+      "2885"
      ]
     },
     {
@@ -1683,7 +1653,7 @@
    "industry": "電子工業",
    "heavyweight": false,
    "weight_per": 0.0,
-   "count": 14,
+   "count": 15,
    "market_count": 1,
    "news": [
     {
@@ -1718,6 +1688,7 @@
      "impact": "stock",
      "aid": "42428354fc2a",
      "related": [
+      "3596",
       "5388"
      ]
     },
@@ -1737,7 +1708,6 @@
      "impact": "stock",
      "aid": "8c59a12cbaea",
      "related": [
-      "3017",
       "3105"
      ]
     },
@@ -1805,6 +1775,14 @@
      "related": [
       "3491"
      ]
+    },
+    {
+     "date": "2026-12-15 01:59:35",
+     "source": "UDN",
+     "title": "啟碁期伺機布局| 權證期貨| 股市 - UDN",
+     "link": "https://udn.com/news/story/7255/9939783?from=udn-relatednews_ch2",
+     "impact": "stock",
+     "aid": "b80b11b4e5be"
     },
     {
      "date": "2026-12-15 01:37:59",
@@ -1906,7 +1884,7 @@
      "aid": "7212708c3d00",
      "related": [
       "2881",
-      "2891"
+      "2885"
      ]
     },
     {
@@ -2040,7 +2018,7 @@
    "industry": "通信網路業",
    "heavyweight": true,
    "weight_per": 0.0,
-   "count": 10,
+   "count": 11,
    "market_count": 0,
    "news": [
     {
@@ -2058,6 +2036,14 @@
      "link": "https://money.udn.com/money/story/11074/9952366",
      "impact": "heavy",
      "aid": "1de75af0c55a"
+    },
+    {
+     "date": "2026-12-20 18:00:00",
+     "source": "經濟日報",
+     "title": "遭美列入出口管制 德晉雖喊冤股價還是重挫、智邦也澄清但仍下跌 - 經濟日報",
+     "link": "https://money.udn.com/money/story/11074/9952485",
+     "impact": "heavy",
+     "aid": "256fc392627c"
     },
     {
      "date": "2026-12-20 03:00:00",
@@ -2126,88 +2112,77 @@
    ]
   },
   {
-   "stock_id": "2548",
-   "name": "華固",
-   "industry": "建材營造",
+   "stock_id": "3481",
+   "name": "群創",
+   "industry": "光電業",
    "heavyweight": false,
    "weight_per": 0.0,
-   "count": 9,
-   "market_count": 2,
+   "count": 8,
+   "market_count": 1,
    "news": [
     {
-     "date": "2026-12-18 12:06:46",
-     "source": "UDN",
-     "title": "華固史上最大開發案啟動 鍾榮昌：打造台版六本木之丘 - UDN",
-     "link": "https://udn.com/news/story/7241/9948187",
-     "impact": "stock",
-     "aid": "e88e0c31accd"
-    },
-    {
-     "date": "2026-12-18 09:00:30",
-     "source": "鉅亨(cnyes)",
-     "title": "盤中速報 - 華固(2548)股價拉至漲停，漲停價111.0元，成交1,532張 - 鉅亨網",
-     "link": "https://news.cnyes.com/news/id/6697689",
+     "date": "2026-12-20 22:30:00",
+     "source": "FTNN新聞",
+     "title": "外資、投信回頭認錯！友達、群創全進三大法人本週補貨名單 「它」獲買3.4萬張成最愛 - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/606892",
      "impact": "market",
-     "aid": "3223e3141257"
+     "aid": "adb8ee87ec1c"
     },
     {
-     "date": "2026-12-17 15:57:00",
-     "source": "MoneyDJ",
-     "title": "華固董座：房市最壞階段已過，升息先衝擊成屋- 新聞 - MoneyDJ",
-     "link": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=c5e784a6-8c67-43ac-bf26-86bbeecd0e05",
+     "date": "2026-12-20 08:00:00",
+     "source": "FTNN新聞",
+     "title": "面板雙虎露曙光？自營商本週大舉敲進群創、友達 外資變臉聯手撿便宜 - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/606694",
      "impact": "stock",
-     "aid": "096d75745b4d"
+     "aid": "b5aa97e4a4be"
     },
     {
-     "date": "2026-12-17 14:04:06",
+     "date": "2026-12-19 08:20:00",
+     "source": "FTNN新聞",
+     "title": "面板雙虎押寶AI新戰場！友達轉盈在望、群創EPS估1.38元 法人目標價出爐 - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/606509",
+     "impact": "stock",
+     "aid": "50483d733b37"
+    },
+    {
+     "date": "2026-12-16 17:13:00",
+     "source": "FTNN新聞",
+     "title": "SpaceX大單加持！「這低軌衛星」前三季EPS達1股本挾騰輝漲停 群創飆近9%、奇鋐攻7% - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/605696",
+     "impact": "stock",
+     "aid": "e1d3e9c8f660"
+    },
+    {
+     "date": "2026-12-16 16:37:00",
+     "source": "FTNN新聞",
+     "title": "光電股強勢回彈！「這檔」挾庫藏股利多飆漲停、友達同亮燈 大立光站回4000元、群創噴逾8% - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/605681",
+     "impact": "stock",
+     "aid": "c8e3d6fc293d"
+    },
+    {
+     "date": "2026-12-16 15:44:21",
      "source": "經濟日報",
-     "title": "新店最大都更案開拆！總銷衝550億 華固董座鍾榮昌：房市最壞時刻已過 - 經濟日報",
-     "link": "https://money.udn.com/money/story/5621/9946086",
+     "title": "群創睿鏡3D 勇奪台灣銀質獎 裸視3D 技術開創智慧場域新商機 - 經濟日報",
+     "link": "https://money.udn.com/money/story/5612/9943938",
      "impact": "stock",
-     "aid": "24b5fd97374d"
+     "aid": "0f8dbbed1f05"
     },
     {
-     "date": "2026-12-17 13:09:15",
-     "source": "自由時報系",
-     "title": "華固打造國內複合式開發典範 新北新店水岸將建台版六本木之丘 - 自由時報",
-     "link": "https://stock.ltn.com.tw/article/erhm0uc7z4wa",
+     "date": "2026-12-15 17:08:41",
+     "source": "經濟日報",
+     "title": "群創超高亮度柔性 AM Micro-LED 技術獲竹科創新產品獎肯定 - 經濟日報",
+     "link": "https://money.udn.com/money/story/5612/9941754",
      "impact": "stock",
-     "aid": "e373524776ff"
+     "aid": "1871e97a726c"
     },
     {
-     "date": "2026-12-17 12:13:00",
-     "source": "MoneyDJ",
-     "title": "華固逾500億新店都更今拆除，明年Q4潛銷 - MoneyDJ",
-     "link": "https://www.moneydj.com/z/DJA/News/DJANewsDetail_F2F25518-F5FE-4C20-B3E8-59CC6E7FC55B.djhtm",
+     "date": "2026-12-15 16:00:00",
+     "source": "經濟日報",
+     "title": "面板雙虎卡位光通訊 群創報捷 傳躋身輝達、Google 關鍵元件代工夥伴 - 經濟日報",
+     "link": "https://money.udn.com/money/story/5612/9752397",
      "impact": "stock",
-     "aid": "9468fd61ea3a"
-    },
-    {
-     "date": "2026-12-17 12:13:00",
-     "source": "MoneyDJ",
-     "title": "華固逾500億新店都更今拆除，明年Q4潛銷- 新聞 - MoneyDJ",
-     "link": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=f2f25518-f5fe-4c20-b3e8-59cc6e7fc55b",
-     "impact": "stock",
-     "aid": "61af4b09b4ca"
-    },
-    {
-     "date": "2026-12-16 12:10:00",
-     "source": "MoneyDJ",
-     "title": "華固今年營收守穩百億，總銷500億大案即將啟動- 新聞 - MoneyDJ",
-     "link": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=eabd5dfb-e02f-43dc-9a57-13fd1cef86cd",
-     "impact": "stock",
-     "aid": "1cbb2d7e1752"
-    },
-    {
-     "date": "2026-12-16 08:57:00",
-     "source": "今周刊",
-     "title": "華固、亞翔還有它…台股股災逼出「真金」股！光看在手訂單就知底氣超厚，卡位錯殺好股：遲早還公道 - 今周刊",
-     "link": "https://www.businesstoday.com.tw/article/category/183008/post/202612160002/",
-     "impact": "market",
-     "aid": "2188b3a94900",
-     "related": [
-      "6139"
-     ]
+     "aid": "27112dfdaeaf"
     }
    ]
   },
@@ -2427,6 +2402,77 @@
    ]
   },
   {
+   "stock_id": "2885",
+   "name": "元大金",
+   "industry": "金融保險",
+   "heavyweight": true,
+   "weight_per": 0.0,
+   "count": 7,
+   "market_count": 0,
+   "news": [
+    {
+     "date": "2026-12-18 18:03:41",
+     "source": "鉅亨(cnyes)",
+     "title": "元大金:元大金控代子公司元大銀行公告向元大證券取得使用權資產(調整機房位置) - 鉅亨網",
+     "link": "https://news.cnyes.com/news/id/6698495",
+     "impact": "heavy",
+     "aid": "3f91c2b8c6fc"
+    },
+    {
+     "date": "2026-12-18 15:55:35",
+     "source": "UDN",
+     "title": "台北金融科技展登場 元大金集結旗下六公司秀 AI 成果 - udn",
+     "link": "https://udn.com/news/story/7239/9948793",
+     "impact": "heavy",
+     "aid": "414d383995d8"
+    },
+    {
+     "date": "2026-12-18 15:41:04",
+     "source": "鉅亨(cnyes)",
+     "title": "元大金:元大金控代子公司元大證券(韓國)公告財務長任命案 - 鉅亨網",
+     "link": "https://news.cnyes.com/news/id/6698285",
+     "impact": "heavy",
+     "aid": "cd417c176fed"
+    },
+    {
+     "date": "2026-12-18 15:36:20",
+     "source": "鉅亨(cnyes)",
+     "title": "元大金:公告本公司擬於民國115年12月22日受邀參加第一金證券舉行之線上投資人會議 - 鉅亨網",
+     "link": "https://news.cnyes.com/news/id/6698282",
+     "impact": "heavy",
+     "aid": "05358581e94a"
+    },
+    {
+     "date": "2026-12-18 15:36:15",
+     "source": "中央社",
+     "title": "投資AI 找元大 啟動智慧金融新未來 Fintech Taipei 2026 元大金控集團秀創新力 - 中央社 CNA",
+     "link": "https://www.cna.com.tw/business/chinese/453431",
+     "impact": "heavy",
+     "aid": "403a9f07be26"
+    },
+    {
+     "date": "2026-12-16 17:04:00",
+     "source": "今周刊",
+     "title": "13家金控獲利出爐，前11月EPS賺逾3元有4家，富邦金國泰金、元大金中信金…僅1家年增衰退，存股前必看 - 今周刊",
+     "link": "https://www.businesstoday.com.tw/article/category/183008/post/202612160039/",
+     "impact": "heavy",
+     "aid": "7212708c3d00",
+     "related": [
+      "2881",
+      "2882"
+     ]
+    },
+    {
+     "date": "2026-12-16 11:06:00",
+     "source": "鉅亨(cnyes)",
+     "title": "元大金11月營收118.60億元年減7.36% 1—11月達1784.13億元 - 鉅亨網",
+     "link": "https://news.cnyes.com/news/id/6694964",
+     "impact": "heavy",
+     "aid": "aa0d3ff9b7e0"
+    }
+   ]
+  },
+  {
    "stock_id": "3563",
    "name": "牧德",
    "industry": "光電業",
@@ -2553,124 +2599,59 @@
    ]
   },
   {
-   "stock_id": "3017",
-   "name": "奇鋐",
-   "industry": "電子工業",
-   "heavyweight": true,
+   "stock_id": "2337",
+   "name": "旺宏",
+   "industry": "半導體業",
+   "heavyweight": false,
    "weight_per": 0.0,
-   "count": 6,
-   "market_count": 0,
+   "count": 5,
+   "market_count": 1,
    "news": [
     {
-     "date": "2026-12-19 15:00:00",
+     "date": "2026-12-21 10:00:00",
      "source": "FTNN新聞",
-     "title": "存股2年想改玩波段！他鎖定台達電、奇鋐猶豫進場時機 網曝差異揭關鍵買點 - FTNN 新聞網",
-     "link": "https://www.ftnn.com.tw/news/606614",
-     "impact": "heavy",
-     "aid": "0da1f9bc9bc3"
+     "title": "記憶體受雜音干擾！「模組大廠」漲4%突圍、華邦電、南亞科力守紅盤 旺宏一度失守60元 - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/606952",
+     "impact": "stock",
+     "aid": "6516a8afcc23"
     },
     {
-     "date": "2026-12-17 15:40:00",
-     "source": "FTNN新聞",
-     "title": "低軌衛星股漲飛天！指標股齊揚「兆赫、穩懋、啟碁全亮燈」 台燿止跌彈漲停、奇鋐噴逾9% - FTNN 新聞網",
-     "link": "https://www.ftnn.com.tw/news/606023",
-     "impact": "heavy",
-     "aid": "8c59a12cbaea",
+     "date": "2026-12-18 10:45:00",
+     "source": "今周刊",
+     "title": "南亞科、華邦電、旺宏、力積電…記憶體股一堆苦吞半根跌停，全因美光展望有3隱憂！想撿便宜看一關鍵 - 今周刊",
+     "link": "https://www.businesstoday.com.tw/article/category/183025/post/202612180003/",
+     "impact": "stock",
+     "aid": "e03c9855178d",
      "related": [
-      "3105",
-      "6285"
+      "6770"
      ]
     },
     {
-     "date": "2026-12-17 14:18:08",
-     "source": "鉅亨(cnyes)",
-     "title": "奇鋐:奇鋐科技提醒投資人慎防投資詐騙 - 鉅亨網",
-     "link": "https://news.cnyes.com/news/id/6696668",
-     "impact": "heavy",
-     "aid": "e7b78f0c9d31"
-    },
-    {
-     "date": "2026-12-16 17:13:00",
+     "date": "2026-12-18 10:41:00",
      "source": "FTNN新聞",
-     "title": "SpaceX大單加持！「這低軌衛星」前三季EPS達1股本挾騰輝漲停 群創飆近9%、奇鋐攻7% - FTNN 新聞網",
-     "link": "https://www.ftnn.com.tw/news/605696",
-     "impact": "heavy",
-     "aid": "e1d3e9c8f660"
+     "title": "美光營收暴增366％、毛利率飆86.7％！盤後卻重挫逾6％ 旺宏、華邦電、南亞科一片綠油油 - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/606244",
+     "impact": "market",
+     "aid": "6716bd149d35"
     },
     {
-     "date": "2026-12-15 16:00:00",
-     "source": "經濟日報",
-     "title": "散熱股又有大消息？花旗喊買奇鋐、雙鴻 目標價齊升逾14% - 經濟日報",
-     "link": "https://money.udn.com/money/story/5607/9764569",
-     "impact": "heavy",
-     "aid": "da5c1483c180"
-    },
-    {
-     "date": "2026-12-15 13:10:00",
-     "source": "FTNN新聞",
-     "title": "雙鴻明年獲利估狂增56％、奇鋐連5月刷新歷史！散熱雙雄單月吸金283億輝達、ASIC雙引擎全開 - FTNN 新聞網",
-     "link": "https://www.ftnn.com.tw/news/605153",
-     "impact": "heavy",
-     "aid": "d8f6c8ca81ce"
-    }
-   ]
-  },
-  {
-   "stock_id": "6166",
-   "name": "凌華",
-   "industry": "電子工業",
-   "heavyweight": false,
-   "weight_per": 0.0,
-   "count": 6,
-   "market_count": 2,
-   "news": [
-    {
-     "date": "2026-12-21 16:24:00",
+     "date": "2026-12-16 10:54:00",
      "source": "今周刊",
-     "title": "研華、上銀、凌華…機器人概念股一堆漲停，4天漲逾4成底氣有多強、連投信都連12天認養這兩檔 - 今周刊",
-     "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOeEt0YVBUOHV0WDB5SXJsTkdjcENEa2ZyYTRkTXlyQTJVS2gtRzBiQkdaRjZyVXFnTXB5Q1RLX0I1ai1GM1ZNdE9aeDZzNkhjM2FrS3pYREd6Sk14YmV0d2F3ZTJvUkVZbDNNNldjN0czNDE1WUpFUG5BcXBZT3N4aA?oc=5",
+     "title": "南亞科、華邦電越跌越多人搶，旺宏跌到55元能撿便宜？美光財報保證好，為何分析師卻喊「反彈就減碼」？ - 今周刊",
+     "link": "https://www.businesstoday.com.tw/article/category/183008/post/202612160021/",
      "impact": "stock",
-     "aid": "033f8a70884c"
+     "aid": "e8054ac0c0e0"
     },
     {
-     "date": "2026-12-21 10:55:00",
+     "date": "2026-12-15 11:02:00",
      "source": "FTNN新聞",
-     "title": "連漲3日後再攻頂！機器人題材助攻AI股「這檔」強鎖773元波若威、凌華同步亮燈、股王卻挫逾2% - FTNN 新聞網",
-     "link": "https://www.ftnn.com.tw/news/606976",
+     "title": "記憶體持續崩塌！這「指標股」股價已腰斬、營收大增253%難救 南亞科、旺宏、力積電帶頭下挫 - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/605234",
      "impact": "stock",
-     "aid": "e8325a8e5da2"
-    },
-    {
-     "date": "2026-12-18 09:16:55",
-     "source": "鉅亨(cnyes)",
-     "title": "盤中速報 - 凌華(6166)股價拉至漲停，漲停價127.0元，成交2,489張 - 鉅亨網",
-     "link": "https://news.cnyes.com/news/id/6697731",
-     "impact": "market",
-     "aid": "5e3324240908"
-    },
-    {
-     "date": "2026-12-17 18:47:09",
-     "source": "理財周刊",
-     "title": "凌華科技（6166）11月營收15.69億創新高 邊緣AI＋機器人雙引擎點火 - 理財周刊",
-     "link": "https://www.moneyweekly.com.tw/ArticleData/Info/Article/271372",
-     "impact": "stock",
-     "aid": "747502747735"
-    },
-    {
-     "date": "2026-12-17 10:49:05",
-     "source": "自由時報系",
-     "title": "焦點股》凌華：大盤上揚 帶量漲停 - 自由時報",
-     "link": "https://stock.ltn.com.tw/article/hegqme4fs1am",
-     "impact": "market",
-     "aid": "b10422827344"
-    },
-    {
-     "date": "2026-12-15 11:55:54",
-     "source": "鉅亨(cnyes)",
-     "title": "凌華11月營收15.69億元年增50.7% 1—11月達154.84億元 - 鉅亨網",
-     "link": "https://news.cnyes.com/news/id/6693969",
-     "impact": "stock",
-     "aid": "e63b23df1594"
+     "aid": "0c615896462a",
+     "related": [
+      "6770"
+     ]
     }
    ]
   },
@@ -2718,6 +2699,7 @@
      "impact": "heavy",
      "aid": "f660dc0a953a",
      "related": [
+      "2059",
       "3653"
      ]
     },
@@ -2728,6 +2710,57 @@
      "link": "https://www.ftnn.com.tw/news/605788",
      "impact": "heavy",
      "aid": "aa88d49407bd"
+    }
+   ]
+  },
+  {
+   "stock_id": "2610",
+   "name": "華航",
+   "industry": "航運業",
+   "heavyweight": false,
+   "weight_per": 0.0,
+   "count": 5,
+   "market_count": 0,
+   "news": [
+    {
+     "date": "2026-12-16 17:02:00",
+     "source": "工商時報",
+     "title": "華航獲AirlineRatings Seven-Star-PLUS飛安最高評等- 產業 - 工商時報",
+     "link": "https://www.ctee.com.tw/news/20261216701735-430503",
+     "impact": "stock",
+     "aid": "db8d37e305f0"
+    },
+    {
+     "date": "2026-12-16 12:17:00",
+     "source": "MoneyDJ",
+     "title": "華航落實飛安獲AirlineRatings飛航安全最高評等- 新聞 - MoneyDJ",
+     "link": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=93193965-caa5-4c9c-af6e-f5c79f009380",
+     "impact": "stock",
+     "aid": "4988625a6cee"
+    },
+    {
+     "date": "2026-12-15 08:00:00",
+     "source": "FTNN新聞",
+     "title": "以色列變天帶動油價下殺！華航漲破7.5%奪量價雙增王 這「軍工股」與長榮航搶下榜眼探花 - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/605181",
+     "impact": "stock",
+     "aid": "518665cfc6aa"
+    },
+    {
+     "date": "2026-12-15 05:33:31",
+     "source": "自由時報系",
+     "title": "熱門股》原油期貨重挫 華航衝上雲霄 - 自由時報",
+     "link": "https://stock.ltn.com.tw/article/ejqumhgcswqg",
+     "impact": "stock",
+     "aid": "f3c46faa4c59"
+    },
+    {
+     "date": "2026-12-15 01:38:25",
+     "source": "UDN",
+     "title": "華航 兩檔馬力強 - UDN",
+     "link": "https://udn.com/news/story/7255/9939860?from=udn-relatednews_ch2",
+     "impact": "stock",
+     "aid": "83e783d79755"
     }
    ]
   },
@@ -2779,6 +2812,60 @@
      "link": "https://stock.ltn.com.tw/article/cgb7tvsesbgw",
      "impact": "stock",
      "aid": "8e781262dcc8"
+    }
+   ]
+  },
+  {
+   "stock_id": "3044",
+   "name": "健鼎",
+   "industry": "電子工業",
+   "heavyweight": false,
+   "weight_per": 0.0,
+   "count": 5,
+   "market_count": 0,
+   "news": [
+    {
+     "date": "2026-12-20 23:20:00",
+     "source": "FTNN新聞",
+     "title": "年底作帳行情將啟動！台光電、欣興、健鼎誰最有戲？ 分析師揭反彈關鍵價位 - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/606900",
+     "impact": "stock",
+     "aid": "8cd78afbc39d",
+     "related": [
+      "3037"
+     ]
+    },
+    {
+     "date": "2026-12-19 07:35:39",
+     "source": "鉅亨(cnyes)",
+     "title": "〈熱門股〉健鼎營收登千億元大戶 股價周漲8.7%站上所有均線 - 鉅亨網",
+     "link": "https://news.cnyes.com/news/id/6699000",
+     "impact": "stock",
+     "aid": "2125c9457346"
+    },
+    {
+     "date": "2026-12-16 02:27:04",
+     "source": "UDN",
+     "title": "全民權證／健鼎 兩檔強強滾 - UDN",
+     "link": "https://udn.com/news/story/7255/9942139",
+     "impact": "stock",
+     "aid": "d933d5475cb4"
+    },
+    {
+     "date": "2026-12-15 23:16:38",
+     "source": "經濟日報",
+     "title": "健鼎 兩檔強強滾 - 經濟日報",
+     "link": "https://money.udn.com/money/story/5739/9942139",
+     "impact": "stock",
+     "aid": "d546be0629bf"
+    },
+    {
+     "date": "2026-12-15 12:21:00",
+     "source": "MoneyDJ",
+     "title": "健鼎Q4營運續攀高明年三大產品、擴產助攻- 新聞 - MoneyDJ",
+     "link": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=1ab736c6-16e4-428b-9911-645456f9c190",
+     "impact": "stock",
+     "aid": "8a327eb267f7"
     }
    ]
   },
@@ -2874,6 +2961,7 @@
      "impact": "stock",
      "aid": "42428354fc2a",
      "related": [
+      "3596",
       "6285"
      ]
     },
@@ -2888,45 +2976,59 @@
    ]
   },
   {
-   "stock_id": "2610",
-   "name": "華航",
-   "industry": "航運業",
+   "stock_id": "6770",
+   "name": "力積電",
+   "industry": "半導體業",
    "heavyweight": false,
    "weight_per": 0.0,
-   "count": 4,
+   "count": 5,
    "market_count": 0,
    "news": [
     {
-     "date": "2026-12-16 17:02:00",
-     "source": "工商時報",
-     "title": "華航獲AirlineRatings Seven-Star-PLUS飛安最高評等- 產業 - 工商時報",
-     "link": "https://www.ctee.com.tw/news/20261216701735-430503",
+     "date": "2026-12-18 10:45:00",
+     "source": "今周刊",
+     "title": "南亞科、華邦電、旺宏、力積電…記憶體股一堆苦吞半根跌停，全因美光展望有3隱憂！想撿便宜看一關鍵 - 今周刊",
+     "link": "https://www.businesstoday.com.tw/article/category/183025/post/202612180003/",
      "impact": "stock",
-     "aid": "db8d37e305f0"
+     "aid": "e03c9855178d",
+     "related": [
+      "2337"
+     ]
     },
     {
-     "date": "2026-12-16 12:17:00",
-     "source": "MoneyDJ",
-     "title": "華航落實飛安獲AirlineRatings飛航安全最高評等- 新聞 - MoneyDJ",
-     "link": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=93193965-caa5-4c9c-af6e-f5c79f009380",
+     "date": "2026-12-15 19:41:39",
+     "source": "鉅亨(cnyes)",
+     "title": "力積電:公告本公司董事會決議通過對關係人捐贈事宜 - 鉅亨網",
+     "link": "https://news.cnyes.com/news/id/6695004",
      "impact": "stock",
-     "aid": "4988625a6cee"
+     "aid": "ba7f6b5a2857"
     },
     {
-     "date": "2026-12-15 08:00:00",
+     "date": "2026-12-15 19:40:09",
+     "source": "鉅亨(cnyes)",
+     "title": "力積電:公告本公司董事會決議通過參與投標事宜 - 鉅亨網",
+     "link": "https://news.cnyes.com/news/id/6695002",
+     "impact": "stock",
+     "aid": "33b300c20fda"
+    },
+    {
+     "date": "2026-12-15 15:43:00",
      "source": "FTNN新聞",
-     "title": "以色列變天帶動油價下殺！華航漲破7.5%奪量價雙增王 這「軍工股」與長榮航搶下榜眼探花 - FTNN 新聞網",
-     "link": "https://www.ftnn.com.tw/news/605181",
+     "title": "記憶體持續臉綠！DRAM雙雄再吞連3黑、力積電跌近4% 威剛卻逆風噴逾5%、封測倒一片 - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/605336",
      "impact": "stock",
-     "aid": "518665cfc6aa"
+     "aid": "e9c0cdd6cb6a"
     },
     {
-     "date": "2026-12-15 05:33:31",
-     "source": "自由時報系",
-     "title": "熱門股》原油期貨重挫 華航衝上雲霄 - 自由時報",
-     "link": "https://stock.ltn.com.tw/article/ejqumhgcswqg",
+     "date": "2026-12-15 11:02:00",
+     "source": "FTNN新聞",
+     "title": "記憶體持續崩塌！這「指標股」股價已腰斬、營收大增253%難救 南亞科、旺宏、力積電帶頭下挫 - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/605234",
      "impact": "stock",
-     "aid": "f3c46faa4c59"
+     "aid": "0c615896462a",
+     "related": [
+      "2337"
+     ]
     }
    ]
   },
@@ -2974,49 +3076,6 @@
    ]
   },
   {
-   "stock_id": "3044",
-   "name": "健鼎",
-   "industry": "電子工業",
-   "heavyweight": false,
-   "weight_per": 0.0,
-   "count": 4,
-   "market_count": 0,
-   "news": [
-    {
-     "date": "2026-12-19 07:35:39",
-     "source": "鉅亨(cnyes)",
-     "title": "〈熱門股〉健鼎營收登千億元大戶 股價周漲8.7%站上所有均線 - 鉅亨網",
-     "link": "https://news.cnyes.com/news/id/6699000",
-     "impact": "stock",
-     "aid": "2125c9457346"
-    },
-    {
-     "date": "2026-12-16 02:27:04",
-     "source": "UDN",
-     "title": "全民權證／健鼎 兩檔強強滾 - UDN",
-     "link": "https://udn.com/news/story/7255/9942139",
-     "impact": "stock",
-     "aid": "d933d5475cb4"
-    },
-    {
-     "date": "2026-12-15 23:16:38",
-     "source": "經濟日報",
-     "title": "健鼎 兩檔強強滾 - 經濟日報",
-     "link": "https://money.udn.com/money/story/5739/9942139",
-     "impact": "stock",
-     "aid": "d546be0629bf"
-    },
-    {
-     "date": "2026-12-15 12:21:00",
-     "source": "MoneyDJ",
-     "title": "健鼎Q4營運續攀高明年三大產品、擴產助攻- 新聞 - MoneyDJ",
-     "link": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=1ab736c6-16e4-428b-9911-645456f9c190",
-     "impact": "stock",
-     "aid": "8a327eb267f7"
-    }
-   ]
-  },
-  {
    "stock_id": "3653",
    "name": "健策",
    "industry": "電子零組件業",
@@ -3049,6 +3108,7 @@
      "impact": "stock",
      "aid": "f660dc0a953a",
      "related": [
+      "2059",
       "2395"
      ]
     },
@@ -3109,45 +3169,45 @@
    ]
   },
   {
-   "stock_id": "8422",
-   "name": "可寧衛",
-   "industry": "其他",
+   "stock_id": "6257",
+   "name": "矽格",
+   "industry": "半導體業",
    "heavyweight": false,
    "weight_per": 0.0,
    "count": 4,
    "market_count": 0,
    "news": [
     {
-     "date": "2026-12-18 14:56:36",
-     "source": "鉅亨(cnyes)",
-     "title": "可寧衛*:代重要子公司大源股份有限公司公告解除經理人競業禁止之限制 - 鉅亨網",
-     "link": "https://news.cnyes.com/news/id/6698218",
+     "date": "2026-12-17 23:15:54",
+     "source": "UDN",
+     "title": "矽格明年資本支出減20% ASIC、矽光子等高階測試需求仍強勁 - UDN",
+     "link": "https://udn.com/news/story/7252/9946940",
      "impact": "stock",
-     "aid": "16f196ea95d7"
+     "aid": "f6cc534a2ca2"
     },
     {
-     "date": "2026-12-18 14:55:44",
+     "date": "2026-12-17 15:38:49",
      "source": "鉅亨(cnyes)",
-     "title": "可寧衛*:代重要子公司大源股份有限公司公告財務長異動 - 鉅亨網",
-     "link": "https://news.cnyes.com/news/id/6698219",
+     "title": "矽格:本公司董事會決議通過116年資本支出預算案 - 鉅亨網",
+     "link": "https://news.cnyes.com/news/id/6696863",
      "impact": "stock",
-     "aid": "f75f24875480"
+     "aid": "f40d9bc459ba"
     },
     {
-     "date": "2026-12-17 14:43:12",
+     "date": "2026-12-16 17:38:21",
      "source": "鉅亨(cnyes)",
-     "title": "可寧衛*:代重要子公司大寧股份有限公司公告解除新任董事競業禁止之限制 - 鉅亨網",
-     "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBtMWRTQWJ1eHFnaFA5LXUzWktYeEg2dXFWMExjRmhrY0F3RklSMG4xRFIzLTFQV3Y1M0ZSaVpEbG1BdHpRUFpoT0tUcnNkS0U?oc=5",
+     "title": "矽格:代子公司矽格聯測股份有限公司公告現金增資發行新股 - 鉅亨網",
+     "link": "https://news.cnyes.com/news/id/6695706",
      "impact": "stock",
-     "aid": "a584d92288f1"
+     "aid": "938473a44df8"
     },
     {
-     "date": "2026-12-17 14:24:02",
+     "date": "2026-12-16 17:36:52",
      "source": "鉅亨(cnyes)",
-     "title": "可寧衛*:代重要子公司大寧股份有限公司公告董事會推選董事長 - 鉅亨網",
-     "link": "https://news.cnyes.com/news/id/6696689",
+     "title": "矽格:代子公司矽格聯測股份有限公司公告116年度預算案 - 鉅亨網",
+     "link": "https://news.cnyes.com/news/id/6695707",
      "impact": "stock",
-     "aid": "74ec40d6a10f"
+     "aid": "d4a34e104aa3"
     }
    ]
   },
@@ -3187,6 +3247,45 @@
    ]
   },
   {
+   "stock_id": "2059",
+   "name": "川湖",
+   "industry": "電子工業",
+   "heavyweight": false,
+   "weight_per": 0.0,
+   "count": 3,
+   "market_count": 0,
+   "news": [
+    {
+     "date": "2026-12-18 21:15:00",
+     "source": "FTNN新聞",
+     "title": "009809成分股添18檔新血！「這2檔集團夯股」、川湖、國巨全入列 長榮、臻鼎成唯二遭刪個股 - FTNN 新聞網",
+     "link": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE5JUFlYZk5zQUhGWEdfNERjZnpFTFFOU2ZvdEVnRjEtSERjanVYZlhIVFFtREt1MkFnLU84SXRld2ctc2ZNMTZaSm1mSQ?oc=5",
+     "impact": "stock",
+     "aid": "323f10cc4c86"
+    },
+    {
+     "date": "2026-12-18 13:10:00",
+     "source": "FTNN新聞",
+     "title": "​單季狂賺12個股本也難擋賣壓！「史上第三檔萬元股」川湖跌破6千元 外資仍喊目標價1.1萬 - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/606326",
+     "impact": "stock",
+     "aid": "952e70e30ef0"
+    },
+    {
+     "date": "2026-12-16 21:24:00",
+     "source": "FTNN新聞",
+     "title": "00901換血3進3出！川湖、研華、健策入列 載板三雄「這檔」慘被踢除 - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/605760",
+     "impact": "stock",
+     "aid": "f660dc0a953a",
+     "related": [
+      "2395",
+      "3653"
+     ]
+    }
+   ]
+  },
+  {
    "stock_id": "2449",
    "name": "京元電子",
    "industry": "半導體業",
@@ -3218,6 +3317,41 @@
      "link": "https://news.cnyes.com/news/id/6695594",
      "impact": "stock",
      "aid": "16952ebd449a"
+    }
+   ]
+  },
+  {
+   "stock_id": "2542",
+   "name": "興富發",
+   "industry": "建材營造",
+   "heavyweight": false,
+   "weight_per": 0.0,
+   "count": 3,
+   "market_count": 0,
+   "news": [
+    {
+     "date": "2026-12-18 09:18:00",
+     "source": "工商時報",
+     "title": "央行鬆綁房市建商嗨了！華固、興富發等營建股掀漲停潮- 證券 - 工商時報",
+     "link": "https://www.ctee.com.tw/news/20261218700618-430201",
+     "impact": "stock",
+     "aid": "420c807744b9"
+    },
+    {
+     "date": "2026-12-18 03:00:00",
+     "source": "工商時報",
+     "title": "4案齊發 興富發明年營運動強- 日報 - 工商時報",
+     "link": "https://www.ctee.com.tw/news/20261218700255-439901",
+     "impact": "stock",
+     "aid": "39281602c5c5"
+    },
+    {
+     "date": "2026-12-16 15:25:08",
+     "source": "鉅亨(cnyes)",
+     "title": "興富發:公告本公司召開法人說明會事宜 - 鉅亨網",
+     "link": "https://news.cnyes.com/news/id/6695602",
+     "impact": "stock",
+     "aid": "da58c2bd66b9"
     }
    ]
   },
@@ -3288,6 +3422,33 @@
      "link": "https://money.udn.com/money/story/5739/9942140",
      "impact": "stock",
      "aid": "3ec22782b51e"
+    }
+   ]
+  },
+  {
+   "stock_id": "2002",
+   "name": "中鋼",
+   "industry": "鋼鐵工業",
+   "heavyweight": true,
+   "weight_per": 0.0,
+   "count": 2,
+   "market_count": 0,
+   "news": [
+    {
+     "date": "2026-12-20 17:30:00",
+     "source": "今周刊",
+     "title": "中鋼股價破17元24年最慘，他嘆像「慢性疾病」跌久就習慣！要認賠轉抱AI股？買在40元如何斷捨離 - 今周刊",
+     "link": "https://www.businesstoday.com.tw/article/category/183008/post/202612200011/",
+     "impact": "heavy",
+     "aid": "17d72442b6ff"
+    },
+    {
+     "date": "2026-12-15 17:00:30",
+     "source": "UDN",
+     "title": "中鋼利多 財政部對陸韓電磁鋼品課反傾銷稅定案 最高59.35%、為期五年 - UDN",
+     "link": "https://udn.com/news/story/7252/9941738",
+     "impact": "heavy",
+     "aid": "d320077a6a0f"
     }
    ]
   },
@@ -3376,6 +3537,33 @@
    ]
   },
   {
+   "stock_id": "2615",
+   "name": "萬海",
+   "industry": "航運業",
+   "heavyweight": true,
+   "weight_per": 0.0,
+   "count": 2,
+   "market_count": 0,
+   "news": [
+    {
+     "date": "2026-12-17 11:57:00",
+     "source": "MoneyDJ",
+     "title": "萬海深化印度市場布局，全新CI8航線啟動- 新聞 - MoneyDJ",
+     "link": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=e4ee7e01-56eb-4d97-abec-f574f6dbef38",
+     "impact": "heavy",
+     "aid": "779beca060df"
+    },
+    {
+     "date": "2026-12-16 16:56:00",
+     "source": "工商時報",
+     "title": "遠東－印度線密集度躍航商之最！萬海今啟動印度CI8新航線- 產業 - 工商時報",
+     "link": "https://www.ctee.com.tw/news/20261216701703-430503",
+     "impact": "heavy",
+     "aid": "6e10fb7dd3c2"
+    }
+   ]
+  },
+  {
    "stock_id": "2634",
    "name": "漢翔",
    "industry": "航運業",
@@ -3457,36 +3645,9 @@
    ]
   },
   {
-   "stock_id": "4927",
-   "name": "泰鼎-KY",
-   "industry": "電子工業",
-   "heavyweight": false,
-   "weight_per": 0.0,
-   "count": 2,
-   "market_count": 0,
-   "news": [
-    {
-     "date": "2026-12-21 00:07:00",
-     "source": "ETtoday",
-     "title": "泰鼎-KY緊急發重訊！泰國一廠火警　出貨產能影響曝光 - ETtoday財經雲",
-     "link": "https://finance.ettoday.net/news/3292092",
-     "impact": "stock",
-     "aid": "8a640f75d9dc"
-    },
-    {
-     "date": "2026-12-20 21:39:27",
-     "source": "經濟日報",
-     "title": "泰鼎-KY 泰國一廠驚傳火警無人員傷亡 預期不影響整體生產及出貨安排 - 經濟日報",
-     "link": "https://money.udn.com/money/story/5612/9951954?from=edn_newestlist_rank",
-     "impact": "stock",
-     "aid": "e56079b0c867"
-    }
-   ]
-  },
-  {
    "stock_id": "6139",
    "name": "亞翔",
-   "industry": "電子工業",
+   "industry": "其他電子業",
    "heavyweight": false,
    "weight_per": 0.0,
    "count": 2,
@@ -3506,10 +3667,7 @@
      "title": "華固、亞翔還有它…台股股災逼出「真金」股！光看在手訂單就知底氣超厚，卡位錯殺好股：遲早還公道 - 今周刊",
      "link": "https://www.businesstoday.com.tw/article/category/183008/post/202612160002/",
      "impact": "market",
-     "aid": "2188b3a94900",
-     "related": [
-      "2548"
-     ]
+     "aid": "2188b3a94900"
     }
    ]
   },
@@ -3540,6 +3698,33 @@
      "link": "https://news.cnyes.com/news/id/6693978",
      "impact": "stock",
      "aid": "0104963a1c50"
+    }
+   ]
+  },
+  {
+   "stock_id": "6526",
+   "name": "達發",
+   "industry": "半導體業",
+   "heavyweight": false,
+   "weight_per": 0.0,
+   "count": 2,
+   "market_count": 0,
+   "news": [
+    {
+     "date": "2026-12-21 10:38:05",
+     "source": "自由時報系",
+     "title": "焦點股》達發：光通訊業務明年延續數倍成長 營收貢獻加速放大 - 自由時報",
+     "link": "https://stock.ltn.com.tw/article/1p9njpdplax3",
+     "impact": "stock",
+     "aid": "d9a6d2f2ac5d"
+    },
+    {
+     "date": "2026-12-16 11:50:33",
+     "source": "理財周刊",
+     "title": "達發科技（6526）轉型有成 AI資料中心光通訊與電信升級雙引擎點火 - 理財周刊",
+     "link": "https://www.moneyweekly.com.tw/ArticleData/Info/Article/270824",
+     "impact": "stock",
+     "aid": "42760f5116d2"
     }
    ]
   },
@@ -3617,25 +3802,6 @@
    ]
   },
   {
-   "stock_id": "1409",
-   "name": "新纖",
-   "industry": "紡織纖維",
-   "heavyweight": false,
-   "weight_per": 0.0,
-   "count": 1,
-   "market_count": 0,
-   "news": [
-    {
-     "date": "2026-12-17 02:18:19",
-     "source": "鉅亨(cnyes)",
-     "title": "新纖11月營收41.16億元年增34.68% 1—11月達412.89億元 - 鉅亨網",
-     "link": "https://news.cnyes.com/news/id/6695937",
-     "impact": "stock",
-     "aid": "03e934562270"
-    }
-   ]
-  },
-  {
    "stock_id": "1477",
    "name": "聚陽",
    "industry": "紡織纖維",
@@ -3651,6 +3817,25 @@
      "link": "https://udn.com/news/story/7255/9947048",
      "impact": "stock",
      "aid": "0d9805048d4d"
+    }
+   ]
+  },
+  {
+   "stock_id": "1717",
+   "name": "長興",
+   "industry": "化學生技醫療",
+   "heavyweight": false,
+   "weight_per": 0.0,
+   "count": 1,
+   "market_count": 1,
+   "news": [
+    {
+     "date": "2026-12-18 14:56:49",
+     "source": "鉅亨(cnyes)",
+     "title": "長興:代子公司長興化學工業(中國)有限公司依公開發行公司資金貸與及背書保證處理準則第二十二條第一項第三款之規定辦理公告 - 鉅亨網",
+     "link": "https://news.cnyes.com/news/id/6698167",
+     "impact": "market",
+     "aid": "f87c74e6190b"
     }
    ]
   },
@@ -3693,6 +3878,82 @@
    ]
   },
   {
+   "stock_id": "2312",
+   "name": "金寶",
+   "industry": "電子工業",
+   "heavyweight": false,
+   "weight_per": 0.0,
+   "count": 1,
+   "market_count": 0,
+   "news": [
+    {
+     "date": "2026-12-21 07:36:11",
+     "source": "自由時報系",
+     "title": "金寶衝ODM轉型 下半年啟動AI伺服器機櫃生產 - 自由時報",
+     "link": "https://stock.ltn.com.tw/article/t7ms9xpm7kub",
+     "impact": "stock",
+     "aid": "6629ecdc0fac"
+    }
+   ]
+  },
+  {
+   "stock_id": "2316",
+   "name": "楠梓電",
+   "industry": "電子工業",
+   "heavyweight": false,
+   "weight_per": 0.0,
+   "count": 1,
+   "market_count": 0,
+   "news": [
+    {
+     "date": "2026-12-21 15:40:00",
+     "source": "FTNN新聞",
+     "title": "PCB股紅綠交錯！載板三雄全收紅「景碩漲近半根」 楠梓電、達邁猛攻漲停、競國重挫逾9% - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/607102",
+     "impact": "stock",
+     "aid": "4411e6e91ca3"
+    }
+   ]
+  },
+  {
+   "stock_id": "2352",
+   "name": "佳世達",
+   "industry": "電子工業",
+   "heavyweight": false,
+   "weight_per": 0.0,
+   "count": 1,
+   "market_count": 0,
+   "news": [
+    {
+     "date": "2026-12-18 08:54:00",
+     "source": "工商時報",
+     "title": "佳世達集團虹韻助聽器與丁丁藥局捐百萬助聽器- 產業 - 工商時報",
+     "link": "https://www.ctee.com.tw/news/20261218700563-430504",
+     "impact": "stock",
+     "aid": "36b53be8d400"
+    }
+   ]
+  },
+  {
+   "stock_id": "2360",
+   "name": "致茂",
+   "industry": "其他電子業",
+   "heavyweight": false,
+   "weight_per": 0.0,
+   "count": 1,
+   "market_count": 0,
+   "news": [
+    {
+     "date": "2026-12-17 10:53:00",
+     "source": "ETtoday",
+     "title": "1張賺116.5萬！股王信驊率9檔高價股亮燈 台達電、致茂歸隊 - ETtoday財經雲",
+     "link": "https://finance.ettoday.net/news/3290239",
+     "impact": "stock",
+     "aid": "9b696f84dfd9"
+    }
+   ]
+  },
+  {
    "stock_id": "2428",
    "name": "興勤",
    "industry": "電子工業",
@@ -3708,25 +3969,6 @@
      "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1TOXFyWmZwYnhMQlVLaXJYY3pIN0pNT3VRZGp6dUNaYVRIS1hKUnFFZjBLZUJua0p3NDBmdHlPYjVXblFIV0dtbWtuVFcwOGs?oc=5",
      "impact": "stock",
      "aid": "d38705871c5c"
-    }
-   ]
-  },
-  {
-   "stock_id": "2482",
-   "name": "連宇",
-   "industry": "其他電子業",
-   "heavyweight": false,
-   "weight_per": 0.0,
-   "count": 1,
-   "market_count": 0,
-   "news": [
-    {
-     "date": "2026-12-17 14:23:50",
-     "source": "鉅亨(cnyes)",
-     "title": "連宇:公告本公司董事會決議買回庫藏股 - 鉅亨網",
-     "link": "https://news.cnyes.com/news/id/6696665",
-     "impact": "stock",
-     "aid": "8afd17081c4f"
     }
    ]
   },
@@ -3750,8 +3992,8 @@
    ]
   },
   {
-   "stock_id": "3046",
-   "name": "建碁",
+   "stock_id": "3596",
+   "name": "智易",
    "industry": "電子工業",
    "heavyweight": false,
    "weight_per": 0.0,
@@ -3759,69 +4001,35 @@
    "market_count": 0,
    "news": [
     {
-     "date": "2026-12-15 15:26:28",
+     "date": "2026-12-20 08:30:09",
      "source": "鉅亨(cnyes)",
-     "title": "建碁:本公司受邀參加台新綜合證券舉辦之線上法人說明會 - 鉅亨網",
-     "link": "https://news.cnyes.com/news/id/6694280",
+     "title": "代理式AI引爆上行流量飆升 台網通廠啟碁、中磊、智易大咬北美電信與雲端商機 - 鉅亨網",
+     "link": "https://news.cnyes.com/news/id/6698723",
      "impact": "stock",
-     "aid": "d30f33da9ce3"
+     "aid": "42428354fc2a",
+     "related": [
+      "5388",
+      "6285"
+     ]
     }
    ]
   },
   {
-   "stock_id": "3346",
-   "name": "麗清",
-   "industry": "汽車工業",
+   "stock_id": "4540",
+   "name": "全球傳動",
+   "industry": "電機機械",
    "heavyweight": false,
    "weight_per": 0.0,
    "count": 1,
    "market_count": 0,
    "news": [
     {
-     "date": "2026-12-21 11:03:44",
-     "source": "自由時報系",
-     "title": "焦點股》麗清：墨西哥廠投產 亮燈漲停 - 自由財經",
-     "link": "https://ec.ltn.com.tw/article/breakingnews/5679054",
+     "date": "2026-12-18 09:39:29",
+     "source": "理財周刊",
+     "title": "全球傳動（4540）前11月營收年增37% 機器人＋CPO雙題材加持 本業成功轉盈 - 理財周刊",
+     "link": "https://www.moneyweekly.com.tw/ArticleData/Info/Article/271538",
      "impact": "stock",
-     "aid": "159603d6503f"
-    }
-   ]
-  },
-  {
-   "stock_id": "3380",
-   "name": "明泰",
-   "industry": "通信網路業",
-   "heavyweight": false,
-   "weight_per": 0.0,
-   "count": 1,
-   "market_count": 0,
-   "news": [
-    {
-     "date": "2026-12-15 11:48:51",
-     "source": "鉅亨(cnyes)",
-     "title": "明泰11月營收24.12億元年增29.49% 1—11月達224.58億元 - 鉅亨網",
-     "link": "https://news.cnyes.com/news/id/6693943",
-     "impact": "stock",
-     "aid": "86802f06c8c4"
-    }
-   ]
-  },
-  {
-   "stock_id": "4766",
-   "name": "南寶",
-   "industry": "化學工業",
-   "heavyweight": false,
-   "weight_per": 0.0,
-   "count": 1,
-   "market_count": 0,
-   "news": [
-    {
-     "date": "2026-12-17 15:23:17",
-     "source": "鉅亨(cnyes)",
-     "title": "南寶:公告本公司董事會通過116年對關係人捐贈 - 鉅亨網",
-     "link": "https://news.cnyes.com/news/id/6696770",
-     "impact": "stock",
-     "aid": "8e7098983d34"
+     "aid": "5ed9a1e43207"
     }
    ]
   },
@@ -3866,7 +4074,7 @@
   {
    "stock_id": "6579",
    "name": "研揚",
-   "industry": "電子工業",
+   "industry": "電腦及週邊設備業",
    "heavyweight": false,
    "weight_per": 0.0,
    "count": 1,
