@@ -116,5 +116,6 @@ PR 由使用者合併。應達階段：⑤已實證（午報、晚報首次排�
 3. 跑 `tools/evening_data.py`，依 §4 閘門等資料。
 4. 研究：17:20 之後的新消息、夜盤走勢（21:30 前後的美國數據若已公布要納入）。
 5. 組稿：沿用現行檔案的 HTML 與 CSS，只替換內容；上一期濃縮進歷史存檔（含個股名單逐檔一行）。
-6. `python -m pytest tests/test_daily_evening.py -q` 全綠才 commit、rebase、push main。**只准改 `daily-evening.html`**。
+6. `python -m pytest tests/test_daily_evening.py tests/test_decision_card.py -q` 全綠才 commit、rebase、push main。**只准改 `daily-evening.html`**。
 7. 用 WebFetch 打線上頁面確認含本期日期。
+8. push 後 `build-card.yml` 自動產生每日決策卡，產製 session 不必處理（`docs/decision-card.md`）。
