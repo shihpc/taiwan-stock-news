@@ -31,13 +31,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: 取其他 repo 的公開資料（只取需要的目錄）
+      - name: 取其他 repo 的公開資料（只取需要的目錄；要完整歷史，才能取「當時看得到的版本」）
         run: |
-          get() { git clone -q --depth 1 --filter=blob:none --sparse "https://github.com/${GITHUB_REPOSITORY_OWNER}/$1.git" "$RUNNER_TEMP/src/$1" && git -C "$RUNNER_TEMP/src/$1" sparse-checkout set --no-cone "${@:2}"; }
+          get() { git clone -q --filter=blob:none --sparse "https://github.com/${GITHUB_REPOSITORY_OWNER}/$1.git" "$RUNNER_TEMP/src/$1" && git -C "$RUNNER_TEMP/src/$1" sparse-checkout set --no-cone "${@:2}"; }
           mkdir -p "$RUNNER_TEMP/src"
           get taiwan-flows '/data/daily/'
           get taiwan-flow-live-v2 '/data/chain_daily/'
-          get postmkt '/data/pick2/' '/data/overview/daily/'
+          get postmkt '/data/pick2/'
           get taiwan-stock-iching '/data/pick/'
       - name: Build score（只用標準庫）
         env:

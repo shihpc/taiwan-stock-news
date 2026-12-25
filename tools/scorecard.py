@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import argparse
+import bisect
 import datetime as dt
 import glob
 import json
@@ -28,6 +29,8 @@ BIG = 0.10                        # 「大動」：5 日內任一收盤，累計
 MIN_AMT = 1e5                     # 全體對照組：20 日均成交值 ≥1 億（資料單位千元）
 MIN_N, MIN_DAYS = 30, 15          # 少於此數只列數字、不寫判讀
 BAD = ("2026-12-16", "2026-12-24")   # postmkt 上櫃股缺漏的資料日（postmkt/docs/diag-completeness.md）
+EVE_DUE = "2027-02-03"             # 晚報登錄檢定只收到期日前的期別
+TPE = dt.timezone(dt.timedelta(hours=8))
 LONG_BIAS, SHORT_BIAS = ("偏多", "觀望偏多"), ("偏空", "觀望偏空")
 
 
@@ -47,10 +50,12 @@ def rnd(x, n=4):
 # ---------- 價格 ----------
 
 class Market:
-    """全市場日報酬（taiwan-flows chg_pct，已依參考價計算，除權息日不失真）與加權指數日報酬。"""
+    """全市場日報酬（taiwan-flows chg_pct）與加權指數日報酬。以下都當缺值，窗內遇到就不計：
+    當天沒成交（收盤 0）、上游填 0% 但收盤其實變了（多為除權息，算不出參考價）、前一個交易日的檔案缺漏。"""
 
     def __init__(self, days, ret, amt, idx):
         self.days, self.ret, self.amt, self.idx = days, ret, amt, idx      # ret/amt：{code:[…對齊 days]}；idx：[指數日報酬]
+        self.holes = []                                                    # taiwan-flows 缺檔的交易日
         self.pos = {d: i for i, d in enumerate(days)}
         self._base = {}
 
@@ -64,22 +69,35 @@ class Market:
             if tx.get(d["date"]):
                 rows.append(d)
         days = [d["date"] for d in rows]
-        ret, amt = {}, {}
+        cal = [d for d in ser["dates"] if days[0] <= d <= days[-1]]
+        holes = [d for d in cal if d not in set(days)]
+        after = {next(x for x in days if x > h) for h in holes}      # 缺檔隔天：個股只有一天報酬、大盤是兩天，不能比
+        ret, amt, last = {}, {}, {}
         for i, d in enumerate(rows):
-            c, x, a = (d["cols"].index(k) for k in ("code", "chg_pct", "amt"))
+            c, x, a, p = (d["cols"].index(k) for k in ("code", "chg_pct", "amt", "close"))
             for r in d["rows"]:
                 code = r[c]
                 if len(code) != 4 or not code.isdigit() or code[0] == "0":
                     continue
                 if code not in ret:
                     ret[code], amt[code] = [None] * len(days), [None] * len(days)
-                ret[code][i] = None if r[x] is None else r[x] / 100
+                px, was = r[p] or 0, last.get(code)
+                stale = r[x] == 0 and was is not None and px != was
+                ret[code][i] = None if r[x] is None or px <= 0 or stale or days[i] in after else r[x] / 100
                 amt[code][i] = r[a]
+                if px > 0:
+                    last[code] = px
         idx = [None] + [tx[b] / tx[a] - 1 for a, b in zip(days, days[1:])]
-        return cls(days, ret, amt, idx)
+        mk = cls(days, ret, amt, idx)
+        mk.holes = holes
+        return mk
+
+    def entry(self, d):
+        """名單日的下一個交易日在 days 裡的位置（週末的名單順延到週一）；還沒到回 len(days)。"""
+        return bisect.bisect_right(self.days, d)
 
     def path(self, code, e, h):
-        """e 日收盤進場後 h 個交易日的累計（個股, 大盤）；資料還沒到或中間缺值回 None。停牌日缺值即不計。"""
+        """e 日收盤進場後 h 個交易日的累計（個股, 大盤）；資料還沒到或中間缺值回 None。"""
         r = self.ret.get(code)
         if r is None or e + h >= len(self.days):
             return None
@@ -123,25 +141,63 @@ def is_big(path):
 
 # ---------- 名單 ----------
 
-def entries(snaps: dict) -> list:
-    """每份名單的「新上榜」：這一期有、上一期快照沒有。連續上榜只算第一次。回傳 [(日期, 代號)]。"""
+def entries(snaps: dict, first: bool = True) -> list:
+    """每份名單的「新上榜」：這一期有、上一期沒有。連續上榜只算第一次。回傳 [(日期, 代號)]。
+    first=False：第一份只當比較基準（不知道裡面的股票是不是早就在榜上）。"""
     out, prev = [], set()
-    for d in sorted(snaps):
+    for i, d in enumerate(sorted(snaps)):
         cur = set(snaps[d])
+        if i == 0 and not first:
+            prev = cur
+            continue
         out += [(d, c) for c in sorted(cur - prev)]
         prev = cur
     return out
 
 
-def snaps_from(root, pat, pick):
-    out = {}
-    for p in sorted(glob.glob(os.path.join(root, pat))):
-        m = re.fullmatch(r"(\d{4}-\d\d-\d\d)\.json", os.path.basename(p))
-        if m:
-            v = pick(jload(p))
-            if v is not None:
-                out[m.group(1)] = v
+def git(repo, *a):
+    return subprocess.run(["git", "-C", repo, *a], capture_output=True, text=True, check=True).stdout
+
+
+def versions(repo, path) -> list:
+    """path（檔或目錄）的歷來版本，舊到新：[(檔名, commit, 台北時間)]。"""
+    out, h, t = [], None, None
+    for ln in git(repo, "log", "--reverse", "--format=C %H %ct", "--name-status", "--no-renames", "--", path).splitlines():
+        if ln.startswith("C "):
+            _, h, t = ln.split()
+            t = dt.datetime.fromtimestamp(int(t), TPE)
+        elif ln[:1] in ("A", "M"):
+            out.append((ln.split("\t")[1], h, t))
     return out
+
+
+def next_day(mk, d):
+    i = mk.entry(d)
+    return mk.days[i] if i < len(mk.days) else None
+
+
+def in_time(mk, d, t, clock) -> bool:
+    """這個版本是不是在下一個交易日的 clock 之前就看得到；下一個交易日還沒到就先算可以。"""
+    n = next_day(mk, d)
+    return n is None or t < dt.datetime.fromisoformat(f"{n}T{clock}+08:00")
+
+
+def snaps_from(mk, repo, folder, pick):
+    """每日名單檔 → ({日期: 名單}, 事後才補的天數)。只用進場那天收盤（13:30）前就存在的最後一版：
+    之後重寫或補上的版本，當時看不到，不能拿來算成績。"""
+    best, seen = {}, set()
+    for f, h, t in versions(repo, folder):
+        m = re.search(r"/(\d{4}-\d\d-\d\d)\.json$", f)
+        if m:
+            seen.add(m.group(1))
+            if in_time(mk, m.group(1), t, "13:30:00"):
+                best[m.group(1)] = (h, f)
+    out = {}
+    for d, (h, f) in sorted(best.items()):
+        v = pick(json.loads(git(repo, "show", f"{h}:{f}")))
+        if v is not None:
+            out[d] = v
+    return out, len(seen) - len(best)
 
 
 def ov_side(blk):
@@ -150,30 +206,30 @@ def ov_side(blk):
 
 def iching(field):
     def f(d):
-        out = set()
-        for b in (d.get("blocks") or {}).values():
+        out, bs = set(), [b for b in (d.get("blocks") or {}).values() if "lists" in b]
+        if not bs:
+            return None                       # 上線初期的檔案還沒有名單
+        for b in bs:
             for k in field:
                 out |= set((b.get("lists") or {}).get(k) or [])
         return sorted(out)
     return f
 
 
-def report_history(repo=ROOT):
-    """午報與晚報各期最後一版（git 歷史）。以內容分辨：有 sec-picks 是晚報、有 sec-cal 是午報（12-09 前兩者共用檔名）。"""
+def report_history(mk, repo=ROOT):
+    """午報與晚報各期（git 歷史）。以內容分辨：有 sec-picks 是晚報，其餘是午報（12-09 前兩者共用檔名）。
+    只收下一個交易日 08:45 開盤前就出刊的版本，同一天取最後一版；12-08 晚報樣本期是隔天下午補做的，因此不計。"""
     noon, eve = {}, {}
     for f in ("daily-noon.html", "daily-evening.html"):
-        hs = subprocess.run(["git", "-C", repo, "log", "--format=%H", "--", f], capture_output=True, text=True, check=True).stdout.split()
-        for h in hs:                                                  # 新到舊：同一天只留第一次遇到的＝最後一版
-            r = subprocess.run(["git", "-C", repo, "show", f"{h}:{f}"], capture_output=True, text=True)
-            if r.returncode:
-                continue
-            s = r.stdout
+        for _, h, t in versions(repo, f):
+            s = git(repo, "show", f"{h}:{f}")
             m = re.search(r"(\d{4}) 年 (\d{1,2}) 月 (\d{1,2}) 日", s.split("</header>", 1)[0])
             if not m:
                 continue
             d = dt.date(*map(int, m.groups())).isoformat()
-            cur = s.partition('<section class="archive">')[0]
-            (eve if 'id="sec-picks"' in cur else noon).setdefault(d, cur)
+            if in_time(mk, d, t, "08:45:00"):
+                cur = s.partition('<section class="archive">')[0]
+                (eve if 'id="sec-picks"' in cur else noon)[d] = cur
     return noon, eve
 
 
@@ -199,6 +255,13 @@ def eve_tables(cur):
 
 # ---------- 記分 ----------
 
+def day_mean(rows: list) -> dict:
+    d = {}
+    for e, x in rows:
+        d.setdefault(e, []).append(x)
+    return {e: mean(v) for e, v in d.items()}
+
+
 def tstat(by_day: dict, h: int):
     """以進場日平均為單位；持有期重疊，有效天數以 天數÷h 計（保守）。"""
     v = list(by_day.values())
@@ -210,20 +273,18 @@ def tstat(by_day: dict, h: int):
     return m / (sd / math.sqrt(eff)) if sd else None
 
 
-def score_list(mk: Market, snaps: dict, side: int, otc_gap: bool = True) -> dict:
+def score_list(mk: Market, snaps: dict, side: int, otc_gap: bool = False, first: bool = False) -> dict:
     """side：+1 預期贏大盤、−1 預期輸大盤、0 沒有方向主張（只看會不會動）。進場＝名單日的下一個交易日收盤。"""
-    ev = [(mk.pos[d] + 1, d, c) for d, c in entries(snaps) if d in mk.pos and c in mk.ret]
-    out = {"snapshots": len(snaps), "from": min(snaps, default=None), "to": max(snaps, default=None), "entries": len(ev),
+    ev = [(mk.entry(d), d, c) for d, c in entries(snaps, first) if c in mk.ret]
+    lo, hi = min(snaps, default=None), max(snaps, default=None)
+    out = {"snapshots": len(snaps), "from": lo, "to": hi, "entries": len(ev),
+           "gaps": [d for d in mk.days if lo and lo < d < hi and d not in snaps],
            "in_bad_window": sum(1 for _, d, _ in ev if BAD[0] <= d <= BAD[1]) if otc_gap else 0}
-    big, base = [], []
-    for e, _, c in ev:
-        p = mk.path(c, e, 5)
-        if p and mk.base_big(e) is not None:
-            big.append(float(is_big(p)))
-            base.append(mk.base_big(e))
-    nd = len({e for e, _, c in ev if mk.path(c, e, 5)})
+    paths = [(e, c, p) for e, _, c in ev for p in [mk.path(c, e, 5)] if p and mk.base_big(e) is not None]
+    big, base = [float(is_big(p)) for _, _, p in paths], [mk.base_big(e) for e, _, _ in paths]
     b, a = mean(big), mean(base)
-    out["move"] = {"n": len(big), "days": nd, "rate": rnd(b), "base": rnd(a), "ratio": rnd(b / a, 2) if b is not None and a else None}
+    out["move"] = {"n": len(big), "days": len({e for e, _, _ in paths}), "rate": b, "base": a, "ratio": b / a if big and a else None,
+                   "t": tstat(day_mean([(e, x - y) for (e, _, _), x, y in zip(paths, big, base)]), 5)}
     for h in H:
         rows = []
         for e, _, c in ev:
@@ -232,17 +293,16 @@ def score_list(mk: Market, snaps: dict, side: int, otc_gap: bool = True) -> dict
                 s, m = p[-1]
                 bt = mk.beta(c, e)
                 rows.append((e, s - m, None if bt is None else s - bt * m))
-        day = {}
-        for e, x, _ in rows:
-            day.setdefault(e, []).append(x)
-        byd = {e: mean(v) for e, v in day.items()}
+        byd = day_mean([(e, x) for e, x, _ in rows])
         ds = sorted(byd)
-        half = [mean([x for e, x, _ in rows if (e < ds[len(ds) // 2]) == first]) for first in (True, False)] if len(ds) > 1 else [None, None]
-        adj = [x for _, _, x in rows if x is not None]
-        out[f"d{h}"] = {"n": len(rows), "days": len(ds), "excess": rnd(mean([x for _, x, _ in rows])), "adj": rnd(mean(adj)),
-                        "win": rnd(mean([float(x * (side or 1) > 0) for _, x, _ in rows])), "halves": [rnd(x) for x in half],
-                        "t": rnd(tstat(byd, h), 2)}
-    out["read"] = read(out, side)
+        half = [mean([x for e, x, _ in rows if (e < ds[len(ds) // 2]) == f]) for f in (True, False)] if len(ds) > 1 else [None, None]
+        out[f"d{h}"] = {"n": len(rows), "days": len(ds), "excess": mean([x for _, x, _ in rows]),
+                        "adj": mean([x for _, _, x in rows if x is not None]),
+                        "win": mean([float(x * (side or 1) > 0) for _, x, _ in rows]), "halves": half, "t": tstat(byd, h),
+                        "dropped": sum(1 for e, _, _ in ev if e + h < len(mk.days)) - len(rows)}
+    out["read"] = read(out, side)                       # 先用沒進位的數字判讀，再進位輸出
+    for k in ("move", "d5", "d20"):
+        out[k] = {x: [rnd(z) for z in y] if isinstance(y, list) else rnd(y, 2 if x in ("t", "ratio") else 4) for x, y in out[k].items()}
     return out
 
 
@@ -252,15 +312,16 @@ def read(o: dict, side: int) -> dict:
     if mv["n"] < MIN_N or mv["days"] < MIN_DAYS:
         a = "樣本不足"
     else:
-        a = "比一般股票會動" if mv["ratio"] >= 1.25 else ("比一般股票不會動" if mv["ratio"] <= 0.8 else "和一般股票差不多")
+        r, t = mv["ratio"] or 0, mv["t"] or 0
+        a = "比一般股票會動" if r >= 1.25 and t >= 2 else "比一般股票不會動" if r <= 0.8 and t <= -2 else "看不出差別"
     if side == 0:
         return {"move": a, "dir": "沒有方向主張"}
     if d5["n"] < MIN_N or d5["days"] < MIN_DAYS:
         b = "樣本不足"
     else:
-        x, hv = d5["excess"] * side, [None if v is None else v * side for v in d5["halves"]]
-        sig = abs(d5["t"] or 0) >= 2 and all(v is not None and v * x > 0 for v in hv)
-        b = ("目前對" if x > 0 else "目前相反") if sig else "還看不出"
+        x, t = d5["excess"], d5["t"] or 0
+        sig = abs(t) >= 2 and all(v is not None and v * x > 0 for v in [t] + d5["halves"])
+        b = ("目前對" if x * side > 0 else "目前相反") if sig else "還看不出"
     return {"move": a, "dir": b}
 
 
@@ -301,16 +362,13 @@ def corr(a, b):
     return sum((x - ma) * (y - mb) for x, y in zip(a, b)) / math.sqrt(va * vb) if va and vb else None
 
 
-def pick2_ic(mk: Market, root) -> dict:
+def pick2_ic(mk: Market, snaps: dict) -> dict:
     """選股二預先登錄的檢定（postmkt/docs/pick2-score.md §5）：分數與之後 N 日報酬的 rank IC，逐日算再平均。"""
     out = {}
     for h in (5, 20, 60):
         ics = []
-        for d, rows in snaps_from(root, "postmkt/data/pick2/daily/*.json", lambda j: j.get("rows")).items():
-            if d not in mk.pos:
-                continue
-            xs = [(v["score"], p[-1][0]) for c, v in rows.items() if v.get("score") is not None and c in mk.ret
-                  for p in [mk.path(c, mk.pos[d] + 1, h)] if p]
+        for d, rows in snaps.items():
+            xs = [(sc_, p[-1][0]) for c, sc_ in rows.items() if c in mk.ret for p in [mk.path(c, mk.entry(d), h)] if p]
             if len(xs) >= 30:
                 ics.append(corr(rank([a for a, _ in xs]), rank([b for _, b in xs])))
         ics = [x for x in ics if x is not None]
@@ -345,13 +403,15 @@ def eve_registered(mk: Market, hist: dict, ohlc) -> dict:
     sides = {"long": {}, "out": {}}
     stop = {}
     for d, cur in hist.items():
+        if d >= EVE_DUE:
+            continue
         lg, ot = eve_tables(cur)
         sides["long"][d], sides["out"][d] = [x["code"] for x in lg], [x["code"] for x in ot]
         stop.update({(d, x["code"]): x["stop"] for x in lg})
     tx = ohlc("TAIEX")
     out = {}
     for k, snaps in sides.items():
-        rows, first = [], {"stop": 0, "up8": 0, "none": 0}
+        rows, first = [], {"stop": 0, "up8": 0, "none": 0, "no_stop": 0}
         ev = entries(snaps)
         miss = 0
         for d, c in ev:
@@ -364,7 +424,9 @@ def eve_registered(mk: Market, hist: dict, ohlc) -> dict:
                 continue
             o = px[ds[0]][0]
             rows.append((px[ds[-1]][3] / o - 1) - (tx[ds[-1]][3] / tx[ds[0]][0] - 1))
-            if k == "long" and stop.get((d, c)):
+            if k == "long" and not stop.get((d, c)):
+                first["no_stop"] += 1
+            elif k == "long":
                 res = "none"
                 for x in ds:
                     if px[x][2] <= stop[(d, c)]:
@@ -381,37 +443,39 @@ def eve_registered(mk: Market, hist: dict, ohlc) -> dict:
 
 
 LISTS = [   # id, 名稱, 方向主張, 到期日, 說明
-    ("eve_long", "晚報：資金流入側", 1, "2027-02-03", "晚報個股表第一張"),
-    ("eve_out", "晚報：資金流出側", -1, "2027-02-03", "晚報個股表第二張（減碼觀察），預期輸大盤"),
-    ("pick2", "選股二：80 分以上", 1, "2027-01-23", "多空總分 ≥80 且有值項 ≥9"),
-    ("ov_in", "市場總覽：流入交集", 1, "2027-01-23", "命中 2 個以上來源"),
-    ("ov_out", "市場總覽：流出交集", -1, "2027-01-23", "命中 2 個以上來源，預期輸大盤"),
-    ("ich_long", "易經選多空：做多", 1, "2027-01-23", "各市場、各期間做多名單合併"),
-    ("ich_short", "易經選多空：做空", -1, "2027-01-23", "做空名單（含研究用）合併，預期輸大盤"),
+    ("eve_long", "晚報：資金流入側", 1, "2027-02-03", "晚報個股表的第一張"),
+    ("eve_out", "晚報：資金流出側", -1, "2027-02-03", "晚報個股表的第二張（減碼觀察），主張是會輸大盤"),
+    ("pick2", "選股二：80 分以上", 1, "2027-01-23", "總分 80 以上，而且 9 個以上項目有資料"),
+    ("ov_in", "市場總覽：流入交集", 1, "2027-01-23", "同時出現在 2 份以上流入名單"),
+    ("ov_out", "市場總覽：流出交集", -1, "2027-01-23", "同時出現在 2 份以上流出名單，主張是會輸大盤"),
+    ("ich_long", "易經選多空：做多", 1, "2027-01-23", "各市場、各期間的做多名單合併"),
+    ("ich_short", "易經選多空：做空", -1, "2027-01-23", "各市場、各期間的做空名單（含研究用）合併，主張是會輸大盤"),
     ("social", "社群熱門：PTT 3 篇以上", 0, "2027-01-23", "情緒分類已停用，沒有多空主張，只看會不會動"),
 ]
-
-
 OTC_GAP = {"eve_long", "eve_out", "pick2", "ov_in", "ov_out"}      # 名單取自 postmkt 素材的才受影響；易經與社群有自己的來源
 
 
 def build(root, net=True) -> dict:
     mk = Market.load(root)
-    noon, eve = report_history()
+    if mk.holes:
+        print(f"::warning::taiwan-flows 缺 {len(mk.holes)} 個交易日：{'、'.join(mk.holes)}")
+    noon, eve = report_history(mk)
     tabs = {d: eve_tables(c) for d, c in eve.items()}
-    snaps = {
-        "eve_long": {d: [x["code"] for x in t[0]] for d, t in tabs.items()},
-        "eve_out": {d: [x["code"] for x in t[1]] for d, t in tabs.items()},
-        "pick2": snaps_from(root, "postmkt/data/pick2/daily/*.json",
-                            lambda j: [c for c, v in j["rows"].items() if (v.get("score") or 0) >= 80 and (v.get("n") or 0) >= 9]),
-        "ov_in": snaps_from(root, "postmkt/data/overview/daily/*.json", ov_side),
-        "ov_out": snaps_from(root, "postmkt/data/overview/daily/*.json", lambda j: ov_side(j["out"]) if j.get("out") else None),
-        "ich_long": snaps_from(root, "taiwan-stock-iching/data/pick/*.json", iching(["long"])),
-        "ich_short": snaps_from(root, "taiwan-stock-iching/data/pick/*.json", iching(["short_confirmed", "short_research"])),
-        "social": snaps_from(os.path.join(ROOT, "data"), "social/*.json",
-                             lambda j: None if j.get("fixture") else [c for c, v in (j.get("stocks") or {}).items() if v.get("n", 0) >= 3]),
+    pm, ic = os.path.join(root, "postmkt"), os.path.join(root, "taiwan-stock-iching")
+    got = {
+        "eve_long": ({d: [x["code"] for x in t[0]] for d, t in tabs.items()}, 0),
+        "eve_out": ({d: [x["code"] for x in t[1]] for d, t in tabs.items()}, 0),
+        "pick2": snaps_from(mk, pm, "data/pick2/daily", lambda j: [c for c, v in j["rows"].items() if (v.get("score") or 0) >= 80 and (v.get("n") or 0) >= 9]),
+        "ov_in": snaps_from(mk, pm, "data/overview/daily", ov_side),
+        "ov_out": snaps_from(mk, pm, "data/overview/daily", lambda j: ov_side(j["out"]) if j.get("out") else None),
+        "ich_long": snaps_from(mk, ic, "data/pick", iching(["long"])),
+        "ich_short": snaps_from(mk, ic, "data/pick", iching(["short_confirmed", "short_research"])),
+        "social": snaps_from(mk, ROOT, "data/social", lambda j: None if j.get("fixture") or not j.get("articles_n")
+                             else [c for c, v in (j.get("stocks") or {}).items() if v.get("n", 0) >= 3]),
     }
-    lists = [{"id": i, "name": n, "side": s, "due": due, "note": note, **score_list(mk, snaps[i], s, i in OTC_GAP)} for i, n, s, due, note in LISTS]
+    scores, _ = snaps_from(mk, pm, "data/pick2/daily", lambda j: {c: v["score"] for c, v in j["rows"].items() if v.get("score") is not None})
+    lists = [{"id": i, "name": n, "side": s, "due": due, "note": note, "late": got[i][1],
+              **score_list(mk, got[i][0], s, i in OTC_GAP, first=i.startswith("eve_"))} for i, n, s, due, note in LISTS]
     cache = {}
 
     def ohlc(c):
@@ -420,10 +484,10 @@ def build(root, net=True) -> dict:
         return cache[c]
     return {
         "schema": 1, "rule": RULE_VERSION, "data_to": mk.days[-1],
-        "generated_at": dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).isoformat(timespec="seconds"),
+        "generated_at": dt.datetime.now(TPE).isoformat(timespec="seconds"),
         "bad_window": list(BAD), "lists": lists,
         "bias": {"evening": bias_score(mk, eve, "sec-view"), "noon": bias_score(mk, noon, "sec-bias")},
-        "registered": {"evening_picks": eve_registered(mk, eve, ohlc), "pick2_ic": pick2_ic(mk, root), "pick2_track": pick2_track(root)},
+        "registered": {"evening_picks": eve_registered(mk, eve, ohlc), "pick2_ic": pick2_ic(mk, scores), "pick2_track": pick2_track(root)},
     }
 
 
