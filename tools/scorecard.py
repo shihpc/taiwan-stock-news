@@ -160,9 +160,10 @@ def git(repo, *a):
 
 
 def versions(repo, path) -> list:
-    """path（檔或目錄）的歷來版本，舊到新：[(檔名, commit, 台北時間)]。"""
+    """path（檔或目錄）的歷來版本，舊到新：[(檔名, commit, 台北時間)]。
+    只沿主線走（--first-parent -m）：時間以合進 main 為準，分支上先寫好但還沒上線的不算看得到。"""
     out, h, t = [], None, None
-    for ln in git(repo, "log", "--reverse", "--format=C %H %ct", "--name-status", "--no-renames", "--", path).splitlines():
+    for ln in git(repo, "log", "--reverse", "--first-parent", "-m", "--format=C %H %ct", "--name-status", "--no-renames", "--", path).splitlines():
         if ln.startswith("C "):
             _, h, t = ln.split()
             t = dt.datetime.fromtimestamp(int(t), TPE)

@@ -51,6 +51,22 @@ def test_only_versions_visible_before_entry_close(tmp_path):
     assert sc.snaps_from(market({"1111": [0.0] * 30}), str(tmp_path), "d", lambda j: j) == ({"2026-11-02": ["1", "2"], "2026-11-30": ["4"]}, 1)
 
 
+def test_branch_commit_counts_from_merge_time(tmp_path):
+    """分支上先寫好、進場後才合進 main 的，當時看不到。"""
+    _git(tmp_path, "init", "-q", "-b", "main")
+    (tmp_path / "d").mkdir()
+    (tmp_path / "x").write_text("x")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "base", when="2026-11-01T09:00:00+08:00")
+    _git(tmp_path, "checkout", "-qb", "b")
+    (tmp_path / "d" / "2026-11-02.json").write_text('["1"]')
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "list", when="2026-11-02T21:00:00+08:00")
+    _git(tmp_path, "checkout", "-q", "main")
+    _git(tmp_path, "merge", "-q", "--no-ff", "-m", "m", "b", when="2026-11-04T10:00:00+08:00")
+    assert sc.snaps_from(market({"1111": [0.0] * 30}), str(tmp_path), "d", lambda j: j) == ({}, 1)
+
+
 def test_market_load_treats_exdiv_halt_and_gap_as_missing(tmp_path):
     days = ["2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06"]
     (tmp_path / "taiwan-flow-live-v2/data/chain_daily").mkdir(parents=True)
