@@ -83,9 +83,10 @@ function render(c,us){
       const dl=$("dl",quiet?"mut":""),row=(k,v,m)=>{if(!v)return;const dd=$("dd","",v);if(m)dd.append($("span","sub",m));dl.append($("dt","",k),dd);};
       row(quiet?"沿用":"日盤",F.entry,F.entry_more);row("停損",F.stop);row("目標",F.target);row("部位",F.size);row("期限",F.deadline);
       if(!quiet)row("沒到","條件都沒到就不做");
-      dl.append($("dt","","夜盤"),$("dd","mut","見晚報"));
       s.append(dl);
     }
+    /* 夜盤計畫不上卡，一定要說；晚報改過午報計畫時（可能含手上部位的處理）講明 */
+    s.append($("p","mut","夜盤計畫"+(c.fixed?"與對午報計畫的修正，":"")+"見晚報"));
     root.append(s);
     if(!quiet){
       s=$("div","sec");s.append($("i","","個股（只列新列入，最多 3 檔）"));

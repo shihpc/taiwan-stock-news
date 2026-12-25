@@ -55,13 +55,6 @@ def split_first(s: str) -> tuple[str, str]:
     return (s[:m.start()].strip(), s[m.end():].strip(" ；。")) if m else (s.strip(), "")
 
 
-def day_deadline(s: str) -> str:
-    """出場期限：卡片只放日盤計畫，所以只丟掉「夜盤（新建的）多單／空單」那一句，其餘（含既有部位上限）照抄。"""
-    keep = [x.strip() for x in re.split(r"；|。", s) if x.strip()
-            and not (re.search(r"夜盤(新建的|成交的)?(多單|空單|單)", x) and "日盤單" not in x and "日盤多單" not in x and "日盤空單" not in x)]
-    return "；".join(keep) or s.strip(" ；。")
-
-
 def norm(s: str, md: list) -> str:
     """比對「有沒有變」用：去掉空白，並把本期與下一交易日的 M/D 換成記號（每天必變）；其他日期與分數照留。"""
     for i, x in enumerate(md):
@@ -75,7 +68,7 @@ def parse_side(blk: str, md0: str) -> dict:
         m = re.match(r"(夜盤|日盤|部位|目標|停損|出場期限|失效情境)(（[^）]*）)?：(.+)", text(x))
         if m:
             li[m.group(1)] = (m.group(2) or "", m.group(3).strip())
-    for k in ("日盤", "部位", "目標", "停損", "出場期限", "失效情境"):
+    for k in ("夜盤", "日盤", "部位", "目標", "停損", "出場期限", "失效情境"):
         if k not in li:
             raise CardError(f"期指策略缺「{k}」")
     m = need(re.search(r"(\d{1,2})/(\d{1,2})", li["日盤"][0]), "日盤日期")
@@ -84,10 +77,11 @@ def parse_side(blk: str, md0: str) -> dict:
             "entry": entry, "entry_more": more, "size": li["部位"][1].strip(" ；。"),
             "stop": li["停損"][1].strip(" ；。"),            # 停損常分段寫（不同進場價不同停損），整句照抄
             "target": li["目標"][1].strip(" ；。"),          # 整句照抄：第二種進場法的進場價可能就是第一目標
-            "deadline": day_deadline(li["出場期限"][1]),
+            "deadline": re.sub(r"^沿用午報(——|：|，)", "", li["出場期限"][1]).strip(" ；。"),        # 整句照抄：夜盤、既有部位與日盤單常寫在同一句，拆開會漏掉限制
             "risk": re.split(r"；|。", re.sub(r"（今日[^）]*）", "", li["失效情境"][1]), maxsplit=1)[0].strip(),
             "raw": [norm(li[k][1], [f"{m.group(1)}/{m.group(2)}", md0])
-                    for k in ("日盤", "部位", "目標", "停損", "出場期限", "失效情境")]}
+                    for k in ("夜盤", "日盤", "部位", "目標", "停損", "出場期限", "失效情境")],
+            "fixed": not re.search(r"相對午報：維持", text(blk))}
 
 
 def parse_picks(sec: str) -> list:
@@ -225,7 +219,7 @@ def build_glance(date: str, bias: str, src: dict) -> dict:
 # ---------- 組卡 ----------
 
 def plan_key(e: dict) -> list:
-    """判斷「計畫有沒有變」：傾向字樣＋有關那一側（觀望則兩側）的六個欄位原文，只有當期日期可以不同，其餘一字不差才算沒變。
+    """判斷「計畫有沒有變」：傾向字樣＋有關那一側（觀望則兩側）的七個欄位原文，只有當期日期可以不同，其餘一字不差才算沒變。
     寧可少說「不用動作」：只比價位會漏掉「守住」改「跌破」、多了前提這類語意變化。"""
     side = BIAS[e["bias"]]
     return [e["bias"]] + [e["plan"][x]["raw"] for x in ([side] if side else ["long", "short"])]
@@ -247,6 +241,7 @@ def build_card(e: dict, prev_card: dict | None, glance: dict, now: str) -> dict:
         "glance": glance,
         "action": not (plan_same and e["picks_ok"] and prev is not None and not new and not gone),
         "plan_same": plan_same,
+        "fixed": any(e["plan"][x]["fixed"] for x in ([side] if side else ["long", "short"])),
         "futures": {"side": side, "headline": HEADLINE[e["bias"]],
                     **({k: p[k] for k in ("entry", "entry_more", "stop", "target", "size", "deadline")} if p else {})},
         "plan_key": key,

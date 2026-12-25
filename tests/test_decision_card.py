@@ -51,7 +51,7 @@ def test_action_day():
     assert (f["side"], f["headline"], f["entry"], f["target"]) == (
         "long", "條件到了才小量做多", "開盤守住 37,970 並站穩 38,306 再進", "38,471，其次 38,650；再上看 39,100")
     assert f["entry_more"] == "或站上 38,471 後回測不破小量順勢。開在 38,650 以上不追"      # 限制與第二種進場法不得丟
-    assert f["deadline"] == "12/28 日盤單當日 13:45 前減半" and f["size"] == "小量"
+    assert f["deadline"] == "夜盤單 12/25 05:00 前出場；12/28 日盤單當日 13:45 前減半" and f["size"] == "小量"
     assert [x["code"] for x in c["stocks"]["new"]] == ["6446"] and c["stocks"]["same"] == 1
     assert c["stocks"]["new"][0]["entry"] == "1,395–1,440" and c["stocks"]["new"][0]["stop"] == "1,320"
     assert c["stocks"]["gone"] == [{"code": "3533", "name": "嘉澤"}]
@@ -99,10 +99,15 @@ def test_deadline_risk_size_change_is_a_change(a, b):
     assert card(page(**same).replace(a, b), prev_card())["action"] is True
 
 
-def test_deadline_drops_only_night_orders():
-    s = "沿用午報——今晚夜盤新建的多單 12/25 05:00 前出場；原有多單過連假至多留三分之一。12/28 日盤多單當日 13:45 前減半"
-    assert dc.day_deadline(s) == "原有多單過連假至多留三分之一；12/28 日盤多單當日 13:45 前減半"
-    assert dc.day_deadline("夜盤多單 05:00 前出場") == "夜盤多單 05:00 前出場"          # 全是夜盤就照抄，不留空
+def test_night_plan_change_is_a_change():
+    same = dict(picks=[pick("創意", "3443")], prev=("3443 創意",))
+    c = card(page(**same).replace("今晚）：略", "今晚）：手上多單先出清"), prev_card())
+    assert c["action"] is True and c["plan_same"] is False
+
+
+def test_correction_of_noon_plan_is_flagged():
+    assert card(page())["fixed"] is False
+    assert card(page().replace("相對午報：維持", "相對午報：修正（手上空單至少減半）", 1))["fixed"] is True
 
 
 def test_norm_keeps_meaningful_slashes():
