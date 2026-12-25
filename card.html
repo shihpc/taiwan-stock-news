@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; object-src 'none'">
+<title>每日決策卡</title>
+<style>
+  :root{--bg:#0b1120;--card:#16213a;--cell:#1d2b4a;--line:#2a3d63;--txt:#e6edf7;--muted:#9fb2cf;--up:#ff7b7b;--dn:#4ade80;--accent:#7db5ff;--warn:#fbbf24}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:transparent}
+  body{font-family:"Segoe UI","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--txt);line-height:1.45;font-size:15px}
+  /* 單獨開啟時才有底色；嵌在入口站時透明 */
+  html.solo{background:var(--bg)} html.solo body{padding:12px}
+  #card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;max-width:560px;margin:0 auto}
+  .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .hd b{font-size:1.1rem} .hd span,.mut{color:var(--muted);font-size:.8rem}
+  .warn{color:var(--warn);font-size:.85rem;margin-top:4px}
+  .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+  .c{background:var(--cell);border-radius:10px;padding:7px 9px;min-width:0}
+  .c i{display:block;font-style:normal;color:var(--muted);font-size:.74rem}
+  .c b{display:block;font-size:1.02rem;font-weight:650;white-space:nowrap}
+  .c em{display:block;font-style:normal;font-size:.74rem;color:var(--muted)}
+  .up{color:var(--up)!important}.dn{color:var(--dn)!important}
+  .line{margin-top:9px;font-weight:600}
+  .sec{border-top:1px solid var(--line);margin-top:11px;padding-top:9px}
+  .sec>i{display:block;font-style:normal;color:var(--muted);font-size:.8rem}
+  .big{font-size:1.15rem;font-weight:700}
+  dl{display:grid;grid-template-columns:3em 1fr;gap:2px 8px;margin-top:4px} dt{color:var(--muted)}
+  .stk{margin-top:4px} .stk b{font-size:1rem}
+  a{color:var(--accent);text-decoration:none}
+  .ft{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:11px;font-size:.78rem;color:var(--muted)}
+  @media (max-width:340px){.g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<section id="card" aria-live="polite"><p class="mut">載入中…</p></section>
+<script>
+"use strict";
+/* 每日決策卡（規格 docs/decision-card.md）：只顯示 data/card/latest.json，不研判、不重算。
+   外來字串一律 textContent，不拼 HTML。美股兩格另讀即時站 us.json：晚報出刊時美股還沒開盤，隔天早上打開要看到最新一場。 */
+const $=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e;};
+const num=v=>typeof v==="number"&&isFinite(v);
+const fmt=(v,d=0)=>v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const sgn=(v,d=0)=>(v>0?"+":v<0?"−":"")+fmt(Math.abs(v),d);
+const cls=v=>v>0?"up":v<0?"dn":"";
+const md=s=>/^\d{4}-\d\d-\d\d$/.test(s||"")?(+s.slice(5,7))+"/"+(+s.slice(8,10)):"";
+const wk=s=>"日一二三四五六"[new Date(s+"T00:00:00Z").getUTCDay()];
+const today=()=>new Date(Date.now()+8*36e5).toISOString().slice(0,10);
+function cell(g,label,main,sub,mainCls,subCls){
+  const c=$("div","c");c.append($("i","",label),$("b",mainCls||"",main||"未取得"));if(sub)c.append($("em",subCls||"",sub));g.append(c);
+}
+function glance(root,c,us){
+  const q=c.glance||{},g=$("div","g"),t=q.taiex,x=q.txf,i=q.inst,f=q.foreign_fut;
+  cell(g,"加權",t&&fmt(t.close),t&&sgn(t.chg)+"（"+sgn(t.pct,2)+"%）","",t&&cls(t.chg));
+  cell(g,"台指期",x&&fmt(x.close),x&&(num(x.chg)?sgn(x.chg):"")+(num(x.basis)?(x.basis>=0?" 正價差 ":" 逆價差 ")+fmt(Math.abs(x.basis)):""),"",x&&cls(x.chg));
+  cell(g,"三大法人現貨",i&&sgn(i.total)+" 億",i&&"外資 "+sgn(i.foreign)+" 億",i&&cls(i.total));
+  const short=f&&f.net<0,grow=f&&(short?f.chg<0:f.chg>0);
+  cell(g,"外資期貨",f&&(short?"淨空 ":"淨多 ")+fmt(Math.abs(f.net))+" 口",f&&num(f.chg)&&(f.chg===0?"和前日相同":(short?"空單":"多單")+(grow?"增 ":"減 ")+fmt(Math.abs(f.chg))),"",f&&cls(f.chg));
+  for(const [k,n] of [["sox","費半"],["tsm","台積電 ADR"]]){
+    const u=us[k];cell(g,n,u&&num(u.chg)?sgn(u.chg,1)+"%":null,u&&md(u.date)?"美股 "+md(u.date):"",u&&cls(u.chg));
+  }
+  root.append(g,$("p","line",q.line||""));
+}
+function render(c,us){
+  const root=document.getElementById("card");root.replaceChildren();
+  const hd=$("div","hd");hd.append($("b","",md(c.next_date)+"（"+wk(c.next_date)+"）決策卡"),$("span","","依 "+md(c.date)+" 晚報"));root.append(hd);
+  if(today()>c.next_date)root.append($("p","warn","新的晚報還沒出，這是 "+md(c.next_date)+" 的舊卡"));
+  glance(root,c,us);
+  const F=c.futures||{},S=c.stocks||{};
+  if(!c.action){
+    const s=$("div","sec");s.append($("p","big","今天不用動作"),$("p","","期指計畫和前一天相同，沒有新進個股"));
+    if(F.side){const d=$("p","mut","沿用："+F.entry+"，停損 "+F.stop+"，目標 "+F.target);s.append(d);}
+    root.append(s);
+  }else{
+    let s=$("div","sec");s.append($("i","","期指"),$("p","big",F.headline+(c.plan_same?"（和前一天相同）":"")));
+    if(F.side){
+      const dl=$("dl");for(const [k,v] of [["進場",F.entry],["停損",F.stop],["目標",F.target],["沒到","這筆不做"]])dl.append($("dt","",k),$("dd","",v));
+      s.append(dl);if(F.more_entry)s.append($("p","mut","另有第二種進場條件，見晚報"));
+    }
+    root.append(s);
+    s=$("div","sec");s.append($("i","","個股（只列新進，最多 3 檔）"));
+    if(!S.ok)s.append($("p","","晚報未取得今日名單"));
+    else{
+      if(!S.new.length)s.append($("p","","沒有新進"));
+      for(const x of S.new){const p=$("p","stk");p.append($("b","",x.name+" "+x.code),document.createTextNode("　進場 "+x.entry+"，停損 "+x.stop+(x.no_chase?"（漲多不追）":"")));s.append(p);}
+      const more=S.new_total-S.new.length,n=[];
+      if(more>0)n.push("另有 "+more+" 檔新進見晚報");
+      if(S.same)n.push("其他 "+S.same+" 檔和前一天相同");
+      if(S.gone.length)n.push("移出 "+S.gone.map(x=>x.name).join("、"));
+      if(n.length)s.append($("p","mut",n.join("；")));
+    }
+    root.append(s);
+    s=$("div","sec");s.append($("i","","一個風險"),$("p","",c.risk+(F.side?"，計畫作廢":"")));root.append(s);
+  }
+  const ft=$("div","ft"),a=$("a","","看完整晚報");a.href="./#tab=evening";a.target="_top";ft.append($("span","",c.label),a);root.append(ft);
+}
+function usOf(j){const o={};for(const g of (j&&j.groups)||[])for(const r of g.rows||[]){if(r.s==="^SOX")o.sox={chg:r.chg,date:r.d};if(r.s==="TSM")o.tsm={chg:r.chg,date:r.d};}return o;}
+const get=u=>fetch(u,{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json();});
+function tell(){if(parent!==window)parent.postMessage({t:"card-h",h:document.getElementById("card").offsetHeight+2},location.origin);}
+if(parent===window)document.documentElement.classList.add("solo");
+(async()=>{
+  try{
+    const c=await get("data/card/latest.json"),us={...((c.glance||{}).us||{})};
+    render(c,us);tell();
+    try{const n=usOf(await get("../taiwan-flow-live-v2/data/us.json"));let ch=0;
+      for(const k of ["sox","tsm"])if(n[k]&&num(n[k].chg)&&(!us[k]||(n[k].date||"")>(us[k].date||""))){us[k]=n[k];ch=1;}
+      if(ch)render(c,us);}catch(e){/* 讀不到就用卡片內的那一份 */}
+  }catch(e){document.getElementById("card").replaceChildren($("p","mut","決策卡讀取失敗，請直接看每日晚報"));}
+  tell();addEventListener("resize",tell);
+})();
+</script>
+</body>
+</html>

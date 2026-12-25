@@ -248,8 +248,12 @@ push 到 main，手改規則同晨報（改版要同步改下方對應的產製�
    `</body>` 前的 postMessage script（`t:"evening-h"`）原樣保留。守門 `tests/test_daily_evening.py`
    （反向測試用凍結樣本 `tests/fixtures/evening_sample.html`）。
 5. **只准改 `daily-evening.html`**；休市日不產製；產製失敗不覆蓋前一期。
+6. **決策卡契約**：push 後 `build-card.yml` 會把本頁濃縮成入口站的「每日決策卡」（`card.html`）。日盤進場條件、停損、失效情境
+   **最重要的一項寫在第一句**，標記見 `docs/decision-card.md` §3；push 前一併跑 `python -m pytest tests/test_decision_card.py -q`。
 
 ## 跨 repo 依賴
+
+- 入口站 `shihpc.github.io` 以 iframe 載入本站 `card.html`（訊息契約 `{t:"card-h", h:<數字>}`）；改檔名或訊息型別＝跨站變更
 
 - 每日午報產製讀 taiwan-flows `data/totals.json`（`rows[日期].tse｜otc.*_net_k`）、`data/futures/<YYYYMMDD>.json`
   與 taiwan-flow-live-v2 `data/twse_holidays.json`（產製 session 讀，前端不讀）

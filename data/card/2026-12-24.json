@@ -1,0 +1,79 @@
+{
+ "schema": 1,
+ "date": "2026-12-24",
+ "next_date": "2026-12-28",
+ "generated_at": "2026-12-25T08:02:54+08:00",
+ "label": "AI 研判，未經回測，非保證",
+ "bias": "觀望偏多",
+ "glance": {
+  "taiex": {
+   "close": 38040.02,
+   "chg": 768.89,
+   "pct": 2.06
+  },
+  "txf": null,
+  "inst": {
+   "total": 223.79,
+   "foreign": 253.0
+  },
+  "foreign_fut": {
+   "net": -99484,
+   "chg": -881
+  },
+  "us": {
+   "sox": {
+    "chg": -0.9,
+    "date": "2026-12-24"
+   },
+   "tsm": {
+    "chg": -0.5,
+    "date": "2026-12-24"
+   }
+  },
+  "line": "觀望偏多，法人買超，外資期貨空單增加"
+ },
+ "action": true,
+ "plan_same": false,
+ "futures": {
+  "side": "long",
+  "headline": "條件到了才小量做多",
+  "entry": "開盤守住 37,970 並站穩 38,306 再進",
+  "more_entry": true,
+  "stop": "跌破 37,777",
+  "target": "38,471"
+ },
+ "plan_key": [
+  "long",
+  [
+   "37,970",
+   "38,306"
+  ],
+  [
+   "37,777"
+  ],
+  [
+   "38,471"
+  ]
+ ],
+ "stocks": {
+  "ok": true,
+  "new": [
+   {
+    "code": "6446",
+    "name": "藥華藥",
+    "entry": "1,395–1,440",
+    "stop": "1,320",
+    "no_chase": false
+   }
+  ],
+  "new_total": 1,
+  "same": 7,
+  "gone": [
+   {
+    "code": "3533",
+    "name": "嘉澤"
+   }
+  ]
+ },
+ "risk": "川普簽署法案，或放任法案自動生效"
+}
