@@ -1,0 +1,64 @@
+name: build scorecard
+
+# 名單成績單（docs/scorecard.md）：每週六早上算一次，只記分、不改名單、不呼叫任何 LLM。
+on:
+  schedule:
+    - cron: "20 1 * * 6"        # 週六 09:20 台北
+  push:
+    branches: [main]
+    paths:
+      - "tools/scorecard.py"
+      - ".github/workflows/build-score.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: build-score
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0            # 午報、晚報各期原文從 git 歷史讀
+          filter: blob:none
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 取其他 repo 的公開資料（只取需要的目錄；要完整歷史，才能取「當時看得到的版本」）
+        run: |
+          get() { git clone -q --filter=blob:none --sparse "https://github.com/${GITHUB_REPOSITORY_OWNER}/$1.git" "$RUNNER_TEMP/src/$1" && git -C "$RUNNER_TEMP/src/$1" sparse-checkout set --no-cone "${@:2}"; }
+          mkdir -p "$RUNNER_TEMP/src"
+          get taiwan-flows '/data/daily/'
+          get taiwan-flow-live-v2 '/data/chain_daily/'
+          get postmkt '/data/pick2/'
+          get taiwan-stock-iching '/data/pick/'
+      - name: Build score（只用標準庫）
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}   # 只用來抓晚報個股與加權指數的開高低收
+        run: python tools/scorecard.py --root "$RUNNER_TEMP/src"
+      - name: Commit data/score
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/score
+          if git diff --cached --quiet; then echo "data/score 無變化"; exit 0; fi
+          git commit -m "scorecard $(date -u '+%Y-%m-%d %H:%M UTC')"
+          pushed=0
+          for i in 1 2 3 4 5; do
+            if git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin HEAD:"${GITHUB_REF_NAME}"; then pushed=1; break; fi
+            git rebase --abort 2>/dev/null || true
+            sleep 4
+          done
+          if [ "$pushed" != "1" ]; then echo "::error::push failed after 5 retries"; exit 1; fi
+      - name: Notify failure
+        if: failure() || cancelled()
+        uses: ./.github/actions/notify-failure
+        with:
+          pipeline: news-score

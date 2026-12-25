@@ -104,7 +104,8 @@ function render(c,us){
     }
     s=$("div","sec");s.append($("i","","一個風險"),$("p","",c.risk+(F.side?"，計畫作廢":"")));root.append(s);
   }
-  const ft=$("div","ft"),a=$("a","","看完整晚報");a.href="./#tab=evening";a.target="_top";ft.append($("span","",c.label),a);root.append(ft);
+  const ft=$("div","ft"),a=$("a","","看完整晚報");a.href="./#tab=evening";a.target="_top";const b=$("a","","名單成績單");b.href="score.html";b.target="_top";
+  ft.append($("span","",c.label),b,a);root.append(ft);
 }
 function usOf(j){const o={};for(const g of (j&&j.groups)||[])for(const r of g.rows||[]){if(r.s==="^SOX")o.sox={chg:r.chg,date:r.d};if(r.s==="TSM")o.tsm={chg:r.chg,date:r.d};}return o;}
 const get=u=>fetch(u,{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json();});

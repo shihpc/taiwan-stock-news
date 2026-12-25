@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; object-src 'none'">
+<title>名單成績單</title>
+<style>
+  :root{--bg:#0b1120;--card:#16213a;--line:#2a3d63;--txt:#e6edf7;--muted:#9fb2cf;--accent:#7db5ff;--ok:#7dd3fc;--warn:#fbbf24}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);font-family:"Segoe UI","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--txt);line-height:1.5;font-size:15px;padding:12px}
+  main{max-width:640px;margin:0 auto}
+  h1{font-size:1.2rem} h2{font-size:1rem;margin:18px 0 6px}
+  .mut{color:var(--muted);font-size:.84rem} .warn{color:var(--warn);font-size:.84rem;margin-top:4px}
+  .c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-top:9px}
+  .c>b{display:block}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+  .two i{display:block;font-style:normal;color:var(--muted);font-size:.78rem}
+  .two span{font-weight:650} .hit{color:var(--ok)} .no{color:var(--muted)}
+  details{margin-top:7px} summary{color:var(--accent);font-size:.84rem;cursor:pointer}
+  li{margin:3px 0 0 1.1em;font-size:.86rem} a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+<main id="m" aria-live="polite"><p class="mut">載入中…</p></main>
+<script>
+"use strict";
+/* 名單成績單（規格 docs/scorecard.md）：只顯示 data/score/latest.json。外來字串一律 textContent。 */
+const $=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e;};
+const num=v=>typeof v==="number"&&isFinite(v);
+const sg=(v,d)=>{const s=Math.abs(v).toFixed(d);return (+s===0?"":v>0?"+":"−")+s;};
+const pc=(v,d=1)=>num(v)?sg(v*100,d)+"%":"無";
+const p0=v=>num(v)?Math.round(v*100)+"%":"無";
+const ul=a=>{const u=$("ul");for(const s of a)if(s)u.append($("li","",s));return u;};
+function listCard(x){
+  const c=$("div","c"),r=x.read||{},m=x.move||{},t=$("div","two"),strong=s=>s==="樣本不足"||s==="沒有方向主張"?"no":"";
+  c.append($("b","",x.name));
+  for(const [k,v,sub] of [["有沒有大動",r.move,m.n?p0(m.rate)+"，同期一般股票 "+p0(m.base):"還沒有到期的樣本"],
+                          ["方向對不對",r.dir,x.d5.n?"5 日比大盤 "+pc(x.d5.excess):"還沒有到期的樣本"]]){
+    const d=$("div");d.append($("i","",k),$("span",strong(v),v),$("i","",sub));t.append(d);
+  }
+  c.append(t);
+  const de=$("details"),h=(k,n)=>{const o=x[k];return o.n?n+" 日："+o.n+" 筆，分布在 "+o.days+" 個進場日，平均比大盤 "+pc(o.excess)+"（扣掉跟著大盤漲跌的部分是 "+pc(o.adj)+"），"+(x.side<0?"輸":"贏")+"大盤的占 "+p0(o.win)+"；前半段 "+pc(o.halves[0])+"、後半段 "+pc(o.halves[1]):n+" 日：還沒有到期的樣本";};
+  de.append($("summary","","細節"),ul([x.note,x.from?"名單從 "+x.from+" 到 "+x.to+"，共 "+x.snapshots+" 天，新上榜 "+x.entries+" 筆":"還沒有名單",h("d5",5),h("d20",20),
+    (x.gaps||[]).length?"中間缺 "+x.gaps.length+" 個交易日沒有名單":"",x.late?"有 "+x.late+" 天的名單是事後才補上的，不計入":"",
+    x.in_bad_window?"其中 "+x.in_bad_window+" 筆落在 12/16 到 12/24，當時上櫃股缺漏，名單可能不完整":"","這份名單的驗證期限是 "+x.due]));
+  c.append(de);return c;
+}
+function biasLine(n,b){return n+"：有方向的 "+b.n+" 期，對 "+b.hit+" 期（共 "+b.issues+" 期，其中 "+b.up_days+" 期隔天上漲）";}
+function render(o){
+  const m=document.getElementById("m");m.replaceChildren();
+  m.append($("h1","","名單成績單"),$("p","mut","價格資料到 "+o.data_to+"。新上榜隔一個交易日收盤起算，大動＝5 日內和大盤差到 10%"),
+    $("p","warn","樣本都還短，而且集中在同一段行情。8 份名單一起看，光靠運氣也可能有一份過關；「目前對」不代表以後對"),
+    $("p","mut","「看不出差別」「還看不出」是現有樣本還分不出來，不是證明沒用"));
+  for(const x of o.lists)m.append(listCard(x));
+  m.append($("h2","","三報的大盤傾向"));let c=$("div","c");
+  c.append(ul([biasLine("晚報整體傾向",o.bias.evening),biasLine("午報期指傾向",o.bias.noon),"觀望不算有方向。期數太少，先不下判讀","午報「每個事件的傾向對不對」要逐一比對事件，還沒算，期限 2027-02-01"]));m.append(c);
+  const R=o.registered,e=R.evening_picks,I=R.pick2_ic,T=R.pick2_track;
+  const ev=(n,s,k)=>n+"："+(s.n?s.n+" 筆，次日開盤起 5 日比大盤 "+pc(s.excess)+"，"+k+"大盤 "+p0(s.win):s.missing_px?"價格沒抓到，這次沒有結果":"還沒有到期的樣本")
+    +(s.n&&s.missing_px?"（另有 "+s.missing_px+" 筆缺價格）":"")+(s.first&&s.n?"；先碰停損 "+s.first.stop+"、先漲 8% "+s.first.up8+"、都沒有 "+s.first.none+(s.first.no_stop?"、沒有停損價 "+s.first.no_stop:""):"");
+  const ic=(k,n)=>I[k].days?n+" 日："+I[k].days+" 天，平均 "+sg(I[k].ic,2)+"，為正的天數 "+p0(I[k].pos):n+" 日：還沒有到期的樣本";
+  m.append($("h2","","上線時就訂好的驗證"));c=$("div","c");
+  c.append(ul([ev("晚報流入側",e.long,"贏"),ev("晚報流出側",e.out,"輸"),
+    "選股二總分高的，之後漲得比較多嗎（+1 完全一致，0 無關，−1 相反）："+[ic("d5",5),ic("d20",20),ic("d60",60)].join("；"),
+    T.n?"選股二自動追蹤 "+T.n+" 檔，從入選當天收盤算起，平均比同期候選股多 "+pc(T.excess)+"，途中從高點最多平均跌 "+pc(Math.abs(T.mdd)).replace("+","")+(T.deleted?"；另有 "+T.deleted+" 檔已停止追蹤，沒算進來":""):"選股二追蹤：沒有資料"]));m.append(c);
+  const f=$("p","mut");f.style.marginTop="14px";const a=$("a","","回每日晚報");a.href="./#tab=evening";f.append(document.createTextNode("歷史表現不保證未來結果。產生時間 "+(o.generated_at||"").slice(0,16).replace("T"," ")+"　"),a);m.append(f);
+}
+fetch("data/score/latest.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json();}).then(render)
+  .catch(()=>document.getElementById("m").replaceChildren($("p","mut","成績單讀取失敗，請稍後再試")));
+</script>
+</body>
+</html>
