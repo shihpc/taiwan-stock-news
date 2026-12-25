@@ -77,12 +77,13 @@ function render(c,us){
   }else{
     let s=$("div","sec");
     const quiet=!c.action;
-    if(quiet)s.append($("p","big","今天不用動作"),$("p","","期指計畫和名單都和前一天相同"));
-    else s.append($("i","","期指"),$("p","big",F.headline+(c.plan_same?"（和前一天相同）":"")));
+    if(quiet)s.append($("p","big","今天不用動作"),$("p","","期指計畫和上一期相同，名單也沒有增減。手上個股的停損可能有更新，見晚報"));
+    else s.append($("i","","期指"),$("p","big",F.headline+(c.plan_same?"（和上一期相同）":"")));
     if(F.side){
       const dl=$("dl",quiet?"mut":""),row=(k,v,m)=>{if(!v)return;const dd=$("dd","",v);if(m)dd.append($("span","sub",m));dl.append($("dt","",k),dd);};
-      row(quiet?"沿用":"進場",F.entry,F.entry_more);row("停損",F.stop);row("目標",F.target);row("部位",F.size);row("期限",F.deadline);
+      row(quiet?"沿用":"日盤",F.entry,F.entry_more);row("停損",F.stop);row("目標",F.target);row("部位",F.size);row("期限",F.deadline);
       if(!quiet)row("沒到","條件都沒到就不做");
+      dl.append($("dt","","夜盤"),$("dd","mut","見晚報"));
       s.append(dl);
     }
     root.append(s);

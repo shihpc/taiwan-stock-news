@@ -48,7 +48,8 @@ def test_action_day():
     c = card(page())
     assert (c["date"], c["next_date"], c["action"]) == ("2026-12-24", "2026-12-28", True)
     f = c["futures"]
-    assert (f["side"], f["headline"], f["entry"], f["target"]) == ("long", "條件到了才小量做多", "開盤守住 37,970 並站穩 38,306 再進", "38,471")
+    assert (f["side"], f["headline"], f["entry"], f["target"]) == (
+        "long", "條件到了才小量做多", "開盤守住 37,970 並站穩 38,306 再進", "38,471，其次 38,650；再上看 39,100")
     assert f["entry_more"] == "或站上 38,471 後回測不破小量順勢。開在 38,650 以上不追"      # 限制與第二種進場法不得丟
     assert f["deadline"] == "12/28 日盤單當日 13:45 前減半" and f["size"] == "小量"
     assert [x["code"] for x in c["stocks"]["new"]] == ["6446"] and c["stocks"]["same"] == 1
@@ -90,6 +91,24 @@ def test_no_action_only_when_nothing_changed():
     w = {**card(page("觀望")), "date": "2026-12-23", "next_date": "2026-12-24"}
     assert card(page("觀望", **same), w)["action"] is False
     assert card(page("觀望", long_day="開盤守住 37,000 再進", **same), w)["action"] is True   # 觀望日也要比兩側價位
+
+
+@pytest.mark.parametrize("a,b", [("當日 13:45 前減半", "當日開盤全數出場"), ("川普簽署法案，或放任", "法案已簽署，或放任"), ("小量", "1/3 口")])
+def test_deadline_risk_size_change_is_a_change(a, b):
+    same = dict(picks=[pick("創意", "3443")], prev=("3443 創意",))
+    assert card(page(**same).replace(a, b), prev_card())["action"] is True
+
+
+def test_deadline_drops_only_night_orders():
+    s = "沿用午報——今晚夜盤新建的多單 12/25 05:00 前出場；原有多單過連假至多留三分之一。12/28 日盤多單當日 13:45 前減半"
+    assert dc.day_deadline(s) == "原有多單過連假至多留三分之一；12/28 日盤多單當日 13:45 前減半"
+    assert dc.day_deadline("夜盤多單 05:00 前出場") == "夜盤多單 05:00 前出場"          # 全是夜盤就照抄，不留空
+
+
+def test_norm_keeps_meaningful_slashes():
+    n = lambda s: dc.norm(s, ["12/28", "12/24"])  # noqa: E731
+    assert n("12/28 前") == dc.norm("12/29 前", ["12/29", "12/28"])
+    assert n("部位 1/2") != n("部位 1/3") and n("38,500/38,700") != n("38,520/37,700") and n("12/23 PCE") != n("12/25 PCE")
 
 
 def test_split_stop_kept_whole():
@@ -175,7 +194,7 @@ def test_current_evening_is_parseable():
     with open(EVENING, encoding="utf-8") as f:
         c = card(f.read())
     if c["futures"]["side"]:
-        assert all(c["futures"][k] and len(c["futures"][k]) <= 80 for k in ("entry", "stop", "target", "deadline"))
+        assert all(c["futures"][k] and len(c["futures"][k]) <= 160 for k in ("entry", "stop", "target", "deadline"))
     assert c["risk"] and len(c["risk"]) <= 80
 
 

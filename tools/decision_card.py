@@ -56,17 +56,20 @@ def split_first(s: str) -> tuple[str, str]:
 
 
 def day_deadline(s: str) -> str:
-    """出場期限裡和日盤有關的句子；分不出來就整段照抄。"""
-    hit = [x.strip() for x in re.split(r"；|。", s) if "日盤" in x]
-    return "；".join(hit) or s.strip(" ；。")
+    """出場期限：卡片只放日盤計畫，所以只丟掉「夜盤（新建的）多單／空單」那一句，其餘（含既有部位上限）照抄。"""
+    keep = [x.strip() for x in re.split(r"；|。", s) if x.strip()
+            and not (re.search(r"夜盤(新建的|成交的)?(多單|空單|單)", x) and "日盤單" not in x and "日盤多單" not in x and "日盤空單" not in x)]
+    return "；".join(keep) or s.strip(" ；。")
 
 
-def norm(s: str) -> str:
-    """比對「有沒有變」用：去掉空白與日期，其餘一字不差才算相同。"""
-    return re.sub(r"\s+|\d{1,2}/\d{1,2}", "", s)
+def norm(s: str, md: list) -> str:
+    """比對「有沒有變」用：去掉空白，並把本期與下一交易日的 M/D 換成記號（每天必變）；其他日期與分數照留。"""
+    for i, x in enumerate(md):
+        s = re.sub(r"(?<![\d,/])%s(?![\d/])" % re.escape(x), f"<D{i}>", s)
+    return re.sub(r"\s+", "", s)
 
 
-def parse_side(blk: str) -> dict:
+def parse_side(blk: str, md0: str) -> dict:
     li = {}
     for x in re.findall(r"<li>(.*?)</li>", blk, re.S):
         m = re.match(r"(夜盤|日盤|部位|目標|停損|出場期限|失效情境)(（[^）]*）)?：(.+)", text(x))
@@ -80,10 +83,11 @@ def parse_side(blk: str) -> dict:
     return {"next_md": (int(m.group(1)), int(m.group(2))),
             "entry": entry, "entry_more": more, "size": li["部位"][1].strip(" ；。"),
             "stop": li["停損"][1].strip(" ；。"),            # 停損常分段寫（不同進場價不同停損），整句照抄
-            "target": re.split(r"，|；|。", li["目標"][1], maxsplit=1)[0].strip(),
+            "target": li["目標"][1].strip(" ；。"),          # 整句照抄：第二種進場法的進場價可能就是第一目標
             "deadline": day_deadline(li["出場期限"][1]),
             "risk": re.split(r"；|。", re.sub(r"（今日[^）]*）", "", li["失效情境"][1]), maxsplit=1)[0].strip(),
-            "raw": [norm(li[k][1]) for k in ("日盤", "部位", "目標", "停損")]}
+            "raw": [norm(li[k][1], [f"{m.group(1)}/{m.group(2)}", md0])
+                    for k in ("日盤", "部位", "目標", "停損", "出場期限", "失效情境")]}
 
 
 def parse_picks(sec: str) -> list:
@@ -122,7 +126,7 @@ def parse_evening(html: str) -> dict:
     sides = re.findall(r'<div class="side">(.*?)</ul>', section(cur, "sec-plan"), re.S)
     if len(sides) != 2:
         raise CardError(f"期指策略應有兩欄，實得 {len(sides)}")
-    plan = {"long": parse_side(sides[0]), "short": parse_side(sides[1])}
+    plan = {k: parse_side(x, f"{date.month}/{date.day}") for k, x in zip(("long", "short"), sides)}
     mo, d = plan["long"]["next_md"]
     nxt = dt.date(date.year + (mo < date.month), mo, d)
     if not 0 < (nxt - date).days <= 14:
@@ -221,7 +225,7 @@ def build_glance(date: str, bias: str, src: dict) -> dict:
 # ---------- 組卡 ----------
 
 def plan_key(e: dict) -> list:
-    """判斷「計畫有沒有變」：傾向字樣＋有關那一側（觀望則兩側）的日盤、部位、目標、停損原文，去掉日期後一字不差才算沒變。
+    """判斷「計畫有沒有變」：傾向字樣＋有關那一側（觀望則兩側）的六個欄位原文，只有當期日期可以不同，其餘一字不差才算沒變。
     寧可少說「不用動作」：只比價位會漏掉「守住」改「跌破」、多了前提這類語意變化。"""
     side = BIAS[e["bias"]]
     return [e["bias"]] + [e["plan"][x]["raw"] for x in ([side] if side else ["long", "short"])]
