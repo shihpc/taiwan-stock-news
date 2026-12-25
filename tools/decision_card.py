@@ -23,11 +23,10 @@ import evening_data as ev  # noqa: E402
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LABEL = "AI 研判，未經回測，非保證"
 BIAS = {"偏多": "long", "觀望偏多": "long", "觀望": None, "觀望偏空": "short", "偏空": "short"}
-HEADLINE = {"偏多": "條件到了才做多", "觀望偏多": "條件到了才小量做多", "觀望": "先不做，等方向",
+HEADLINE = {"偏多": "條件到了才做多", "觀望偏多": "條件到了才小量做多", "觀望": "觀望，兩側條件見晚報",
             "觀望偏空": "條件到了才小量做空", "偏空": "條件到了才做空"}
 MAX_NEW = 3
 WEEK = "一二三四五六日"
-NUM_RE = re.compile(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?")
 
 
 class CardError(RuntimeError):
@@ -49,9 +48,22 @@ def section(html: str, sid: str) -> str:
     return need(re.search(r'<section[^>]*id="%s"[^>]*>(.*?)</section>' % sid, html, re.S), sid).group(1)
 
 
-def first_clause(s: str) -> str:
-    """取第一個條件：遇全形分號、句號或「，或」就截。半形逗號是千分位，不受影響。"""
-    return re.split(r"；|。|，或", s, maxsplit=1)[0].strip()
+def split_first(s: str) -> tuple[str, str]:
+    """(第一個條件, 其餘原文)。遇全形分號、句號或「，或」就分段；半形逗號是千分位，不受影響。
+    其餘原文一定要跟著上卡：裡面有「開在 X 以上不追」這類限制與第二種進場法，丟掉會讓人下錯單。"""
+    m = re.search(r"；|。|，(?=或)", s)
+    return (s[:m.start()].strip(), s[m.end():].strip(" ；。")) if m else (s.strip(), "")
+
+
+def day_deadline(s: str) -> str:
+    """出場期限裡和日盤有關的句子；分不出來就整段照抄。"""
+    hit = [x.strip() for x in re.split(r"；|。", s) if "日盤" in x]
+    return "；".join(hit) or s.strip(" ；。")
+
+
+def norm(s: str) -> str:
+    """比對「有沒有變」用：去掉空白與日期，其餘一字不差才算相同。"""
+    return re.sub(r"\s+|\d{1,2}/\d{1,2}", "", s)
 
 
 def parse_side(blk: str) -> dict:
@@ -60,16 +72,18 @@ def parse_side(blk: str) -> dict:
         m = re.match(r"(夜盤|日盤|部位|目標|停損|出場期限|失效情境)(（[^）]*）)?：(.+)", text(x))
         if m:
             li[m.group(1)] = (m.group(2) or "", m.group(3).strip())
-    for k in ("日盤", "目標", "停損", "失效情境"):
+    for k in ("日盤", "部位", "目標", "停損", "出場期限", "失效情境"):
         if k not in li:
             raise CardError(f"期指策略缺「{k}」")
     m = need(re.search(r"(\d{1,2})/(\d{1,2})", li["日盤"][0]), "日盤日期")
+    entry, more = split_first(li["日盤"][1])
     return {"next_md": (int(m.group(1)), int(m.group(2))),
-            "entry": first_clause(li["日盤"][1]),
-            "more_entry": bool(re.search(r"(；|，)或", li["日盤"][1])),     # 晚報另有第二種進場條件，卡片只提示、不展開
-            "stop": first_clause(li["停損"][1]),
+            "entry": entry, "entry_more": more, "size": li["部位"][1].strip(" ；。"),
+            "stop": li["停損"][1].strip(" ；。"),            # 停損常分段寫（不同進場價不同停損），整句照抄
             "target": re.split(r"，|；|。", li["目標"][1], maxsplit=1)[0].strip(),
-            "risk": re.split(r"；|。", re.sub(r"（今日[^）]*）", "", li["失效情境"][1]), maxsplit=1)[0].strip()}
+            "deadline": day_deadline(li["出場期限"][1]),
+            "risk": re.split(r"；|。", re.sub(r"（今日[^）]*）", "", li["失效情境"][1]), maxsplit=1)[0].strip(),
+            "raw": [norm(li[k][1]) for k in ("日盤", "部位", "目標", "停損")]}
 
 
 def parse_picks(sec: str) -> list:
@@ -126,17 +140,20 @@ def glance_line(bias: str, spot, fut) -> str:
     if spot is not None:
         parts.append("法人現貨買賣接近持平" if abs(spot) < 20 else ("法人買超" if spot > 0 else "法人賣超"))
     if fut and fut.get("net") is not None and fut.get("chg") is not None:
-        side = "空單" if fut["net"] < 0 else "多單"
-        up = fut["chg"] < 0 if fut["net"] < 0 else fut["chg"] > 0
-        parts.append(f"外資期貨{side}{'持平' if fut['chg'] == 0 else ('增加' if up else '減少')}")
+        net, prev = fut["net"], fut["net"] - fut["chg"]
+        if net * prev < 0:
+            parts.append("外資期貨由淨多轉淨空" if net < 0 else "外資期貨由淨空轉淨多")
+        else:
+            side = "空單" if min(net, prev) < 0 else "多單"
+            parts.append(f"外資期貨{side}{'持平' if net == prev else ('增加' if abs(net) > abs(prev) else '減少')}")
     return "，".join(parts)
 
 
-def get_json(url: str):
+def get_json(url: str, headers: dict | None = None):
     try:
-        with urllib.request.urlopen(url, timeout=40) as r:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=headers or {}), timeout=40) as r:
             return json.loads(r.read().decode("utf-8"))
-    except Exception as e:  # noqa: BLE001  只印類型，不印網址（FinMind 網址含 token）
+    except Exception as e:  # noqa: BLE001  只印類型，不印例外內容
         print(f"[decision_card] 取不到（{type(e).__name__}）", file=sys.stderr)
         return None
 
@@ -155,8 +172,8 @@ def fetch_txf(date: str):
     tok = os.environ.get("FINMIND_TOKEN", "")
     if not tok:
         return None
-    q = urllib.parse.urlencode({"dataset": "TaiwanFuturesDaily", "data_id": "TX", "start_date": date, "end_date": date, "token": tok})
-    return pick_txf((get_json("https://api.finmindtrade.com/api/v4/data?" + q) or {}).get("data"), date)
+    q = urllib.parse.urlencode({"dataset": "TaiwanFuturesDaily", "data_id": "TX", "start_date": date, "end_date": date})
+    return pick_txf((get_json("https://api.finmindtrade.com/api/v4/data?" + q, {"Authorization": "Bearer " + tok}) or {}).get("data"), date)
 
 
 def pick_us(us) -> dict:
@@ -168,28 +185,46 @@ def pick_us(us) -> dict:
     return out
 
 
+def safe(fn):
+    """速覽任一格的來源格式變了，只讓那一格「未取得」，不拖垮整張卡。"""
+    try:
+        return fn()
+    except (TypeError, KeyError, AttributeError, ValueError, IndexError) as e:
+        print(f"[decision_card] 速覽欄位格式不符（{type(e).__name__}）", file=sys.stderr)
+        return None
+
+
 def build_glance(date: str, bias: str, src: dict) -> dict:
-    ds = src.get("daysummary") or {}
-    tse = (ds.get("index") or {}).get("tse") if ds.get("date") == date else None
+    num = lambda *v: all(isinstance(x, (int, float)) for x in v)  # noqa: E731
+
+    def taiex():
+        ds = src.get("daysummary") or {}
+        t = ds["index"]["tse"] if ds.get("date") == date else None
+        return {"close": t["val"], "chg": t["chgP"], "pct": t["chg"]} if t and num(t["val"], t["chgP"], t["chg"]) else None
+
+    def inst():
+        sp = ((src.get("evening") or {}).get("inst_spot") or {}).get("tse")
+        return {"total": sp["total"], "foreign": sp["foreign"]} if sp and num(sp["total"], sp["foreign"]) else None
+
+    def foreign_fut():
+        f = (src.get("evening") or {}).get("futures") or {}
+        net, chg = (f.get("cur") or {}).get("foreign_tx"), (f.get("chg") or {}).get("foreign_tx")
+        return {"net": net, "chg": chg if num(chg) else None} if num(net) else None
+
+    tx, ix, ff = safe(taiex), safe(inst), safe(foreign_fut)
     txf = src.get("txf")
-    sp = ((src.get("evening") or {}).get("inst_spot") or {}).get("tse")
-    f = (src.get("evening") or {}).get("futures") or {}
-    fut = {"net": (f.get("cur") or {}).get("foreign_tx"), "chg": (f.get("chg") or {}).get("foreign_tx")}
-    return {
-        "taiex": {"close": tse["val"], "chg": tse["chgP"], "pct": tse["chg"]} if tse else None,
-        "txf": {**txf, "basis": round(txf["close"] - tse["val"], 1) if tse else None} if txf else None,
-        "inst": {"total": sp["total"], "foreign": sp["foreign"]} if sp else None,
-        "foreign_fut": fut if fut["net"] is not None else None,
-        "us": pick_us(src.get("us")),
-        "line": glance_line(bias, sp["total"] if sp else None, fut),
-    }
+    return {"taiex": tx, "txf": {**txf, "basis": round(txf["close"] - tx["close"], 1) if tx else None} if txf else None,
+            "inst": ix, "foreign_fut": ff, "us": safe(lambda: pick_us(src.get("us"))) or {},
+            "line": glance_line(bias, ix["total"] if ix else None, ff)}
 
 
 # ---------- 組卡 ----------
 
-def plan_key(side, p) -> list:
-    """判斷「計畫有沒有變」：方向＋進場、停損、目標裡的價位。文字換句話說不算變。"""
-    return [side] + [NUM_RE.findall(p[k]) for k in ("entry", "stop", "target")] if side else [None]
+def plan_key(e: dict) -> list:
+    """判斷「計畫有沒有變」：傾向字樣＋有關那一側（觀望則兩側）的日盤、部位、目標、停損原文，去掉日期後一字不差才算沒變。
+    寧可少說「不用動作」：只比價位會漏掉「守住」改「跌破」、多了前提這類語意變化。"""
+    side = BIAS[e["bias"]]
+    return [e["bias"]] + [e["plan"][x]["raw"] for x in ([side] if side else ["long", "short"])]
 
 
 def build_card(e: dict, prev_card: dict | None, glance: dict, now: str) -> dict:
@@ -198,21 +233,22 @@ def build_card(e: dict, prev_card: dict | None, glance: dict, now: str) -> dict:
     codes = {x["code"]: x["name"] for x in e["longs"]}
     prev = e["prev_longs"]
     new = [x for x in e["longs"] if prev is not None and x["code"] not in prev]
-    key = plan_key(side, p)
-    # 前一張必須就是上一期：以個股存檔對得上來認，避免中間漏一期還說「和昨天相同」
+    gone = [{"code": c, "name": n} for c, n in (prev or {}).items() if c not in codes] if e["picks_ok"] else []
+    key = plan_key(e)
+    # 前一張必須就是上一期（它的適用日＝本期刊頭日），避免中間漏一期還說「和前一天相同」
     same_prev = bool(prev_card and prev_card["date"] < e["date"] and prev_card.get("next_date") == e["date"])
     plan_same = same_prev and prev_card.get("plan_key") == key
     return {
         "schema": 1, "date": e["date"], "next_date": e["next_date"], "generated_at": now, "label": LABEL, "bias": e["bias"],
         "glance": glance,
-        "action": not (plan_same and e["picks_ok"] and prev is not None and not new),
+        "action": not (plan_same and e["picks_ok"] and prev is not None and not new and not gone),
         "plan_same": plan_same,
         "futures": {"side": side, "headline": HEADLINE[e["bias"]],
-                    **({k: p[k] for k in ("entry", "more_entry", "stop", "target")} if p else {})},
+                    **({k: p[k] for k in ("entry", "entry_more", "stop", "target", "size", "deadline")} if p else {})},
         "plan_key": key,
         "stocks": {"ok": e["picks_ok"] and prev is not None, "new": new[:MAX_NEW], "new_total": len(new),
                    "same": sum(1 for c in codes if prev and c in prev),
-                   "gone": [{"code": c, "name": n} for c, n in (prev or {}).items() if c not in codes] if e["picks_ok"] else []},
+                   "gone": gone},
         # 觀望日沒有期指部位，改列多方的失效情境：個股名單全是做多，那才是會傷到部位的事
         "risk": e["plan"][side or "long"]["risk"],
     }
@@ -243,13 +279,21 @@ def main() -> int:
     src = {}
     if not a.no_net:
         v2 = ev.RAW + "/taiwan-flow-live-v2/main/data/"
-        src = {"evening": ev.build(e["date"]), "daysummary": get_json(v2 + "daysummary/latest.json"),
+        src = {"evening": ev.build(e["date"]), "daysummary": get_json(v2 + f"daysummary/{e['date']}.json"),
                "us": get_json(v2 + "us.json"), "txf": fetch_txf(e["date"])}
     now = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).isoformat(timespec="seconds")
     card = build_card(e, load_prev(a.out, e["date"]), build_glance(e["date"], e["bias"], src), now)
     os.makedirs(a.out, exist_ok=True)
     s = json.dumps(card, ensure_ascii=False, indent=1) + "\n"
-    for name in (e["date"] + ".json", "latest.json"):
+    names = [e["date"] + ".json"]
+    try:                                             # 重跑舊期別不得把 latest 倒退
+        with open(os.path.join(a.out, "latest.json"), encoding="utf-8") as f:
+            newer = json.load(f)["date"] > e["date"]
+    except (OSError, ValueError, KeyError, TypeError):
+        newer = False
+    if not newer:
+        names.append("latest.json")
+    for name in names:
         with open(os.path.join(a.out, name), "w", encoding="utf-8") as f:
             f.write(s)
     g = card["glance"]

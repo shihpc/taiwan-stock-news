@@ -16,7 +16,7 @@ EVENING = os.path.join(ROOT, "daily-evening.html")
 def side(bias, day, target, stop, fail):
     return (f'<div class="side"><h3><span class="tg {bias}">x</span> 標題</h3><p class="rel">相對午報：維持</p><ul>'
             f"<li><b>夜盤</b>（今晚）：略</li><li><b>日盤</b>（12/28）：{day}</li><li><b>部位</b>：小量</li>"
-            f"<li><b>目標</b>：{target}</li><li><b>停損</b>：{stop}</li><li><b>失效情境</b>：{fail}</li></ul></div>")
+            f"<li><b>目標</b>：{target}</li><li><b>停損</b>：{stop}</li><li><b>出場期限</b>：夜盤單 12/25 05:00 前出場；12/28 日盤單當日 13:45 前減半</li><li><b>失效情境</b>：{fail}</li></ul></div>")
 
 
 def pick(name, code, entry="進場 1,395–1,440", stop="停損 1,320（收盤−8%）"):
@@ -47,8 +47,10 @@ def card(html, prev=None):
 def test_action_day():
     c = card(page())
     assert (c["date"], c["next_date"], c["action"]) == ("2026-12-24", "2026-12-28", True)
-    assert c["futures"] == {"side": "long", "headline": "條件到了才小量做多", "entry": "開盤守住 37,970 並站穩 38,306 再進",
-                            "more_entry": True, "stop": "跌破 37,777", "target": "38,471"}
+    f = c["futures"]
+    assert (f["side"], f["headline"], f["entry"], f["target"]) == ("long", "條件到了才小量做多", "開盤守住 37,970 並站穩 38,306 再進", "38,471")
+    assert f["entry_more"] == "或站上 38,471 後回測不破小量順勢。開在 38,650 以上不追"      # 限制與第二種進場法不得丟
+    assert f["deadline"] == "12/28 日盤單當日 13:45 前減半" and f["size"] == "小量"
     assert [x["code"] for x in c["stocks"]["new"]] == ["6446"] and c["stocks"]["same"] == 1
     assert c["stocks"]["new"][0]["entry"] == "1,395–1,440" and c["stocks"]["new"][0]["stop"] == "1,320"
     assert c["stocks"]["gone"] == [{"code": "3533", "name": "嘉澤"}]
@@ -60,7 +62,7 @@ def test_short_side_and_watch():
     c = card(page("偏空"))
     assert c["futures"]["side"] == "short" and c["futures"]["stop"] == "站上 39,200" and c["risk"] == "外資續買"
     c = card(page("觀望"))
-    assert c["futures"] == {"side": None, "headline": "先不做，等方向"} and "川普" in c["risk"]
+    assert c["futures"] == {"side": None, "headline": "觀望，兩側條件見晚報"} and "川普" in c["risk"]
 
 
 def test_new_capped_at_three_and_total_disclosed():
@@ -73,15 +75,44 @@ def prev_card(**kw):
     return {**p, "date": "2026-12-23", "next_date": "2026-12-24", **kw}
 
 
-def test_no_action_only_when_plan_and_list_unchanged():
+def test_no_action_only_when_nothing_changed():
     same = dict(picks=[pick("創意", "3443")], prev=("3443 創意",))
+    day = "開盤守住 37,970 並站穩 38,306 再進；或站上 38,471 後回測不破小量順勢。開在 38,650 以上不追"
     assert card(page(**same), prev_card())["action"] is False
-    assert card(page(long_day="開盤守住 37,970，並且站穩 38,306 才進；或別的", **same), prev_card())["action"] is False  # 價位沒變、只換說法
-    assert card(page(long_day="開盤守住 37,900 並站穩 38,306 再進", **same), prev_card())["action"] is True            # 價位變了
-    assert card(page("偏空", **same), prev_card())["action"] is True                                                  # 方向翻轉
-    assert card(page(**same), None)["action"] is True                                                                # 沒有前一張可比
-    assert card(page(**same), prev_card(next_date="2026-12-23"))["action"] is True                                   # 中間漏了一期
-    assert card(page(prev=("3443 創意",)), prev_card())["action"] is True                                             # 有新進
+    for changed in ("開盤守住 37,900 並站穩 38,306 再進", day.replace("守住", "跌破"), "川普否決法案後，" + day, day.replace("38,650", "38,500")):
+        assert card(page(long_day=changed, **same), prev_card())["action"] is True
+    assert card(page("偏多", **same), prev_card())["action"] is True          # 傾向字樣變了
+    assert card(page("偏空", **same), prev_card())["action"] is True
+    assert card(page(**same), None)["action"] is True                          # 沒有前一張可比
+    assert card(page(**same), prev_card(next_date="2026-12-23"))["action"] is True   # 中間漏了一期
+    assert card(page(prev=("3443 創意",)), prev_card())["action"] is True      # 有新列入
+    assert card(page(picks=[pick("創意", "3443")]), prev_card())["action"] is True   # 有移出
+    w = {**card(page("觀望")), "date": "2026-12-23", "next_date": "2026-12-24"}
+    assert card(page("觀望", **same), w)["action"] is False
+    assert card(page("觀望", long_day="開盤守住 37,000 再進", **same), w)["action"] is True   # 觀望日也要比兩側價位
+
+
+def test_split_stop_kept_whole():
+    html = page("偏空").replace("站上 39,200", "38,640 布的，站回 38,952 出場；38,952 布的沿用 39,400")
+    assert card(html)["futures"]["stop"] == "38,640 布的，站回 38,952 出場；38,952 布的沿用 39,400"
+
+
+@pytest.mark.parametrize("src", [{"us": {"groups": [{"rows": None}]}}, {"us": []}, {"daysummary": {"date": "2026-12-24", "index": {"tse": {"val": 1}}}},
+                                 {"daysummary": {"date": "2026-12-24", "index": {"tse": {"val": None, "chgP": 1, "chg": 1}}}, "txf": {"close": 1}},
+                                 {"daysummary": {"date": "2026-12-24", "index": None}}, {"evening": {"inst_spot": {"tse": {}}, "futures": None}}])
+def test_bad_source_only_blanks_that_cell(src):
+    g = dc.build_glance("2026-12-24", "觀望", src)
+    assert g["taiex"] is None and g["inst"] is None and g["line"] == "觀望"
+
+
+def test_latest_never_goes_backwards(tmp_path, monkeypatch):
+    h, out = tmp_path / "e.html", tmp_path / "card"
+    monkeypatch.setattr("sys.argv", ["x", "--html", str(h), "--out", str(out), "--no-net"])
+    for d in ("24", "23"):
+        h.write_text(page(date=f"12 月 {d} 日"), encoding="utf-8")
+        dc.main()
+    assert json.loads((out / "latest.json").read_text(encoding="utf-8"))["date"] == "2026-12-24"
+    assert (out / "2026-12-23.json").exists()
 
 
 def test_missing_list_is_said_not_hidden():
@@ -90,7 +121,7 @@ def test_missing_list_is_said_not_hidden():
     assert c["stocks"]["ok"] is False and c["action"] is True and c["stocks"]["gone"] == []
 
 
-@pytest.mark.parametrize("a,b", [("<b>停損</b>", "<b>止損</b>"), (">觀望偏多<", ">看多<"), ("（12/28）", "（下週一）"),
+@pytest.mark.parametrize("a,b", [("<b>停損</b>", "<b>止損</b>"), ("<b>出場期限</b>", "<b>期限</b>"), (">觀望偏多<", ">看多<"), ("（12/28）", "（下週一）"),
                                  ("（12/28）", "（12/20）"), ("進場 1,395", "買 1,395")])
 def test_unparseable_evening_fails_loudly(a, b):
     with pytest.raises(dc.CardError):
@@ -129,6 +160,7 @@ def test_glance():
     assert dc.glance_line("偏空", -30, {"net": -5, "chg": 2}) == "偏空，法人賣超，外資期貨空單減少"
     assert dc.glance_line("觀望", 3, {"net": 5, "chg": 2}) == "觀望，法人現貨買賣接近持平，外資期貨多單增加"
     assert dc.glance_line("觀望", None, None) == "觀望"
+    assert dc.glance_line("觀望", None, {"net": -500, "chg": -1500}) == "觀望，外資期貨由淨多轉淨空"
 
 
 def test_pick_txf_near_month_day_session():
@@ -143,7 +175,7 @@ def test_current_evening_is_parseable():
     with open(EVENING, encoding="utf-8") as f:
         c = card(f.read())
     if c["futures"]["side"]:
-        assert all(c["futures"][k] and len(c["futures"][k]) <= 60 for k in ("entry", "stop", "target"))
+        assert all(c["futures"][k] and len(c["futures"][k]) <= 80 for k in ("entry", "stop", "target", "deadline"))
     assert c["risk"] and len(c["risk"]) <= 80
 
 

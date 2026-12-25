@@ -27,6 +27,7 @@
   .sec>i{display:block;font-style:normal;color:var(--muted);font-size:.8rem}
   .big{font-size:1.15rem;font-weight:700}
   dl{display:grid;grid-template-columns:3em 1fr;gap:2px 8px;margin-top:4px} dt{color:var(--muted)}
+  .sub{display:block;color:var(--muted);font-size:.8rem}
   .stk{margin-top:4px} .stk b{font-size:1rem}
   a{color:var(--accent);text-decoration:none}
   .ft{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:11px;font-size:.78rem;color:var(--muted)}
@@ -46,17 +47,19 @@ const sgn=(v,d=0)=>(v>0?"+":v<0?"−":"")+fmt(Math.abs(v),d);
 const cls=v=>v>0?"up":v<0?"dn":"";
 const md=s=>/^\d{4}-\d\d-\d\d$/.test(s||"")?(+s.slice(5,7))+"/"+(+s.slice(8,10)):"";
 const wk=s=>"日一二三四五六"[new Date(s+"T00:00:00Z").getUTCDay()];
-const today=()=>new Date(Date.now()+8*36e5).toISOString().slice(0,10);
 function cell(g,label,main,sub,mainCls,subCls){
   const c=$("div","c");c.append($("i","",label),$("b",mainCls||"",main||"未取得"));if(sub)c.append($("em",subCls||"",sub));g.append(c);
 }
 function glance(root,c,us){
   const q=c.glance||{},g=$("div","g"),t=q.taiex,x=q.txf,i=q.inst,f=q.foreign_fut;
   cell(g,"加權",t&&fmt(t.close),t&&sgn(t.chg)+"（"+sgn(t.pct,2)+"%）","",t&&cls(t.chg));
-  cell(g,"台指期",x&&fmt(x.close),x&&(num(x.chg)?sgn(x.chg):"")+(num(x.basis)?(x.basis>=0?" 正價差 ":" 逆價差 ")+fmt(Math.abs(x.basis)):""),"",x&&cls(x.chg));
-  cell(g,"三大法人現貨",i&&sgn(i.total)+" 億",i&&"外資 "+sgn(i.foreign)+" 億",i&&cls(i.total));
-  const short=f&&f.net<0,grow=f&&(short?f.chg<0:f.chg>0);
-  cell(g,"外資期貨",f&&(short?"淨空 ":"淨多 ")+fmt(Math.abs(f.net))+" 口",f&&num(f.chg)&&(f.chg===0?"和前日相同":(short?"空單":"多單")+(grow?"增 ":"減 ")+fmt(Math.abs(f.chg))),"",f&&cls(f.chg));
+  const mon=x&&/^\d{6}$/.test(x.contract||"")?+x.contract.slice(4)+" 月":"";
+  cell(g,"台指期"+(mon?" "+mon:""),x&&fmt(x.close),x&&(num(x.chg)?sgn(x.chg):"")+(num(x.basis)?(x.basis>=0?" 正價差 ":" 逆價差 ")+fmt(Math.abs(x.basis)):""),"",x&&cls(x.chg));
+  cell(g,"三大法人（上市）",i&&sgn(i.total)+" 億",i&&"外資 "+sgn(i.foreign)+" 億",i&&cls(i.total));
+  let fs="";
+  if(f&&num(f.chg)){const pv=f.net-f.chg,k=Math.min(f.net,pv)<0?"空單":"多單";
+    fs=f.net*pv<0?(f.net<0?"由淨多轉淨空":"由淨空轉淨多"):f.net===pv?"和前日相同":k+(Math.abs(f.net)>Math.abs(pv)?"增 ":"減 ")+fmt(Math.abs(f.chg));}
+  cell(g,"外資期貨",f&&(f.net<0?"淨空 ":"淨多 ")+fmt(Math.abs(f.net))+" 口",fs,"",f&&cls(f.chg));
   for(const [k,n] of [["sox","費半"],["tsm","台積電 ADR"]]){
     const u=us[k];cell(g,n,u&&num(u.chg)?sgn(u.chg,1)+"%":null,u&&md(u.date)?"美股 "+md(u.date):"",u&&cls(u.chg));
   }
@@ -65,32 +68,38 @@ function glance(root,c,us){
 function render(c,us){
   const root=document.getElementById("card");root.replaceChildren();
   const hd=$("div","hd");hd.append($("b","",md(c.next_date)+"（"+wk(c.next_date)+"）決策卡"),$("span","","依 "+md(c.date)+" 晚報"));root.append(hd);
-  if(today()>c.next_date)root.append($("p","warn","新的晚報還沒出，這是 "+md(c.next_date)+" 的舊卡"));
+  /* 過了適用日 22:30（晚報約 21:45 出刊）還是這張＝新卡沒產出：決策區整塊收掉，不讓人照舊計畫動作 */
+  const old=new Date(Date.now()+8*36e5).toISOString().slice(0,16)>c.next_date+"T22:30";
   glance(root,c,us);
   const F=c.futures||{},S=c.stocks||{};
-  if(!c.action){
-    const s=$("div","sec");s.append($("p","big","今天不用動作"),$("p","","期指計畫和前一天相同，沒有新進個股"));
-    if(F.side){const d=$("p","mut","沿用："+F.entry+"，停損 "+F.stop+"，目標 "+F.target);s.append(d);}
-    root.append(s);
+  if(old){
+    const s=$("div","sec");s.append($("p","warn","這張卡已過期（適用 "+md(c.next_date)+"），新卡還沒出，請直接看每日晚報"));root.append(s);
   }else{
-    let s=$("div","sec");s.append($("i","","期指"),$("p","big",F.headline+(c.plan_same?"（和前一天相同）":"")));
+    let s=$("div","sec");
+    const quiet=!c.action;
+    if(quiet)s.append($("p","big","今天不用動作"),$("p","","期指計畫和名單都和前一天相同"));
+    else s.append($("i","","期指"),$("p","big",F.headline+(c.plan_same?"（和前一天相同）":"")));
     if(F.side){
-      const dl=$("dl");for(const [k,v] of [["進場",F.entry],["停損",F.stop],["目標",F.target],["沒到","這筆不做"]])dl.append($("dt","",k),$("dd","",v));
-      s.append(dl);if(F.more_entry)s.append($("p","mut","另有第二種進場條件，見晚報"));
+      const dl=$("dl",quiet?"mut":""),row=(k,v,m)=>{if(!v)return;const dd=$("dd","",v);if(m)dd.append($("span","sub",m));dl.append($("dt","",k),dd);};
+      row(quiet?"沿用":"進場",F.entry,F.entry_more);row("停損",F.stop);row("目標",F.target);row("部位",F.size);row("期限",F.deadline);
+      if(!quiet)row("沒到","條件都沒到就不做");
+      s.append(dl);
     }
     root.append(s);
-    s=$("div","sec");s.append($("i","","個股（只列新進，最多 3 檔）"));
-    if(!S.ok)s.append($("p","","晚報未取得今日名單"));
-    else{
-      if(!S.new.length)s.append($("p","","沒有新進"));
-      for(const x of S.new){const p=$("p","stk");p.append($("b","",x.name+" "+x.code),document.createTextNode("　進場 "+x.entry+"，停損 "+x.stop+(x.no_chase?"（漲多不追）":"")));s.append(p);}
-      const more=S.new_total-S.new.length,n=[];
-      if(more>0)n.push("另有 "+more+" 檔新進見晚報");
-      if(S.same)n.push("其他 "+S.same+" 檔和前一天相同");
-      if(S.gone.length)n.push("移出 "+S.gone.map(x=>x.name).join("、"));
-      if(n.length)s.append($("p","mut",n.join("；")));
+    if(!quiet){
+      s=$("div","sec");s.append($("i","","個股（只列新列入，最多 3 檔）"));
+      if(!S.ok)s.append($("p","","晚報未取得今日名單"));
+      else{
+        if(!S.new.length)s.append($("p","","沒有新列入"));
+        for(const x of S.new){const p=$("p","stk");p.append($("b","",x.name+" "+x.code),document.createTextNode("　進場 "+x.entry+"，停損 "+x.stop+(x.no_chase?"（漲多不追）":"")));s.append(p);}
+        const more=S.new_total-S.new.length,n=[];
+        if(more>0)n.push("另有 "+more+" 檔新列入");
+        if(S.same)n.push("原有 "+S.same+" 檔仍在名單");
+        if(S.gone.length)n.push("今日未列入："+S.gone.map(x=>x.name).join("、"));
+        if(n.length)s.append($("p","mut",n.join("；")+"。最新價位見晚報"));
+      }
+      root.append(s);
     }
-    root.append(s);
     s=$("div","sec");s.append($("i","","一個風險"),$("p","",c.risk+(F.side?"，計畫作廢":"")));root.append(s);
   }
   const ft=$("div","ft"),a=$("a","","看完整晚報");a.href="./#tab=evening";a.target="_top";ft.append($("span","",c.label),a);root.append(ft);

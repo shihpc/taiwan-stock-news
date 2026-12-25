@@ -248,7 +248,7 @@ push 到 main，手改規則同晨報（改版要同步改下方對應的產製�
    `</body>` 前的 postMessage script（`t:"evening-h"`）原樣保留。守門 `tests/test_daily_evening.py`
    （反向測試用凍結樣本 `tests/fixtures/evening_sample.html`）。
 5. **只准改 `daily-evening.html`**；休市日不產製；產製失敗不覆蓋前一期。
-6. **決策卡契約**：push 後 `build-card.yml` 會把本頁濃縮成入口站的「每日決策卡」（`card.html`）。日盤進場條件、停損、失效情境
+6. **決策卡契約**：push 後 `build-card.yml` 會把本頁濃縮成入口站的「每日決策卡」（`card.html`）。日盤進場條件、失效情境
    **最重要的一項寫在第一句**，標記見 `docs/decision-card.md` §3；push 前一併跑 `python -m pytest tests/test_decision_card.py -q`。
 
 ## 跨 repo 依賴
