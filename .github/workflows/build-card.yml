@@ -47,7 +47,7 @@ jobs:
       - name: Build radar（docs/radar.md；失敗不擋決策卡，最後一步再亮紅）
         id: radar
         continue-on-error: true
-        timeout-minutes: 3
+        timeout-minutes: 4            # 當沖標的最多重試 3 次，每次 40 秒
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}   # 只用來抓當天的當沖標的；取不到卡上就不放個股
         run: python tools/radar.py --root "$RUNNER_TEMP/src"
