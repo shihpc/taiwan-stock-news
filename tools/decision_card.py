@@ -226,12 +226,12 @@ def plan_key(e: dict) -> list:
 
 
 def pick_radar(r: dict | None, date: str) -> dict:
-    """短線波動雷達（docs/radar.md）的上卡 3 檔，逐字照抄；不是同一天的名單就當沒有。雷達不影響「今天不用動作」。"""
+    """短線波動雷達（docs/radar.md）的上卡個股（只有能當沖的，最多 3 檔，可以是 0），逐字照抄；不是同一天的名單就當沒有。雷達不影響「今天不用動作」。"""
     if not r or r.get("date") != date:
         return {"ok": False}
     by = {x["code"]: x for x in r["list"]}
     rows = [{"code": str(by[c]["code"]), "name": str(by[c]["name"]), "why": str(by[c]["why"]), "tags": [str(t) for t in by[c]["tags"]]} for c in r["card"]]
-    return {"ok": True, "total": len(by), "median": float(r["median"]), "missing": [str(x) for x in r["missing"]], "rows": rows}
+    return {"ok": True, "card_ok": bool(r["card_ok"]), "date": date, "total": len(by), "median": float(r["median"]), "missing": [str(x) for x in r["missing"]], "rows": rows}
 
 
 def build_card(e: dict, prev_card: dict | None, glance: dict, now: str, radar: dict | None = None) -> dict:

@@ -254,7 +254,7 @@ push 到 main，手改規則同晨報（改版要同步改下方對應的產製�
 
 ## 短線波動雷達（2026-12-26）
 
-`tools/radar.py` → `data/radar/`，規格與凍結規則 `docs/radar.md`。每晚接在晚報 push 後、決策卡之前跑（`build-card.yml`）：上卡 3 檔在 `card.html`，
+`tools/radar.py` → `data/radar/`，規格與凍結規則 `docs/radar.md`。每晚接在晚報 push 後、決策卡之前跑（`build-card.yml`）：能當沖的最多 3 檔上 `card.html`，
 完整 20 檔在晚報 tab 的 `#eveningRadar`（預設收合）。只說可能大動、不分漲跌；改規則要改 `RULE_VERSION`。
 
 ## 跨 repo 依賴

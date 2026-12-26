@@ -836,7 +836,7 @@ function showTab(tab){
 document.querySelectorAll(".tab").forEach(t => t.onclick = () => { showTab(t.dataset.tab); syncHash(); });
 
 // 短線波動雷達完整名單（2026-12-26，規格 docs/radar.md）：晚報 push 後由 build-card.yml 產生 data/radar/latest.json，
-// 預設收合；上決策卡的 3 檔標「上卡」。只說可能大動、不分漲跌。
+// 預設收合；上決策卡的個股標「上卡」。只說可能大動、不分漲跌。
 async function loadEveningRadar() {
   const box = document.getElementById("eveningRadar");
   if (!box) return;

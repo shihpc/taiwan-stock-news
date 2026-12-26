@@ -11,18 +11,24 @@ on:
       - "tools/decision_card.py"
       - "tools/radar.py"
       - ".github/workflows/build-card.yml"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      replay:
+        description: "只重演波動雷達的歷史命中率（印在 log，不產生任何檔案）"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
   issues: write
 
 concurrency:
-  group: build-card
+  group: build-card${{ inputs.replay && '-replay' || '' }}
   cancel-in-progress: false
 
 jobs:
   build:
+    if: ${{ !inputs.replay }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -41,9 +47,9 @@ jobs:
       - name: Build radar（docs/radar.md；失敗不擋決策卡，最後一步再亮紅）
         id: radar
         continue-on-error: true
-        timeout-minutes: 2
+        timeout-minutes: 4            # 當沖標的最多重試 3 次，每次 40 秒
         env:
-          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}   # 只用來抓當天的當沖標的；取不到就不加註
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}   # 只用來抓當天的當沖標的；取不到卡上就不放個股
         run: python tools/radar.py --root "$RUNNER_TEMP/src"
       - name: Build card（只用標準庫）
         env:
@@ -74,3 +80,25 @@ jobs:
         uses: ./.github/actions/notify-failure
         with:
           pipeline: news-card
+
+  replay:
+    if: ${{ inputs.replay }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 取公開資料
+        run: |
+          get() { git clone -q --depth 1 --filter=blob:none --sparse "https://github.com/${GITHUB_REPOSITORY_OWNER}/$1.git" "$RUNNER_TEMP/src/$1" && git -C "$RUNNER_TEMP/src/$1" sparse-checkout set --no-cone "$2"; }
+          mkdir -p "$RUNNER_TEMP/src"
+          get taiwan-flows '/data/daily/'
+          get taiwan-flow-live-v2 '/data/chain_daily/'
+      - name: Replay
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: python tools/radar.py --root "$RUNNER_TEMP/src" --replay

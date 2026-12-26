@@ -66,11 +66,22 @@ def test_top20_and_card_prefers_names_moving_today():
     s["2010"] = st(.040, last=-.06)                         # 今天跌 6%
     s["2024"] = st(.026, last_amt=2e6)                      # 爆量但不在前 20 檔
     r = rd.scan(days(s))
-    assert len(r["list"]) == 20 and "2024" not in [x["code"] for x in r["list"]]
-    assert set(r["card"][:2]) == {"2005", "2010"} and len(r["card"]) == 3
-    assert r["card"][2] == next(x["code"] for x in r["list"] if not x["trig"])      # 不足用分數最高的補
-    v = [x["vol"] for x in r["list"]]
+    top = r["list"]
+    codes = [x["code"] for x in top]
+    assert len(top) == 20 and "2024" not in codes
+    v = [x["vol"] for x in top]
     assert v == sorted(v, reverse=True)
+    calm = [x["code"] for x in top if not x["trig"]]
+    card = rd.pick_card(top, dict.fromkeys(codes, ""))
+    assert set(card[:2]) == {"2005", "2010"} and card[2:] == calm[:1]          # 不足用分數最高的補
+    assert rd.pick_card(top, None) == card
+
+
+def test_card_only_takes_daytradable():
+    top = [{"code": str(i), "trig": i in (2, 4)} for i in range(1, 8)]
+    assert rd.pick_card(top, {"1": "", "3": "Y", "4": "＊", "5": ""}) == ["4", "1", "3"]   # 2 今天有動靜但不能當沖；只能先買後賣的照放
+    assert rd.pick_card(top, {"5": "", "99": ""}) == ["5"]                       # 不足就少放，不從名單外找
+    assert rd.pick_card(top, {}) == []
 
 
 def test_volume_trigger_excludes_today_from_average():
@@ -86,7 +97,7 @@ def test_never_uses_later_data():
 
 def _res():
     row = {"code": "1101", "close": 100.0, "chg": -.0768, "vol": .0761, "x": 2.44, "trig": True}
-    return {"date": "2026-12-24", "cover": 1900, "universe": 432, "median": .052, "list": [row, {**row, "code": "1102", "chg": None, "x": None, "trig": False}], "card": ["1101"]}
+    return {"date": "2026-12-24", "cover": 1900, "universe": 432, "median": .052, "list": [row, {**row, "code": "1102", "chg": None, "x": None, "trig": False}]}
 
 
 def test_build_reason_and_tags():
@@ -95,10 +106,25 @@ def test_build_reason_and_tags():
     a, b = o["list"]
     assert a["why"] == "近期每天波動約 7.6%，12/24 −7.7%，成交值 2.4 倍"
     assert a["tags"] == ["處置中（到 12/29）", "不能先賣後買"] and b["tags"] == ["不能當沖"] and b["name"] == "1102"
+    assert o["card"] == ["1101"] and o["card_ok"] is True
     assert b["why"].count("，") == 0 and o["missing"] == []
     for bad in ({**diag, "date": "2026-12-23"}, None, {"date": "2026-12-24", "stocks": {"1101": {"dp": None}}}):
         o = rd.build(_res(), {}, bad, None, "now")
-        assert o["missing"] == ["處置股", "當沖資格"] and o["list"][0]["tags"] == []      # 取不到就不加註，也不能說沒有
+        assert o["missing"] == ["處置股", "當沖資格"] and o["card"] == [] and o["card_ok"] is False and o["list"][0]["tags"] == []      # 取不到就不加註，也不能說沒有
+
+
+def test_card_says_so_when_daytrade_list_is_missing():
+    r = dc.pick_radar(rd.build(_res(), {}, None, None, "now"), "2026-12-24")
+    assert r["ok"] and r["card_ok"] is False and r["rows"] == []
+
+
+def test_fetch_daytrade_retries(monkeypatch):
+    got = iter([None, None, {"1": ""}])
+    monkeypatch.setattr(rd, "_daytrade", lambda d: next(got))
+    monkeypatch.setattr(rd.time, "sleep", lambda s: None)
+    assert rd.fetch_daytrade("x", 3) == {"1": ""}
+    monkeypatch.setattr(rd, "_daytrade", lambda d: None)
+    assert rd.fetch_daytrade("x", 3) is None
 
 
 def test_partly_missing_disposal_is_disclosed():
@@ -109,7 +135,7 @@ def test_partly_missing_disposal_is_disclosed():
 
 @pytest.mark.parametrize("bad", [{"median": None}, {"median": "x"}, {"missing": None}, {"list": None}, {"card": ["9999"]}, {"card": None}])
 def test_malformed_radar_only_blanks_its_own_section(bad):
-    o = {**rd.build(_res(), {}, None, None, "now"), **bad}
+    o = {**rd.build(_res(), {}, None, {"1101": ""}, "now"), **bad}
     assert dc.safe(lambda: dc.pick_radar(o, "2026-12-24")) is None
 
 
@@ -132,7 +158,7 @@ def test_main_writes_and_refuses_incomplete(tmp_path, monkeypatch):
     d = _write(tmp_path)
     assert _run(monkeypatch, tmp_path, d) == 0
     o = json.loads((tmp_path / "out/latest.json").read_text(encoding="utf-8"))
-    assert o["date"] == d and len(o["list"]) == 20 and len(o["card"]) == 3 and o["rule"] == rd.RULE_VERSION and o["list"][0]["name"] == "甲"
+    assert o["date"] == d and len(o["list"]) == 20 and o["card"] == [] and o["card_ok"] is False and o["rule"] == rd.RULE_VERSION and o["list"][0]["name"] == "甲"
     with pytest.raises(rd.RadarError):
         _run(monkeypatch, tmp_path, "2026-12-31")           # 還沒有那天的資料：不得拿前一天冒充
     assert not (tmp_path / "out/2026-12-31.json").exists()
@@ -146,9 +172,9 @@ def test_main_refuses_when_a_market_is_missing(tmp_path, monkeypatch):
 
 
 def test_card_takes_same_day_radar_only():
-    o = rd.build(_res(), {"1101": "台泥"}, None, None, "now")
+    o = rd.build(_res(), {"1101": "台泥"}, None, {"1101": ""}, "now")
     r = dc.pick_radar(o, "2026-12-24")
-    assert r["ok"] and r["total"] == 2 and r["median"] == 5.2 and r["missing"] == ["處置股", "當沖資格"] and r["rows"] == [{k: o["list"][0][k] for k in ("code", "name", "why", "tags")}]
+    assert r["ok"] and r["card_ok"] and r["date"] == "2026-12-24" and r["total"] == 2 and r["median"] == 5.2 and r["missing"] == ["處置股"] and r["rows"] == [{k: o["list"][0][k] for k in ("code", "name", "why", "tags")}]
     assert dc.pick_radar(o, "2026-12-28") == dc.pick_radar(None, "2026-12-28") == {"ok": False}
 
 
@@ -156,7 +182,8 @@ def test_committed_radar_contract():
     """線上名單的形狀，以及兩個畫面都不得出現方向主張。"""
     o = json.load(open(os.path.join(ROOT, "data", "radar", "latest.json"), encoding="utf-8"))
     codes = [x["code"] for x in o["list"]]
-    assert o["rule"] == rd.RULE_VERSION and len(set(codes)) == rd.N_LIST and len(o["card"]) == rd.N_CARD and set(o["card"]) <= set(codes)
+    assert o["rule"] == rd.RULE_VERSION and len(set(codes)) == rd.N_LIST and len(o["card"]) <= rd.N_CARD and set(o["card"]) <= set(codes)
+    assert not [x["name"] for x in o["list"] if x["code"] in o["card"] and "不能當沖" in x["tags"]]
     card = open(os.path.join(ROOT, "card.html"), encoding="utf-8").read()
     idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     assert "不分漲跌" in card and "不是進場名單" in card and "今天沒有更新" in card
