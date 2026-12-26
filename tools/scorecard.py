@@ -451,6 +451,8 @@ LISTS = [   # id, 名稱, 方向主張, 到期日, 說明
     ("ov_out", "市場總覽：流出交集", -1, "2027-01-23", "同時出現在 2 份以上流出名單，主張是會輸大盤"),
     ("ich_long", "易經選多空：做多", 1, "2027-01-23", "各市場、各期間的做多名單合併"),
     ("ich_short", "易經選多空：做空", -1, "2027-01-23", "各市場、各期間的做空名單（含研究用）合併，主張是會輸大盤"),
+    ("radar", "波動雷達：完整 20 檔", 0, "2027-02-20", "近期波動最大的 20 檔，不分漲跌，只看會不會動"),
+    ("radar3", "波動雷達：上決策卡的 3 檔", 0, "2027-02-20", "完整名單裡當天有動靜的前 3 檔，不分漲跌，只看會不會動"),
     ("social", "社群熱門：PTT 3 篇以上", 0, "2027-01-23", "情緒分類已停用，沒有多空主張，只看會不會動"),
 ]
 OTC_GAP = {"eve_long", "eve_out", "pick2", "ov_in", "ov_out"}      # 名單取自 postmkt 素材的才受影響；易經與社群有自己的來源
@@ -471,6 +473,8 @@ def build(root, net=True) -> dict:
         "ov_out": snaps_from(mk, pm, "data/overview/daily", lambda j: ov_side(j["out"]) if j.get("out") else None),
         "ich_long": snaps_from(mk, ic, "data/pick", iching(["long"])),
         "ich_short": snaps_from(mk, ic, "data/pick", iching(["short_confirmed", "short_research"])),
+        "radar": snaps_from(mk, ROOT, "data/radar", lambda j: [x["code"] for x in j["list"]]),
+        "radar3": snaps_from(mk, ROOT, "data/radar", lambda j: j["card"]),
         "social": snaps_from(mk, ROOT, "data/social", lambda j: None if j.get("fixture") or not j.get("articles_n")
                              else [c for c, v in (j.get("stocks") or {}).items() if v.get("n", 0) >= 3]),
     }

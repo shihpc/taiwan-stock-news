@@ -252,7 +252,15 @@ push 到 main，手改規則同晨報（改版要同步改下方對應的產製�
    **最重要的一項寫在第一句**，標記見 `docs/decision-card.md` §3；push 前一併跑 `python -m pytest tests/test_decision_card.py -q`。
    名單成績單（`score.html`，規格 `docs/scorecard.md`，每週六重算）讀 git 歷史的各期午報、晚報，同樣依賴 `.bias .tg` 與 `table.pos.picks`。
 
+## 短線波動雷達（2026-12-26）
+
+`tools/radar.py` → `data/radar/`，規格與凍結規則 `docs/radar.md`。每晚接在晚報 push 後、決策卡之前跑（`build-card.yml`）：上卡 3 檔在 `card.html`，
+完整 20 檔在晚報 tab 的 `#eveningRadar`（預設收合）。只說可能大動、不分漲跌；改規則要改 `RULE_VERSION`。
+
 ## 跨 repo 依賴
+
+- 波動雷達讀 taiwan-flows `data/daily/<YYYYMMDD>.json`（`cols` 的 `code｜close｜chg_pct｜amt｜f_pct`；**`f_pct` 為 null 用來分辨興櫃**）、
+  `data/meta.json`（`stocks[code].name`）與 postmkt `data/diag/diag.json`（`date`、`stocks[code].dp｜dpu`）
 
 - 入口站 `shihpc.github.io` 以 iframe 載入本站 `card.html`（訊息契約 `{t:"card-h", h:<數字>}`）；改檔名或訊息型別＝跨站變更
 

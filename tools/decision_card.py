@@ -188,7 +188,7 @@ def safe(fn):
     try:
         return fn()
     except (TypeError, KeyError, AttributeError, ValueError, IndexError) as e:
-        print(f"[decision_card] 速覽欄位格式不符（{type(e).__name__}）", file=sys.stderr)
+        print(f"[decision_card] 欄位格式不符（{type(e).__name__}）", file=sys.stderr)
         return None
 
 
@@ -225,7 +225,15 @@ def plan_key(e: dict) -> list:
     return [e["bias"]] + [e["plan"][x]["raw"] for x in ([side] if side else ["long", "short"])]
 
 
-def build_card(e: dict, prev_card: dict | None, glance: dict, now: str) -> dict:
+def pick_radar(r: dict | None, date: str) -> dict:
+    """短線波動雷達（docs/radar.md）的上卡 3 檔，逐字照抄；不是同一天的名單就當沒有。雷達不影響「今天不用動作」。"""
+    if not r or r.get("date") != date:
+        return {"ok": False}
+    by = {x["code"]: x for x in r["list"]}
+    return {"ok": True, "total": len(by), "median": r["median"], "rows": [{k: by[c][k] for k in ("code", "name", "why", "tags")} for c in r["card"]]}
+
+
+def build_card(e: dict, prev_card: dict | None, glance: dict, now: str, radar: dict | None = None) -> dict:
     side = BIAS[e["bias"]]
     p = e["plan"][side] if side else None
     codes = {x["code"]: x["name"] for x in e["longs"]}
@@ -248,6 +256,7 @@ def build_card(e: dict, prev_card: dict | None, glance: dict, now: str) -> dict:
         "stocks": {"ok": e["picks_ok"] and prev is not None, "new": new[:MAX_NEW], "new_total": len(new),
                    "same": sum(1 for c in codes if prev and c in prev),
                    "gone": gone},
+        "radar": safe(lambda: pick_radar(radar, e["date"])) or {"ok": False},
         # 觀望日沒有期指部位，改列多方的失效情境：個股名單全是做多，那才是會傷到部位的事
         "risk": e["plan"][side or "long"]["risk"],
     }
@@ -271,6 +280,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--html", default=os.path.join(ROOT, "daily-evening.html"))
     ap.add_argument("--out", default=os.path.join(ROOT, "data", "card"))
+    ap.add_argument("--radar", default=os.path.join(ROOT, "data", "radar"))
     ap.add_argument("--no-net", action="store_true", help="不抓速覽資料（只驗抽取）")
     a = ap.parse_args()
     with open(a.html, encoding="utf-8") as f:
@@ -281,7 +291,12 @@ def main() -> int:
         src = {"evening": ev.build(e["date"]), "daysummary": get_json(v2 + f"daysummary/{e['date']}.json"),
                "us": get_json(v2 + "us.json"), "txf": fetch_txf(e["date"])}
     now = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).isoformat(timespec="seconds")
-    card = build_card(e, load_prev(a.out, e["date"]), build_glance(e["date"], e["bias"], src), now)
+    try:
+        with open(os.path.join(a.radar, e["date"] + ".json"), encoding="utf-8") as f:
+            radar = json.load(f)
+    except (OSError, ValueError):
+        radar = None                                 # 雷達沒產出不擋決策卡，畫面寫「今天沒有更新」
+    card = build_card(e, load_prev(a.out, e["date"]), build_glance(e["date"], e["bias"], src), now, radar)
     os.makedirs(a.out, exist_ok=True)
     s = json.dumps(card, ensure_ascii=False, indent=1) + "\n"
     names = [e["date"] + ".json"]
@@ -298,7 +313,7 @@ def main() -> int:
     g = card["glance"]
     miss = [k for k in ("taiex", "txf", "inst", "foreign_fut") if not g[k]]
     print(f"決策卡 {card['date']} → {card['next_date']}（週{weekday(card['next_date'])}），{card['bias']}，"
-          f"新進 {card['stocks']['new_total']}，動作 {card['action']}，速覽缺 {miss or '無'}")
+          f"新進 {card['stocks']['new_total']}，動作 {card['action']}，雷達 {len(card['radar'].get('rows', []))} 檔，速覽缺 {miss or '無'}")
     if miss and not a.no_net:
         print("::warning::決策卡速覽缺欄：" + "、".join(miss))
     return 0

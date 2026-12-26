@@ -50,7 +50,7 @@ function biasLine(n,b){return n+"：有方向的 "+b.n+" 期，對 "+b.hit+" 期
 function render(o){
   const m=document.getElementById("m");m.replaceChildren();
   m.append($("h1","","名單成績單"),$("p","mut","價格資料到 "+o.data_to+"。新上榜隔一個交易日收盤起算，大動＝5 日內和大盤差到 10%"),
-    $("p","warn","樣本都還短，而且集中在同一段行情。8 份名單一起看，光靠運氣也可能有一份過關；「目前對」不代表以後對"),
+    $("p","warn","樣本都還短，而且集中在同一段行情。10 份名單一起看，光靠運氣也可能有一份過關；「目前對」不代表以後對"),
     $("p","mut","「看不出差別」「還看不出」是現有樣本還分不出來，不是證明沒用"));
   for(const x of o.lists)m.append(listCard(x));
   m.append($("h2","","三報的大盤傾向"));let c=$("div","c");

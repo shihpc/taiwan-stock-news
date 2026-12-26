@@ -88,6 +88,8 @@
   .item a.title:hover{color:var(--accent);text-decoration:underline}
   .empty{text-align:center;color:var(--muted);padding:48px 20px;font-size:.95rem}
   .ev-cards{margin-top:14px}
+  .ev-cards summary{cursor:pointer;font-weight:650;padding:4px 0}
+  .ev-cards .rd td{white-space:normal;vertical-align:top} .ev-cards .rd .why{display:block;color:var(--muted);font-size:.78rem} .ev-cards .rd em{font-style:normal;color:var(--warn,#fbbf24);font-size:.78rem;margin-left:6px}
   .ev-cards h3{font-size:1rem;margin:0 0 4px}
   .ev-cards .note{color:var(--muted);font-size:.8rem;margin:0 0 10px;line-height:1.6}
   .ev-cards .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
@@ -197,6 +199,7 @@
 
   <div id="eveningView" style="display:none">
     <iframe id="eveningFrame" title="每日晚報" style="width:100%;height:82vh;border:0;border-radius:12px;background:transparent"></iframe>
+    <div id="eveningRadar" class="ev-cards"></div>
     <div id="eveningCards" class="ev-cards"></div>
   </div>
 
@@ -826,11 +829,33 @@ function showTab(tab){
   document.getElementById("pageSub").textContent = TAB_SUBS[tab] || TAB_SUBS.news;
   if (tab === "daily") { const f = document.getElementById("dailyFrame"); if (!f.src) f.src = bust("daily-brief.html"); }
   if (tab === "noon") { const f = document.getElementById("noonFrame"); if (!f.src) f.src = bust("daily-noon.html"); }
-  if (tab === "evening") { const f = document.getElementById("eveningFrame"); if (!f.src) f.src = bust("daily-evening.html"); loadEveningCards(); }
+  if (tab === "evening") { const f = document.getElementById("eveningFrame"); if (!f.src) f.src = bust("daily-evening.html"); loadEveningRadar(); loadEveningCards(); }
   if (tab === "morning") loadMorning();
   if (tab === "track") loadTrack();
 }
 document.querySelectorAll(".tab").forEach(t => t.onclick = () => { showTab(t.dataset.tab); syncHash(); });
+
+// 短線波動雷達完整名單（2026-12-26，規格 docs/radar.md）：晚報 push 後由 build-card.yml 產生 data/radar/latest.json，
+// 預設收合；上決策卡的 3 檔標「上卡」。只說可能大動、不分漲跌。
+async function loadEveningRadar() {
+  const box = document.getElementById("eveningRadar");
+  if (!box) return;
+  let o = null;
+  try { const r = await fetchFresh("data/radar/latest.json"); if (r.ok) o = await r.json(); } catch (e) { o = null; }
+  if (!o || !Array.isArray(o.list) || !o.list.length) {
+    box.innerHTML = `<h3>短線波動雷達</h3><p class="note">名單暫時讀不到。</p>`;
+    return;
+  }
+  const open = box.querySelector("details[open]") ? " open" : "";
+  const card = new Set(o.card || []);
+  box.innerHTML = `<details${open}><summary>短線波動雷達：完整 ${o.list.length} 檔（${esc(String(o.date).slice(5).replace("-", "/"))}）</summary>`
+    + `<p class="note">未來 5 個交易日可能大幅波動的個股，依近期波動由大到小；一般股票每天約 ${esc(Number(o.median).toFixed(1))}%，成交值倍數是和前 5 日平均比。只供觀察，不分漲跌，不是進場名單。未經回測，非保證。`
+    + ((o.missing || []).length ? `今天沒取得：${esc(o.missing.join("、"))}。` : "") + `</p>`
+    + `<div class="tblwrap"><table class="mtable rd"><tbody>`
+    + o.list.map(x => `<tr><td><b>${esc(x.name)}</b> ${esc(x.code)}${card.has(x.code) ? "<em>上卡</em>" : ""}${(x.tags || []).map(t => `<em>${esc(t)}</em>`).join("")}`
+      + `<span class="why">${esc(x.why)}</span></td><td>${esc(String(x.close))}</td></tr>`).join("")
+    + `</tbody></table></div></details>`;
+}
 
 // 晚報 tab 的盤後圖卡（2026-12-12 使用者裁定：停掉 LINE 22:30 圖卡推播，圖卡改放晚報頁）。
 // 圖卡由 taiwan-flow-live-v2 的 cards.yml 約台北 22:00 後渲染（實測常到 23 點多），晚報 21:45 出刊時
