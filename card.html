@@ -28,7 +28,7 @@
   .big{font-size:1.15rem;font-weight:700}
   dl{display:grid;grid-template-columns:3em 1fr;gap:2px 8px;margin-top:4px} dt{color:var(--muted)}
   .sub{display:block;color:var(--muted);font-size:.8rem}
-  .stk{margin-top:4px} .stk b{font-size:1rem}
+  .stk{margin-top:4px} .stk b{font-size:1rem} .stk em{font-style:normal;font-size:.8rem;color:var(--warn);margin-left:6px}
   a{color:var(--accent);text-decoration:none}
   .ft{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:11px;font-size:.78rem;color:var(--muted)}
   @media (max-width:340px){.g{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -99,6 +99,17 @@ function render(c,us){
         if(S.same)n.push("原有 "+S.same+" 檔仍在名單");
         if(S.gone.length)n.push("今日未列入："+S.gone.map(x=>x.name).join("、"));
         if(n.length)s.append($("p","mut",n.join("；")+"。最新價位見晚報"));
+      }
+      root.append(s);
+    }
+    /* 波動雷達（docs/radar.md）：只說可能大動，不分漲跌；舊卡沒有這一欄就不顯示 */
+    const D=c.radar;
+    if(D){
+      s=$("div","sec");s.append($("i","","短線波動雷達：未來 5 個交易日可能大動，不分漲跌"));
+      if(!D.ok)s.append($("p","","今天沒有更新"));
+      else{
+        for(const x of D.rows){const p=$("p","stk");p.append($("b","",x.name+" "+x.code));for(const t of x.tags)p.append($("em","",t));p.append($("span","sub",x.why));s.append(p);}
+        s.append($("p","mut","一般股票每天約 "+D.median.toFixed(1)+"%；成交值倍數是和前 5 日平均比。只供觀察，不是進場名單，完整 "+D.total+" 檔在每日晚報下方"+((D.missing||[]).length?"。沒取得："+D.missing.join("、"):"")));
       }
       root.append(s);
     }

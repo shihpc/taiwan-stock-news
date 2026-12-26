@@ -22,6 +22,7 @@
 
 **盤後圖卡（2026-12-12 使用者裁定）**：LINE 22:30 的盤後圖卡推播停掉，圖卡改放在入口站「每日晚報」tab 的晚報 iframe 下方
 （`index.html` 的 `#eveningCards`／`loadEveningCards`），開 tab 時讀 taiwan-flow-live-v2 `data/cards/latest/manifest.json` 當下顯示。
+同一位置上方另有短線波動雷達的完整名單（`#eveningRadar`，2026-12-26，規格 `docs/radar.md`），由 `build-card.yml` 在晚報 push 後產生。
 圖卡約 22:00 後才渲染、晚報 21:45 已出刊，所以**不寫進 `daily-evening.html`**，產製 session 不必處理。
 
 ## 2. 鐵律 8 裁定登錄

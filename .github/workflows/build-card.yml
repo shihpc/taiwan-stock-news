@@ -9,6 +9,7 @@ on:
     paths:
       - "daily-evening.html"
       - "tools/decision_card.py"
+      - "tools/radar.py"
       - ".github/workflows/build-card.yml"
   workflow_dispatch: {}
 
@@ -29,16 +30,32 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: 取 taiwan-flows 每日資料（波動雷達用，公開）
+        id: src
+        continue-on-error: true
+        timeout-minutes: 3            # 卡住也不能拖垮決策卡
+        run: |
+          mkdir -p "$RUNNER_TEMP/src"
+          git clone -q --depth 1 --filter=blob:none --sparse "https://github.com/${GITHUB_REPOSITORY_OWNER}/taiwan-flows.git" "$RUNNER_TEMP/src/taiwan-flows"
+          git -C "$RUNNER_TEMP/src/taiwan-flows" sparse-checkout set --no-cone '/data/daily/' '/data/meta.json'
+      - name: Build radar（docs/radar.md；失敗不擋決策卡，最後一步再亮紅）
+        id: radar
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}   # 只用來抓當天的當沖標的；取不到就不加註
+        run: python tools/radar.py --root "$RUNNER_TEMP/src"
       - name: Build card（只用標準庫）
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}   # 只用來抓台指期日盤收盤；取不到該格顯示「未取得」
         run: python tools/decision_card.py
-      - name: Commit data/card
+      - name: Commit data/card、data/radar
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/card
-          if git diff --cached --quiet; then echo "data/card 無變化"; exit 0; fi
+          if [ -d data/radar ]; then git add data/radar; fi
+          if git diff --cached --quiet; then echo "無變化"; exit 0; fi
           git commit -m "decision card $(date -u '+%Y-%m-%d %H:%M UTC')"
           pushed=0
           for i in 1 2 3 4 5; do
@@ -47,6 +64,11 @@ jobs:
             sleep 4
           done
           if [ "$pushed" != "1" ]; then echo "::error::push failed after 5 retries"; exit 1; fi
+      - name: 雷達沒更新要亮紅
+        if: steps.src.outcome == 'failure' || steps.radar.outcome == 'failure'
+        run: |
+          echo "::error::波動雷達沒有更新（決策卡照出），見上面的步驟"
+          exit 1
       - name: Notify failure
         if: failure() || cancelled()
         uses: ./.github/actions/notify-failure
