@@ -33,6 +33,7 @@ jobs:
       - name: 取 taiwan-flows 每日資料（波動雷達用，公開）
         id: src
         continue-on-error: true
+        timeout-minutes: 3            # 卡住也不能拖垮決策卡
         run: |
           mkdir -p "$RUNNER_TEMP/src"
           git clone -q --depth 1 --filter=blob:none --sparse "https://github.com/${GITHUB_REPOSITORY_OWNER}/taiwan-flows.git" "$RUNNER_TEMP/src/taiwan-flows"
@@ -40,6 +41,7 @@ jobs:
       - name: Build radar（docs/radar.md；失敗不擋決策卡，最後一步再亮紅）
         id: radar
         continue-on-error: true
+        timeout-minutes: 2
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}   # 只用來抓當天的當沖標的；取不到就不加註
         run: python tools/radar.py --root "$RUNNER_TEMP/src"

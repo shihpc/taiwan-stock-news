@@ -101,6 +101,18 @@ def test_build_reason_and_tags():
         assert o["missing"] == ["處置股", "當沖資格"] and o["list"][0]["tags"] == []      # 取不到就不加註，也不能說沒有
 
 
+def test_partly_missing_disposal_is_disclosed():
+    """名單裡有一檔不在 diag：不能讓「沒標」看起來像「沒被處置」。"""
+    o = rd.build(_res(), {}, {"date": "2026-12-24", "stocks": {"1101": {"dp": 0}}}, {"1101": "", "1102": "Y"}, "now")
+    assert o["missing"] == ["處置股"] and [x["tags"] for x in o["list"]] == [[], []]
+
+
+@pytest.mark.parametrize("bad", [{"median": None}, {"median": "x"}, {"missing": None}, {"list": None}, {"card": ["9999"]}, {"card": None}])
+def test_malformed_radar_only_blanks_its_own_section(bad):
+    o = {**rd.build(_res(), {}, None, None, "now"), **bad}
+    assert dc.safe(lambda: dc.pick_radar(o, "2026-12-24")) is None
+
+
 def _write(tmp_path, n_stock=1750):
     (tmp_path / "taiwan-flows/data/daily").mkdir(parents=True)
     cols = ["code", "close", "chg_pct", "vol", "amt", "f_pct"]
@@ -136,7 +148,7 @@ def test_main_refuses_when_a_market_is_missing(tmp_path, monkeypatch):
 def test_card_takes_same_day_radar_only():
     o = rd.build(_res(), {"1101": "台泥"}, None, None, "now")
     r = dc.pick_radar(o, "2026-12-24")
-    assert r["ok"] and r["total"] == 2 and r["median"] == 5.2 and r["rows"] == [{k: o["list"][0][k] for k in ("code", "name", "why", "tags")}]
+    assert r["ok"] and r["total"] == 2 and r["median"] == 5.2 and r["missing"] == ["處置股", "當沖資格"] and r["rows"] == [{k: o["list"][0][k] for k in ("code", "name", "why", "tags")}]
     assert dc.pick_radar(o, "2026-12-28") == dc.pick_radar(None, "2026-12-28") == {"ok": False}
 
 

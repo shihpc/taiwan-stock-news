@@ -109,7 +109,7 @@ function render(c,us){
       if(!D.ok)s.append($("p","","今天沒有更新"));
       else{
         for(const x of D.rows){const p=$("p","stk");p.append($("b","",x.name+" "+x.code));for(const t of x.tags)p.append($("em","",t));p.append($("span","sub",x.why));s.append(p);}
-        s.append($("p","mut","一般股票每天約 "+D.median.toFixed(1)+"%；成交值倍數是和前 5 日平均比。只供觀察，不是進場名單，完整 "+D.total+" 檔在每日晚報下方"));
+        s.append($("p","mut","一般股票每天約 "+D.median.toFixed(1)+"%；成交值倍數是和前 5 日平均比。只供觀察，不是進場名單，完整 "+D.total+" 檔在每日晚報下方"+((D.missing||[]).length?"。沒取得："+D.missing.join("、"):"")));
       }
       root.append(s);
     }

@@ -137,7 +137,7 @@ def fetch_daytrade(date: str):
     rows = (get_json("https://api.finmindtrade.com/api/v4/data?" + q, {"Authorization": "Bearer " + tok}) or {}).get("data") or []
     out = {str(r.get("stock_id")): str(r.get("BuyAfterSale") or "").strip() for r in rows if r.get("date") == date}
     print(f"當沖標的 {len(out)} 檔，先賣後買標記種類 {sorted(set(out.values()))}")
-    return out if len(out) >= 1000 else None
+    return out if len(out) >= MIN_COVER else None        # 只回一個市場時也會少於這個數
 
 
 def build(res: dict, names: dict, diag, dtr, now: str) -> dict:
@@ -146,7 +146,8 @@ def build(res: dict, names: dict, diag, dtr, now: str) -> dict:
             "chg": None if r["chg"] is None else round(r["chg"] * 100, 2), "vol": round(r["vol"] * 100, 2),
             "x": None if r["x"] is None else round(r["x"], 2), "trig": r["trig"], "why": why(r, res["date"]),
             "tags": tags(r["code"], res["date"], diag, dtr)} for r in res["list"]]
-    miss = [n for n, ok in (("處置股", any(v.get("dp") is not None for v in ((diag or {}).get("stocks") or {}).values())), ("當沖資格", dtr is not None)) if not ok]
+    ds = (diag or {}).get("stocks") or {}             # 名單裡任何一檔查不到處置狀態就算沒取得：沒標不等於沒被處置
+    miss = [n for n, ok in (("處置股", all((ds.get(r["code"]) or {}).get("dp") is not None for r in res["list"])), ("當沖資格", dtr is not None)) if not ok]
     return {"schema": 1, "rule": RULE_VERSION, "date": res["date"], "generated_at": now, "universe": res["universe"],
             "median": round(res["median"] * 100, 2), "card": res["card"], "list": lst, "missing": miss}
 

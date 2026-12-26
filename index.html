@@ -853,7 +853,7 @@ async function loadEveningRadar() {
     + ((o.missing || []).length ? `今天沒取得：${esc(o.missing.join("、"))}。` : "") + `</p>`
     + `<div class="tblwrap"><table class="mtable rd"><tbody>`
     + o.list.map(x => `<tr><td><b>${esc(x.name)}</b> ${esc(x.code)}${card.has(x.code) ? "<em>上卡</em>" : ""}${(x.tags || []).map(t => `<em>${esc(t)}</em>`).join("")}`
-      + `<span class="why">${esc(x.why)}</span></td><td>${esc(String(x.close))}</td></tr>`).join("")
+      + `<span class="why">${esc(x.why)}</span></td><td>收 ${esc(String(x.close))}</td></tr>`).join("")
     + `</tbody></table></div></details>`;
 }
 

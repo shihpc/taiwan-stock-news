@@ -230,7 +230,8 @@ def pick_radar(r: dict | None, date: str) -> dict:
     if not r or r.get("date") != date:
         return {"ok": False}
     by = {x["code"]: x for x in r["list"]}
-    return {"ok": True, "total": len(by), "median": r["median"], "rows": [{k: by[c][k] for k in ("code", "name", "why", "tags")} for c in r["card"]]}
+    rows = [{"code": str(by[c]["code"]), "name": str(by[c]["name"]), "why": str(by[c]["why"]), "tags": [str(t) for t in by[c]["tags"]]} for c in r["card"]]
+    return {"ok": True, "total": len(by), "median": float(r["median"]), "missing": [str(x) for x in r["missing"]], "rows": rows}
 
 
 def build_card(e: dict, prev_card: dict | None, glance: dict, now: str, radar: dict | None = None) -> dict:
