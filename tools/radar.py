@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""短線波動雷達：每晚從全市場挑出接下來 5 個交易日最可能大幅波動的 20 檔，其中 3 檔上決策卡。輸出 data/radar/。
+"""短線波動雷達：每晚從全市場挑出接下來 5 個交易日最可能大幅波動的 20 檔，其中能當沖的最多 3 檔上決策卡。輸出 data/radar/。
 
 規格與凍結的規則：docs/radar.md（改規則要改 RULE_VERSION，舊名單不回頭重算）。
 **只說「可能會大動」，不說往哪邊**；沒有呼叫任何 LLM。資料不齊就失敗、不寫檔。
 
 用法：python tools/radar.py --root <放著 taiwan-flows 的目錄> [--date 2026-12-24] [--no-net]
-      python tools/radar.py --root <另含 taiwan-flow-live-v2> --replay     # 用歷史資料重演同一套規則，只印結果
+      python tools/radar.py --root <另含 taiwan-flow-live-v2> --replay     # 用歷史資料重演同一套規則，只印結果（有 FINMIND_TOKEN 才能重演「只放能當沖的」）
 """
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ import os
 import re
 import statistics
 import sys
+import time
 import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -25,7 +26,7 @@ from decision_card import get_json, need  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 RAW = "https://raw.githubusercontent.com/shihpc/"
-RULE_VERSION = "radar-v1"
+RULE_VERSION = "radar-v2"                    # v2 只改上卡：只放能當沖的；完整 20 檔的規則和 v1 相同
 N_LIST, N_CARD = 20, 3
 WINDOW, HALF_LIFE, MIN_RET = 40, 10, 16      # 看最近 40 個交易日，越近權重越大（每 10 日減半），至少 16 筆有效漲跌
 MIN_AMT = 1e5                                # 20 日均成交值 ≥1 億（千元）
@@ -65,7 +66,7 @@ def score(rets: list) -> float | None:
 
 
 def scan(days: list) -> dict:
-    """days＝到名單日為止的每日資料（至少 WINDOW+1 天才有完整窗）。回傳名單與卡片 3 檔；不看任何之後的資料。"""
+    """days＝到名單日為止的每日資料（至少 WINDOW+1 天才有完整窗）。回傳完整名單；不看任何之後的資料。"""
     win = days[-(WINDOW + 1):]
     date, today = win[-1]
     listed = {c for _, d in win[-10:] for c, v in d.items() if v[3]}      # 興櫃沒有外資持股比率；興櫃沒有漲跌幅限制，不能混在一起比
@@ -96,9 +97,13 @@ def scan(days: list) -> dict:
     top = rows[:N_LIST]
     for r in top:
         r["trig"] = abs(r["chg"] or 0) >= TRIG_CHG or (r["x"] or 0) >= TRIG_VOL
-    card = sorted(top, key=lambda r: not r["trig"])[:N_CARD]               # 今天有動靜的先上，不足再依波動補滿（sorted 穩定）
     return {"date": date, "cover": cover, "universe": len(rows), "median": statistics.median(r["vol"] for r in rows) if rows else None,
-            "list": top, "card": [r["code"] for r in card]}
+            "list": top}
+
+
+def pick_card(top: list, ok) -> list:
+    """上卡：完整名單裡能當沖的（ok 是當沖標的，None＝不篩），今天有動靜的先上，其餘依波動補，最多 3 檔；不從 20 檔以外找。"""
+    return [r["code"] for r in sorted((r for r in top if ok is None or r["code"] in ok), key=lambda r: not r["trig"])[:N_CARD]]
 
 
 # ---------- 補名稱與交易限制（只加註，不影響名單） ----------
@@ -128,15 +133,24 @@ def tags(code: str, date: str, diag, dtr) -> list:
     return out
 
 
-def fetch_daytrade(date: str):
+def fetch_daytrade(date: str, tries: int = 1):
     """當天可現股當沖的股票 {code: 先賣後買標記}；取不到或明顯不完整回 None。"""
+    for i in range(tries):
+        if i:
+            time.sleep(5)
+        out = _daytrade(date)
+        if out:
+            return out
+    return None
+
+
+def _daytrade(date: str):
     tok = os.environ.get("FINMIND_TOKEN", "")
     if not tok:
         return None
     q = urllib.parse.urlencode({"dataset": "TaiwanStockDayTrading", "start_date": date, "end_date": date})
     rows = (get_json("https://api.finmindtrade.com/api/v4/data?" + q, {"Authorization": "Bearer " + tok}) or {}).get("data") or []
     out = {str(r.get("stock_id")): str(r.get("BuyAfterSale") or "").strip() for r in rows if r.get("date") == date}
-    print(f"當沖標的 {len(out)} 檔，先賣後買標記種類 {sorted(set(out.values()))}")
     return out if len(out) >= MIN_COVER else None        # 只回一個市場時也會少於這個數
 
 
@@ -149,7 +163,8 @@ def build(res: dict, names: dict, diag, dtr, now: str) -> dict:
     ds = (diag or {}).get("stocks") or {}             # 名單裡任何一檔查不到處置狀態就算沒取得：沒標不等於沒被處置
     miss = [n for n, ok in (("處置股", all((ds.get(r["code"]) or {}).get("dp") is not None for r in res["list"])), ("當沖資格", dtr is not None)) if not ok]
     return {"schema": 1, "rule": RULE_VERSION, "date": res["date"], "generated_at": now, "universe": res["universe"],
-            "median": round(res["median"] * 100, 2), "card": res["card"], "list": lst, "missing": miss}
+            "median": round(res["median"] * 100, 2), "card_ok": dtr is not None,      # False＝不知道誰能當沖，卡上不放個股
+            "card": pick_card(res["list"], dtr) if dtr is not None else [], "list": lst, "missing": miss}
 
 
 def evening_date() -> str:
@@ -163,13 +178,31 @@ def replay(root: str) -> None:
     import scorecard as sc
     days = load_days(root, n=None)
     mk = sc.Market.load(root)
-    full, card = {}, {}
+    full, card, card1 = {}, {}, {}
+    tok = bool(os.environ.get("FINMIND_TOKEN"))
+    dts = {}
+    if tok:
+        from concurrent.futures import ThreadPoolExecutor
+        ds = [d for d, _ in days[WINDOW:]]
+        with ThreadPoolExecutor(6) as ex:
+            dts = dict(zip(ds, ex.map(lambda d: fetch_daytrade(d, 3), ds)))
+        print(f"當沖標的：{len(ds)} 天，取不到 {[d for d in ds if not dts[d]]}")
     for i in range(WINDOW, len(days)):
         r = scan(days[:i + 1])
         if r["date"] in mk.pos:
-            full[r["date"]], card[r["date"]] = [x["code"] for x in r["list"]], r["card"]
-    ds = sorted(full)
-    for name, snaps in (("完整 20 檔", full), ("上卡 3 檔", card)):
+            full[r["date"]], card1[r["date"]] = [x["code"] for x in r["list"]], pick_card(r["list"], None)
+            if dts.get(r["date"]):
+                card[r["date"]] = pick_card(r["list"], dts[r["date"]])
+    if card:
+        n = sorted(card)
+        size = [len(card[d]) for d in n]
+        keep = [c in dts[b] for a, b in zip(n, n[1:]) for c in card[a]]
+        print(f"完整名單平均 {sc.mean([sum(c in dts[d] for c in full[d]) for d in n]):.1f} 檔能當沖；上卡檔數分布 { {k: size.count(k) for k in range(4)} }；"
+              f"上卡股票隔天仍能當沖 {sc.mean([float(x) for x in keep]):.3f}；最近一天 {n[-1]} {card[n[-1]]}")
+    for name, snaps in (("完整 20 檔", full), ("上卡 v1 不篩當沖", card1), ("上卡 v2 只放能當沖", card)):
+        ds = sorted(snaps)
+        if not ds:
+            continue
         for lab, part in (("全期", ds), ("前半", ds[:len(ds) // 2]), ("後半", ds[len(ds) // 2:])):
             s = {d: snaps[d] for d in part}
             o = sc.score_list(mk, s, 0)
@@ -204,7 +237,10 @@ def main() -> int:
     with open(os.path.join(a.root, "taiwan-flows/data/meta.json"), encoding="utf-8") as f:
         names = {k: v.get("name") for k, v in json.load(f)["stocks"].items()}
     diag = None if a.no_net else get_json(RAW + "postmkt/main/data/diag/diag.json")
-    o = build(res, names, diag, None if a.no_net else fetch_daytrade(date), dt.datetime.now(TPE).isoformat(timespec="seconds"))
+    dtr = None if a.no_net else fetch_daytrade(date, 3)
+    if dtr:
+        print(f"當沖標的 {len(dtr)} 檔，先賣後買標記種類 {sorted(set(dtr.values()))}")
+    o = build(res, names, diag, dtr, dt.datetime.now(TPE).isoformat(timespec="seconds"))
     os.makedirs(a.out, exist_ok=True)
     fs = [date + ".json"]
     try:                                             # 重跑舊日期不得把 latest 倒退
@@ -216,7 +252,7 @@ def main() -> int:
         with open(os.path.join(a.out, name), "w", encoding="utf-8") as f:
             f.write(json.dumps(o, ensure_ascii=False, indent=1) + "\n")
     nm = {x["code"]: x["name"] for x in o["list"]}
-    print(f"雷達 {date}：{o['universe']} 檔中取 {len(o['list'])} 檔，上卡 {'、'.join(nm[c] for c in o['card'])}，缺 {o['missing'] or '無'}")
+    print(f"雷達 {date}：{o['universe']} 檔中取 {len(o['list'])} 檔，上卡 {'、'.join(nm[c] for c in o['card']) or '無'}，缺 {o['missing'] or '無'}")
     if o["missing"] and not a.no_net:
         print("::warning::雷達缺註記：" + "、".join(o["missing"]))
     return 0

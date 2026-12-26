@@ -105,11 +105,14 @@ function render(c,us){
     /* 波動雷達（docs/radar.md）：只說可能大動，不分漲跌；舊卡沒有這一欄就不顯示 */
     const D=c.radar;
     if(D){
-      s=$("div","sec");s.append($("i","","短線波動雷達：未來 5 個交易日可能大動，不分漲跌"));
+      s=$("div","sec");s.append($("i","","短線波動雷達：5 個交易日內可能大動、又能當沖的，不分漲跌"));
       if(!D.ok)s.append($("p","","今天沒有更新"));
       else{
         for(const x of D.rows){const p=$("p","stk");p.append($("b","",x.name+" "+x.code));for(const t of x.tags)p.append($("em","",t));p.append($("span","sub",x.why));s.append(p);}
-        s.append($("p","mut","一般股票每天約 "+D.median.toFixed(1)+"%；成交值倍數是和前 5 日平均比。只供觀察，不是進場名單，完整 "+D.total+" 檔在每日晚報下方"+((D.missing||[]).length?"。沒取得："+D.missing.join("、"):"")));
+        if(!D.card_ok)s.append($("p","","今天查不到哪些能當沖，先不放個股"));
+        else if(!D.rows.length)s.append($("p","","今天的名單裡沒有能當沖的"));
+        else if(D.rows.length<3)s.append($("p","mut","今天的名單裡只有 "+D.rows.length+" 檔能當沖"));
+        s.append($("p","mut","能否當沖依 "+md(D.date)+" 的名單，隔天可能變。一般股票每天約 "+D.median.toFixed(1)+"%；成交值倍數是和前 5 日平均比。只供觀察，不是進場名單，完整 "+D.total+" 檔在每日晚報下方"+((D.missing||[]).filter(x=>x!=="當沖資格").length?"。沒取得：處置股":"")));
       }
       root.append(s);
     }
