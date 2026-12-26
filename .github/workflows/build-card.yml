@@ -23,7 +23,7 @@ permissions:
   issues: write
 
 concurrency:
-  group: build-card
+  group: build-card${{ inputs.replay && '-replay' || '' }}
   cancel-in-progress: false
 
 jobs:

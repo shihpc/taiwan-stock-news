@@ -85,6 +85,13 @@ def test_market_load_treats_exdiv_halt_and_gap_as_missing(tmp_path):
     assert mk.ret["3333"] == [0, 0, 0.1, None]
 
 
+def test_radar_card_keeps_rule_versions_apart():
+    """v1（沒篩當沖）的上卡名單不混進來；查不到當沖標的那天當作沒有名單。"""
+    f = sc.radar_card
+    assert f({"rule": "radar-v1", "card": ["1"]}) is None and f({"rule": "radar-v2", "card_ok": False, "card": []}) is None
+    assert f({"rule": "radar-v2", "card_ok": True, "card": ["1"]}) == ["1"] and f({"rule": "radar-v2", "card_ok": True, "card": []}) == []
+
+
 def test_weekend_list_enters_on_next_trading_day():
     mk = sc.Market(["2026-11-06", "2026-11-09"], {}, {}, [None, 0.0])
     assert mk.entry("2026-11-07") == 1 and mk.entry("2026-11-06") == 1 and mk.entry("2026-11-09") == 2
