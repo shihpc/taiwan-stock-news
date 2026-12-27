@@ -197,7 +197,7 @@ python tests/test_incremental.py                               # 增量正確性
 背景是「聲量／情緒能不能當訊號」尚未回測（家族鐵律 8），故先收 30+ 個交易日樣本，
 第二階段在 taiwan-backtest 驗資訊係數，有結果才談呈現。**前端 `index.html` 完全不讀這批資料。**
 
-> **2026-09-28**：「社群聲量」畫面（紅綠標籤、偏多／偏空排行、情緒＋千張大戶雙確認的規則式建議，使用者裁決、未經回測）
+> **2026-09-28**：「社群聲量」畫面（2026-12-27 起只留篇數與推噓，純描述）
 > 在本站上線後同日**搬到 postmkt**（tab id `social`），本站 tab 已移除；postmkt 以同源相對路徑 `../taiwan-stock-news/data/social/`
 > 讀本管線產物，**產物 schema 或路徑改動＝跨站變更**。畫面規格正本仍是本 repo `docs/social-display.md`。
 

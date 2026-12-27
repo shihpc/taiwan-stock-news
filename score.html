@@ -43,7 +43,7 @@ function listCard(x){
   const de=$("details"),h=(k,n)=>{const o=x[k];return o.n?n+" 日："+o.n+" 筆，分布在 "+o.days+" 個進場日，平均比大盤 "+pc(o.excess)+"（扣掉跟著大盤漲跌的部分是 "+pc(o.adj)+"），"+(x.side<0?"輸":"贏")+"大盤的占 "+p0(o.win)+"；前半段 "+pc(o.halves[0])+"、後半段 "+pc(o.halves[1]):n+" 日：還沒有到期的樣本";};
   de.append($("summary","","細節"),ul([x.note,x.from?"名單從 "+x.from+" 到 "+x.to+"，共 "+x.snapshots+" 天，新上榜 "+x.entries+" 筆":"還沒有名單",h("d5",5),h("d20",20),
     (x.gaps||[]).length?"中間缺 "+x.gaps.length+" 個交易日沒有名單":"",x.late?"有 "+x.late+" 天的名單是事後才補上的，不計入":"",
-    x.in_bad_window?"其中 "+x.in_bad_window+" 筆落在 12/16 到 12/24，當時上櫃股缺漏，名單可能不完整":"","這份名單的驗證期限是 "+x.due]));
+    x.in_bad_window?"其中 "+x.in_bad_window+" 筆落在 12/16 到 12/24，當時上櫃股缺漏，名單可能不完整":"",x.due?"這份名單的驗證期限是 "+x.due:""]));
   c.append(de);return c;
 }
 function biasLine(n,b){return n+"：有方向的 "+b.n+" 期，對 "+b.hit+" 期（共 "+b.issues+" 期，其中 "+b.up_days+" 期隔天上漲）";}
