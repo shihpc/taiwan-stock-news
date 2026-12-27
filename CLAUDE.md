@@ -115,7 +115,7 @@ push 到 main，手改規則同晨報（改版要同步改下方對應的產製�
   照抓；ptt.cc 實測 404）、`unreachable`（5xx／例外，不抓）；不抓仍寫產物（H5）；對 ptt.cc 節流 `SOCIAL_MIN_INTERVAL`／
   `SOCIAL_MAX_REQUESTS`（H4）。**情緒分類 2026-12-12 已拿掉**（使用者裁定不再用 Anthropic API 計費功能）：
   不呼叫任何 LLM，schema 不變——`sent` 一律 null、`llm.skipped="no-llm"`（robots 不抓時 `"robots"`）、
-  `llm.model`／`prompt_ver` 為 null，postmkt 既有顯示為「未分類」；`--no-llm` 仍接受、已無作用。**排程在
+  `llm.model`／`prompt_ver` 為 null（postmkt 2026-12-27 起不顯示態度）；`--no-llm` 仍接受、已無作用。**排程在
   Hetzner cron**（`tools/social_cron.sh`，台北 23:20；GitHub runner 出口 IP 被 ptt.cc 403，`build-social.yml`
   只剩 `workflow_dispatch` 供診斷；不進 Worker dispatch 清單，H8）。`data/social/2026-09-26.json` 是 fixture 產的 **schema 樣本**
   （檔內 `"fixture": true`），不是線上資料。⚠ PTT DOM 依記憶實作，**線上首跑要對照實際頁面**。
