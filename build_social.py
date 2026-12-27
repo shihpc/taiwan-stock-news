@@ -9,7 +9,7 @@
 #
 #  2026-12-12 拿掉情緒分類（使用者 2026-12-10 裁定：專案不再使用 Anthropic API 計費功能）：
 #  不再呼叫任何 LLM，產物 schema 不變——sent 一律 null、llm.skipped 一律 "no-llm"
-#  （robots 不抓時為 "robots"），postmkt「社群聲量」tab 既有顯示為「未分類」。
+#  （robots 不抓時為 "robots"），postmkt「社群聲量」tab 2026-12-27 起不顯示態度。
 #
 #  流程：
 #   1. robots.txt 守門（H5，四值，依 RFC 9309 §2.3.1）：200 且規則擋 → disallow（不抓）；200 且規則允許
