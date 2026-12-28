@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-28T14:08:58+08:00",
+ "generated_at": "2026-12-28T15:09:01+08:00",
  "lookback_days": 5,
  "trading_days": [
   "2026-12-21",
@@ -9,11 +9,11 @@
   "2026-12-28"
  ],
  "pool_size": 150,
- "stocks_with_news": 59,
- "total_news": 358,
+ "stocks_with_news": 60,
+ "total_news": 363,
  "stats": {
-  "n_raw": 358,
-  "n_unique_articles": 331
+  "n_raw": 363,
+  "n_unique_articles": 335
  },
  "coverage": {
   "dates": [
@@ -330,9 +330,17 @@
    "industry": "半導體業",
    "heavyweight": false,
    "weight_per": 3.306,
-   "count": 18,
+   "count": 19,
    "market_count": 1,
    "news": [
+    {
+     "date": "2026-12-28 12:45:00",
+     "source": "FTNN新聞",
+     "title": "矽晶圓走勢分歧！環球晶目標價上看637元領漲近3%、中砂翻紅小漲 嘉晶、台勝科仍跌逾1% - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/608914",
+     "impact": "stock",
+     "aid": "1302bd168d65"
+    },
     {
      "date": "2026-12-25 17:35:00",
      "source": "FTNN新聞",
@@ -613,7 +621,10 @@
      "title": "資安升級力旺、中磊權證熱- 日報 - 工商時報",
      "link": "https://www.ctee.com.tw/news/20261228700214-439901",
      "impact": "stock",
-     "aid": "747474f54c93"
+     "aid": "747474f54c93",
+     "related": [
+      "5388"
+     ]
     },
     {
      "date": "2026-12-25 16:00:00",
@@ -1017,9 +1028,17 @@
    "industry": "金融保險",
    "heavyweight": true,
    "weight_per": 0.0,
-   "count": 25,
-   "market_count": 5,
+   "count": 26,
+   "market_count": 6,
    "news": [
+    {
+     "date": "2026-12-28 13:50:00",
+     "source": "FTNN新聞",
+     "title": "在手訂單已突破200億元！台股震盪「這機器人自動化大廠」逆勢爆量噴漲中信金、台玻卻淪刀下魂 - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/608931",
+     "impact": "market",
+     "aid": "d8665107c7a4"
+    },
     {
      "date": "2026-12-28 03:00:00",
      "source": "工商時報",
@@ -1932,6 +1951,119 @@
    ]
   },
   {
+   "stock_id": "5388",
+   "name": "中磊",
+   "industry": "通信網路業",
+   "heavyweight": false,
+   "weight_per": 0.0,
+   "count": 12,
+   "market_count": 0,
+   "news": [
+    {
+     "date": "2026-12-28 07:50:00",
+     "source": "FTNN新聞",
+     "title": "目標價上看217元！「這資安大廠」營收暴增逾2倍、權利金狂飆927％ 中磊連7漲法人狂喊買 - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/608787",
+     "impact": "stock",
+     "aid": "54f1be08027f"
+    },
+    {
+     "date": "2026-12-28 03:00:00",
+     "source": "工商時報",
+     "title": "資安升級力旺、中磊權證熱- 日報 - 工商時報",
+     "link": "https://www.ctee.com.tw/news/20261228700214-439901",
+     "impact": "stock",
+     "aid": "747474f54c93",
+     "related": [
+      "3529"
+     ]
+    },
+    {
+     "date": "2026-12-26 23:39:29",
+     "source": "經濟日報",
+     "title": "中磊群益64購02 伺機買 - 經濟日報",
+     "link": "https://money.udn.com/money/story/5739/9963836?from=edn_previous_story",
+     "impact": "stock",
+     "aid": "05c852ca66c1"
+    },
+    {
+     "date": "2026-12-24 14:30:43",
+     "source": "UDN",
+     "title": "複製啟碁的PQC黑馬：中磊| 雜誌 - UDN",
+     "link": "https://udn.com/news/story/6850/9960119",
+     "impact": "stock",
+     "aid": "fc40f426f17c"
+    },
+    {
+     "date": "2026-12-24 09:00:00",
+     "source": "FTNN新聞",
+     "title": "PQC+北美寬頻換機潮發酵！中磊一度亮燈奪量價雙增王 「光碟大廠」漲破9%搶下榜眼 - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/607934",
+     "impact": "stock",
+     "aid": "a50c538356a3"
+    },
+    {
+     "date": "2026-12-23 05:30:00",
+     "source": "自由時報系",
+     "title": "熱門股》看好換機潮 中磊連2根漲停 - 自由財經",
+     "link": "https://ec.ltn.com.tw/article/paper/1783376",
+     "impact": "stock",
+     "aid": "5c43255a8ef0"
+    },
+    {
+     "date": "2026-12-22 12:30:00",
+     "source": "FTNN新聞",
+     "title": "重訊澄清仍承壓！智邦英文名列美出口管制名單慘摜跌停中磊訂單接到手軟、領智易等8檔齊亮燈 - FTNN 新聞網",
+     "link": "https://www.ftnn.com.tw/news/607364",
+     "impact": "stock",
+     "aid": "90ddc2ae2e34",
+     "related": [
+      "2345"
+     ]
+    },
+    {
+     "date": "2026-12-22 12:02:11",
+     "source": "理財周刊",
+     "title": "中磊（5388）Q3 營收創單季新高、前三季 EPS 已超越去年全年 - 理財周刊",
+     "link": "https://www.moneyweekly.com.tw/ArticleData/Info/Article/272628",
+     "impact": "stock",
+     "aid": "c8db2feeb666"
+    },
+    {
+     "date": "2026-12-22 10:42:04",
+     "source": "自由時報系",
+     "title": "焦點股》中磊：PQC題材帶動 連拉2根漲停 - 自由時報",
+     "link": "http://stock.ltn.com.tw/article/xdrv8rxlthhb",
+     "impact": "stock",
+     "aid": "3c61d6a0f216"
+    },
+    {
+     "date": "2026-12-21 12:33:00",
+     "source": "MoneyDJ",
+     "title": "歐系同業缺料釋單，中磊明年新產品挹注毛利率 - 頭條新聞 - 新聞 - MoneyDJ",
+     "link": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=08b72be0-98ab-49e7-bd72-f1d153f0dd1f",
+     "impact": "stock",
+     "aid": "d03918c0df7f"
+    },
+    {
+     "date": "2026-12-21 12:33:00",
+     "source": "MoneyDJ",
+     "title": "歐系同業缺料釋單，中磊明年新產品挹注毛利率 - MoneyDJ",
+     "link": "https://www.moneydj.com/z/DJA/News/DJANewsDetail_08B72BE0-98AB-49E7-BD72-F1D153F0DD1F.djhtm",
+     "impact": "stock",
+     "aid": "8336679d12fc"
+    },
+    {
+     "date": "2026-12-21 10:22:47",
+     "source": "鉅亨(cnyes)",
+     "title": "〈焦點股〉法說報喜激勵買盤湧入 中磊跳空大漲亮燈漲停1.2萬張排隊掛買 - 鉅亨網",
+     "link": "https://news.cnyes.com/news/id/6700132",
+     "impact": "stock",
+     "aid": "092864defae8"
+    }
+   ]
+  },
+  {
    "stock_id": "2882",
    "name": "國泰金",
    "industry": "金融保險",
@@ -2308,100 +2440,6 @@
      "link": "https://money.udn.com/money/story/5739/9953974",
      "impact": "stock",
      "aid": "56c701d1afcb"
-    }
-   ]
-  },
-  {
-   "stock_id": "5388",
-   "name": "中磊",
-   "industry": "通信網路業",
-   "heavyweight": false,
-   "weight_per": 0.0,
-   "count": 10,
-   "market_count": 0,
-   "news": [
-    {
-     "date": "2026-12-26 23:39:29",
-     "source": "經濟日報",
-     "title": "中磊群益64購02 伺機買 - 經濟日報",
-     "link": "https://money.udn.com/money/story/5739/9963836?from=edn_previous_story",
-     "impact": "stock",
-     "aid": "05c852ca66c1"
-    },
-    {
-     "date": "2026-12-24 14:30:43",
-     "source": "UDN",
-     "title": "複製啟碁的PQC黑馬：中磊| 雜誌 - UDN",
-     "link": "https://udn.com/news/story/6850/9960119",
-     "impact": "stock",
-     "aid": "fc40f426f17c"
-    },
-    {
-     "date": "2026-12-24 09:00:00",
-     "source": "FTNN新聞",
-     "title": "PQC+北美寬頻換機潮發酵！中磊一度亮燈奪量價雙增王 「光碟大廠」漲破9%搶下榜眼 - FTNN 新聞網",
-     "link": "https://www.ftnn.com.tw/news/607934",
-     "impact": "stock",
-     "aid": "a50c538356a3"
-    },
-    {
-     "date": "2026-12-23 05:30:00",
-     "source": "自由時報系",
-     "title": "熱門股》看好換機潮 中磊連2根漲停 - 自由財經",
-     "link": "https://ec.ltn.com.tw/article/paper/1783376",
-     "impact": "stock",
-     "aid": "5c43255a8ef0"
-    },
-    {
-     "date": "2026-12-22 12:30:00",
-     "source": "FTNN新聞",
-     "title": "重訊澄清仍承壓！智邦英文名列美出口管制名單慘摜跌停中磊訂單接到手軟、領智易等8檔齊亮燈 - FTNN 新聞網",
-     "link": "https://www.ftnn.com.tw/news/607364",
-     "impact": "stock",
-     "aid": "90ddc2ae2e34",
-     "related": [
-      "2345"
-     ]
-    },
-    {
-     "date": "2026-12-22 12:02:11",
-     "source": "理財周刊",
-     "title": "中磊（5388）Q3 營收創單季新高、前三季 EPS 已超越去年全年 - 理財周刊",
-     "link": "https://www.moneyweekly.com.tw/ArticleData/Info/Article/272628",
-     "impact": "stock",
-     "aid": "c8db2feeb666"
-    },
-    {
-     "date": "2026-12-22 10:42:04",
-     "source": "自由時報系",
-     "title": "焦點股》中磊：PQC題材帶動 連拉2根漲停 - 自由時報",
-     "link": "http://stock.ltn.com.tw/article/xdrv8rxlthhb",
-     "impact": "stock",
-     "aid": "3c61d6a0f216"
-    },
-    {
-     "date": "2026-12-21 12:33:00",
-     "source": "MoneyDJ",
-     "title": "歐系同業缺料釋單，中磊明年新產品挹注毛利率 - 頭條新聞 - 新聞 - MoneyDJ",
-     "link": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=08b72be0-98ab-49e7-bd72-f1d153f0dd1f",
-     "impact": "stock",
-     "aid": "d03918c0df7f"
-    },
-    {
-     "date": "2026-12-21 12:33:00",
-     "source": "MoneyDJ",
-     "title": "歐系同業缺料釋單，中磊明年新產品挹注毛利率 - MoneyDJ",
-     "link": "https://www.moneydj.com/z/DJA/News/DJANewsDetail_08B72BE0-98AB-49E7-BD72-F1D153F0DD1F.djhtm",
-     "impact": "stock",
-     "aid": "8336679d12fc"
-    },
-    {
-     "date": "2026-12-21 10:22:47",
-     "source": "鉅亨(cnyes)",
-     "title": "〈焦點股〉法說報喜激勵買盤湧入 中磊跳空大漲亮燈漲停1.2萬張排隊掛買 - 鉅亨網",
-     "link": "https://news.cnyes.com/news/id/6700132",
-     "impact": "stock",
-     "aid": "092864defae8"
     }
    ]
   },
@@ -3703,6 +3741,25 @@
      "link": "https://www.ctee.com.tw/news/20261222701804-430503",
      "impact": "stock",
      "aid": "03f518bf7e67"
+    }
+   ]
+  },
+  {
+   "stock_id": "2027",
+   "name": "大成鋼",
+   "industry": "鋼鐵工業",
+   "heavyweight": false,
+   "weight_per": 0.0,
+   "count": 1,
+   "market_count": 0,
+   "news": [
+    {
+     "date": "2026-12-28 03:00:00",
+     "source": "工商時報",
+     "title": "東鋼、長榮鋼、大成鋼2026獲利靚- 日報 - 工商時報",
+     "link": "https://www.ctee.com.tw/news/20261228700197-439901",
+     "impact": "stock",
+     "aid": "14c09d553405"
     }
    ]
   },
